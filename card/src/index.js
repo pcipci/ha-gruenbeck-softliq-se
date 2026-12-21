@@ -21,7 +21,7 @@ if (!customElements.get("gruenbeck-card")) {
     name: TEXT[lang].name,
     description: TEXT[lang].description,
     preview: true,
-    documentationURL: "https://github.com/pcipci/gruenbeck-softener",
+    documentationURL: "https://github.com/pcipci/ha-gruenbeck-softliq-se",
   });
   console.info(`%c GRUENBECK-CARD %c ${CARD_VERSION} `, "color:#fff;background:#3d8bd6", "color:#3d8bd6;background:#fff");
 }

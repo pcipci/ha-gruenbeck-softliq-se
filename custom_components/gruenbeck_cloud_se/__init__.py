@@ -1,4 +1,4 @@
-"""The Grünbeck Cloud SE Series integration."""
+"""The Grünbeck softliQ SE integration."""
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry

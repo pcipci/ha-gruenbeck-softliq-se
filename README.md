@@ -1,12 +1,12 @@
-# Grünbeck Cloud SE Series for Home Assistant
+# Grünbeck softliQ SE for Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Validate](https://github.com/pcipci/gruenbeck-softener/actions/workflows/validate.yml/badge.svg)](https://github.com/pcipci/gruenbeck-softener/actions/workflows/validate.yml)
+[![Validate](https://github.com/pcipci/ha-gruenbeck-softliq-se/actions/workflows/validate.yml/badge.svg)](https://github.com/pcipci/ha-gruenbeck-softliq-se/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pcipci&repository=gruenbeck-softener&category=integration)
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pcipci&repository=ha-gruenbeck-softliq-se&category=integration)
 
-A custom integration for cloud-connected **Grünbeck softliQ SE** water softeners (`softliQ.SE`: SE18, SE21, SE24). Devices of other series that use the same cloud API (e.g. `softliQ.SD`) keep working as before; see [Supported devices](#supported-devices).
+A custom integration for cloud-connected **Grünbeck softliQ SE** water softeners (`softliQ.SE`: SE18, SE21, SE24). This project is focused on the SE series: everything here was built and tested for it. Other series that use the same cloud API (e.g. `softliQ.SD`) may work, but are not tested; see [Supported devices](#supported-devices). It continues [gruenbeck_cloud_se](https://github.com/sventiffe/gruenbeck_cloud_se) by Sven Tiffe (see [NOTICE.md](NOTICE.md)); the integration domain is unchanged, so existing installations keep their entities.
 
 The integration monitors the softener at a cloud-safe interval and adds what the cloud offers beyond the live telemetry: daily water and salt values, device information, settings, controls for the settings that are also available in the Grünbeck app, and maintenance tracking. All entity names, states and descriptions are available in **English and German** and follow the language of Home Assistant.
 
@@ -50,7 +50,7 @@ The integration monitors the softener at a cloud-safe interval and adds what the
 | softliQ SE21 (type 121) | Tested, all controls verified on a real device |
 | softliQ SE18 (type 118) | Expected to work; no salt warning, LED ring or leakage entities (not present on the SE18) |
 | softliQ SE24 (type 124) | Expected to work like the SE21 |
-| softliQ SD and other series | Behaves as before: exchanger 2 sensors are kept. New controls appear only if the cloud reports the matching parameter. Not verified |
+| softliQ SD and other series | Not tested. Exchanger 2 sensors are kept and new controls appear only if the cloud reports the matching parameter, so it may work |
 
 The model is detected from the series and type reported by the cloud and shown on the device page (e.g. "softliQ SE21"). Reports from other models are welcome: please attach a diagnostics download to an issue.
 
@@ -167,7 +167,7 @@ Live mode and regeneration tracking poll faster than the normal interval for a l
 ### HACS (recommended)
 
 1. In **HACS**, open the three-dot menu and select **Custom repositories**.
-2. Add `https://github.com/pcipci/gruenbeck-softener` with category **Integration**.
+2. Add `https://github.com/pcipci/ha-gruenbeck-softliq-se` with category **Integration**.
 3. Download the integration and restart Home Assistant.
 
 ### Manual
@@ -176,7 +176,7 @@ Copy `custom_components/gruenbeck_cloud_se/` into `config/custom_components/` an
 
 ## Configuration
 
-1. **Settings → Devices & services → Add integration**, search for **Grünbeck Cloud SE Series**.
+1. **Settings → Devices & services → Add integration**, search for **Grünbeck softliQ SE**.
 2. Enter your Grünbeck cloud login. Use exactly the email address the account was registered with (e.g. `@googlemail.com` vs. `@gmail.com`).
 3. Select your softener.
 
@@ -218,7 +218,7 @@ To compare the calculation with your real water meter, enter its reading in *Adj
 
 If the device shows an unacknowledged error on its display, it stops sending telemetry and the data freezes in the app and in Home Assistant. Acknowledge the error on the device. *Data last changed* shows since when the data has not changed.
 
-For bug reports, attach the diagnostics download (**Settings → Devices & services → Grünbeck Cloud SE Series → ⋮ → Download diagnostics**). Credentials and serial numbers are redacted.
+For bug reports, attach the diagnostics download (**Settings → Devices & services → Grünbeck softliQ SE → ⋮ → Download diagnostics**). Credentials and serial numbers are redacted.
 
 ---
 

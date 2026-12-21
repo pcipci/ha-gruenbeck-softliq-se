@@ -1,4 +1,4 @@
-"""DataUpdateCoordinator for Grünbeck Cloud SE Series."""
+"""DataUpdateCoordinator for Grünbeck softliQ SE."""
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta

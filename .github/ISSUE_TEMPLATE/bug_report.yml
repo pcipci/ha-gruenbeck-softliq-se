@@ -25,4 +25,4 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostics and log
-      description: Attach the diagnostics download (Settings → Devices & services → Grünbeck Cloud SE Series → ⋮ → Download diagnostics; credentials and serial numbers are redacted) and relevant log lines.
+      description: Attach the diagnostics download (Settings → Devices & services → Grünbeck softliQ SE → ⋮ → Download diagnostics; credentials and serial numbers are redacted) and relevant log lines.

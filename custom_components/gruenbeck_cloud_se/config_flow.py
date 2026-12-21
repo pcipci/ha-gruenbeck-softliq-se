@@ -1,4 +1,4 @@
-"""Config flow for Grünbeck Cloud SE Series integration."""
+"""Config flow for Grünbeck softliQ SE integration."""
 from __future__ import annotations
 
 from typing import Any

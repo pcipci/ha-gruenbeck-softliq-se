@@ -1,4 +1,4 @@
-"""Base entity for Grünbeck Cloud SE Series."""
+"""Base entity for Grünbeck softliQ SE."""
 from __future__ import annotations
 
 from typing import Any

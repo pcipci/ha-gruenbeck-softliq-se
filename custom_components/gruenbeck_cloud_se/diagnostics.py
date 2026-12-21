@@ -1,4 +1,4 @@
-"""Diagnostics support for Grünbeck Cloud SE Series."""
+"""Diagnostics support for Grünbeck softliQ SE."""
 from __future__ import annotations
 
 from typing import Any

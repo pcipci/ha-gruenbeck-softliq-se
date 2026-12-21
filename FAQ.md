@@ -1,6 +1,6 @@
 # Frequently Asked Questions (FAQ)
 
-Here are the answers to the most common questions regarding the **Grünbeck Cloud SE Series** Home Assistant integration.
+Here are the answers to the most common questions regarding the **Grünbeck softliQ SE** Home Assistant integration.
 
 ---
 

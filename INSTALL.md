@@ -1,6 +1,6 @@
 # Installation and Setup Guide
 
-This guide explains how to install and configure the **Grünbeck Cloud SE Series** custom Home Assistant integration.
+This guide explains how to install and configure the **Grünbeck softliQ SE** custom Home Assistant integration.
 
 > [!IMPORTANT]
 > **Prerequisites & Incompatibilities**
@@ -17,7 +17,7 @@ This guide explains how to install and configure the **Grünbeck Cloud SE Series
 3. Click the **three dots** in the top-right corner and select **Custom repositories**.
 4. In the **Repository** field, paste your GitHub repository URL:
    ```text
-   https://github.com/pcipci/gruenbeck-softener
+   https://github.com/pcipci/ha-gruenbeck-softliq-se
    ```
 5. In the **Category** dropdown, select **Integration**.
 6. Click **Add** and close the dialog.
@@ -26,7 +26,7 @@ This guide explains how to install and configure the **Grünbeck Cloud SE Series
 
 ## Step 2: Download the Integration
 
-1. You should now see the **Grünbeck Cloud SE Series** integration card in the HACS dashboard (or search for it under Integrations).
+1. You should now see the **Grünbeck softliQ SE** integration card in the HACS dashboard (or search for it under Integrations).
 2. Click on the integration card.
 3. Click the **Download** button in the bottom-right corner.
 4. Keep the default version selected and click **Download** to confirm.
@@ -45,7 +45,7 @@ This guide explains how to install and configure the **Grünbeck Cloud SE Series
 
 1. Once Home Assistant has restarted, go to **Settings** -> **Devices & Services**.
 2. Click the **Add Integration** button in the bottom-right corner.
-3. Search for **Grünbeck Cloud SE Series** and select it.
+3. Search for **Grünbeck softliQ SE** and select it.
 4. Enter your Grünbeck Cloud credentials:
    * **Username**: Your Grünbeck Cloud login email
    * **Password**: Your Grünbeck Cloud login password

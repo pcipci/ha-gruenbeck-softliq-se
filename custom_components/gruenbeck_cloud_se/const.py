@@ -1,4 +1,4 @@
-"""Constants for the Grünbeck Cloud SE Series integration."""
+"""Constants for the Grünbeck softliQ SE integration."""
 
 import logging
 
