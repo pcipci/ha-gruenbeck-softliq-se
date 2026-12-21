@@ -1814,9 +1814,15 @@
           "last_day": {
             "name": "Letzter gezählter Tag"
           },
-          "last_adjustment": "Letzter Abgleich",
-          "last_deviation": "Letzte Abweichung",
-          "adjustments": "Abgleiche"
+          "last_adjustment": {
+            "name": "Letzter Abgleich"
+          },
+          "last_deviation": {
+            "name": "Letzte Abweichung"
+          },
+          "adjustments": {
+            "name": "Abgleiche"
+          }
         }
       }
     },

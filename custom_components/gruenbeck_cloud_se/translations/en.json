@@ -1814,9 +1814,15 @@
           "last_day": {
             "name": "Last counted day"
           },
-          "last_adjustment": "Last adjustment",
-          "last_deviation": "Last deviation",
-          "adjustments": "Adjustments"
+          "last_adjustment": {
+            "name": "Last adjustment"
+          },
+          "last_deviation": {
+            "name": "Last deviation"
+          },
+          "adjustments": {
+            "name": "Adjustments"
+          }
         }
       }
     },
