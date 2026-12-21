@@ -1,6 +1,6 @@
 # Grünbeck SE Series Cloud API Research
 
-This document captures our findings on the Grünbeck Cloud API for the SE series based on the proof of concept script `gruenbeck.neu.py` and direct cloud API tests.
+This document captures our findings on the Grünbeck Cloud API for the SE series based on the proof of concept script `realtime_monitor_example.py` and direct cloud API tests.
 
 ## Cloud API Realtime Polling Protocol
 

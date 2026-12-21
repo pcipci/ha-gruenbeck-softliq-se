@@ -1,12 +1,12 @@
 {
   "domain": "gruenbeck_cloud_se",
   "name": "Grünbeck Cloud SE Series",
-  "codeowners": ["@sventiffe"],
+  "codeowners": ["@pcipci"],
   "config_flow": true,
   "dependencies": ["frontend", "http"],
-  "documentation": "https://github.com/sventiffe/gruenbeck_cloud_se",
+  "documentation": "https://github.com/pcipci/gruenbeck-softener",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/sventiffe/gruenbeck_cloud_se/issues",
+  "issue_tracker": "https://github.com/pcipci/gruenbeck-softener/issues",
   "requirements": ["pygruenbeck_cloud==1.3.3"],
   "version": "0.3.0"
 }

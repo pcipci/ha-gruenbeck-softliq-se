@@ -1,0 +1,28 @@
+name: Bug report
+description: Something does not work as expected
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Softener model
+      description: For example softliQ SE21
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Integration version and Home Assistant version
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics and log
+      description: Attach the diagnostics download (Settings → Devices & services → Grünbeck Cloud SE Series → ⋮ → Download diagnostics; credentials and serial numbers are redacted) and relevant log lines.

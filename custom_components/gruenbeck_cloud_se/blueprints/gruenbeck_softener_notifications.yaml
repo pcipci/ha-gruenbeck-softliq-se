@@ -12,7 +12,7 @@ blueprint:
     salt, no_data, unreachable, no_poll, maintenance, inspection,
     regeneration_done, flow, repeat, routine, back_home).
   domain: automation
-  source_url: https://github.com/sventiffe/gruenbeck_cloud_se/blob/main/blueprints/automation/gruenbeck_cloud_se/gruenbeck_softener_notifications.yaml
+  source_url: https://github.com/pcipci/gruenbeck-softener/blob/main/custom_components/gruenbeck_cloud_se/blueprints/gruenbeck_softener_notifications.yaml
   input:
     language:
       name: Language of the messages

@@ -2,6 +2,8 @@
 
 ## 0.3.0
 
+First release of this project as a standalone repository (continuation of the integration by Sven Tiffe, see NOTICE.md). Repository links, code owner and the card documentation link point to the new repository; added MIT licence, issue template and the API research notes under `docs/api-research/`.
+
 ### Fixed
 * The deprecated `device_registry.async_get_device` is no longer used (Home Assistant logged a deprecation warning, removal in 2027.8).
 

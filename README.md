@@ -1,6 +1,10 @@
 # Grünbeck Cloud SE Series for Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![Validate](https://github.com/pcipci/gruenbeck-softener/actions/workflows/validate.yml/badge.svg)](https://github.com/pcipci/gruenbeck-softener/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pcipci&repository=gruenbeck-softener&category=integration)
 
 A custom integration for cloud-connected **Grünbeck softliQ SE** water softeners (`softliQ.SE`: SE18, SE21, SE24). Devices of other series that use the same cloud API (e.g. `softliQ.SD`) keep working as before; see [Supported devices](#supported-devices).
 
@@ -163,7 +167,7 @@ Live mode and regeneration tracking poll faster than the normal interval for a l
 ### HACS (recommended)
 
 1. In **HACS**, open the three-dot menu and select **Custom repositories**.
-2. Add `https://github.com/sventiffe/gruenbeck_cloud_se` with category **Integration**.
+2. Add `https://github.com/pcipci/gruenbeck-softener` with category **Integration**.
 3. Download the integration and restart Home Assistant.
 
 ### Manual
@@ -237,5 +241,9 @@ node build.mjs
 ```
 
 ---
+
+## Origin, licence and contributing
+
+This project continues the integration by Sven Tiffe, see [NOTICE.md](NOTICE.md) for the origin and the licence situation. The code added here is under the [MIT licence](LICENSE). Bug reports and pull requests are welcome; for bug reports attach the diagnostics download (see [Troubleshooting](#troubleshooting)).
 
 This integration is not affiliated with or supported by Grünbeck.

@@ -17,7 +17,7 @@ This guide explains how to install and configure the **Grünbeck Cloud SE Series
 3. Click the **three dots** in the top-right corner and select **Custom repositories**.
 4. In the **Repository** field, paste your GitHub repository URL:
    ```text
-   https://github.com/sventiffe/gruenbeck_cloud_se
+   https://github.com/pcipci/gruenbeck-softener
    ```
 5. In the **Category** dropdown, select **Integration**.
 6. Click **Add** and close the dialog.
