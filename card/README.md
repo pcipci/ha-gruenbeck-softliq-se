@@ -42,8 +42,8 @@ The files in `methods/` are groups of methods of the same class. They are attach
 
 1. Home Assistant calls `set hass` on every state change.
 2. `_update` finds the softener (`methods/data.js`: websocket `gruenbeck_cloud_se/card_info` returns the entity ids and the daily values) and checks whether anything shown has changed.
-3. If so, `_render` builds the whole SVG from the parts in `methods/picture.js` and `methods/stats.js` and puts it into the shadow DOM.
-4. `_bind` (`methods/interaction.js`) attaches taps to the new elements; panels (`methods/panels.js`) draw their own dialogs.
+3. If so, `_render` builds the picture (`methods/picture.js`, `methods/stats.js`) and the open window (`methods/panels.js`) and replaces each of the two only when it changed. While a finger is down nothing is replaced.
+4. `_bindPicture` and `_bindWindow` (`methods/interaction.js`) attach taps and keys to the new elements; panels (`methods/panels.js`) draw their own dialogs.
 
 ## Add or change something
 
@@ -57,5 +57,6 @@ The files in `methods/` are groups of methods of the same class. They are attach
 * `npm run check` finds missing texts and undefined or unused names.
 * `test/mock.html` is a page with a fake Home Assistant object and invented values. Serve this folder with any web server and open it to look at the card without a softener.
 * `test/compare.mjs` compares two builds of the card: it puts both into ten device states (normal, regenerating, error, salt low, no data, ...) with five sets of options, opens every window and compares what they draw. Use it for changes that must not alter the picture; the header of the file shows how. It needs Playwright, which is not installed by `npm install`.
+* `test/behavior.mjs` checks taps, keyboard, midnight, time zones, a lost connection and narrow cards in a browser. Same requirements as `compare.mjs`.
 
 A shift of a few pixels in the style sheet is not found by the comparison, so look at the card in the mock page after changing `style.js`.

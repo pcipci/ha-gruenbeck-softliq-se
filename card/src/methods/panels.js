@@ -4,7 +4,7 @@
  * water, salt and lime (data from the recorder statistics).
  */
 import { FONT, GREEN } from "../constants.js";
-import { esc } from "../util.js";
+import { esc, isoDay, zonedParts, zonedTime } from "../util.js";
 import { CHECK, CROSS, ICONS, svgIcon } from "../icons.js";
 
 export const panelsMethods = {
@@ -69,9 +69,10 @@ export const panelsMethods = {
     } else if (p.kind === "status") {
       title = t.status;
       more = "last_poll";
-      const down = this._on("no_data_change");
+      const offline = this._offline;
+      const down = offline || this._on("no_data_change");
       const head = down
-        ? `<span class="dot" style="background:#9aa7b3"><svg viewBox="0 0 24 24" width="28" height="28"><path d="${ICONS.cloudOff}" fill="#fff"/></svg></span><span class="big">${esc(t.no_change.replace("{date}", this._formatDate(this._state("no_data_change").attributes.since)))}</span>`
+        ? `<span class="dot" style="background:#9aa7b3"><svg viewBox="0 0 24 24" width="28" height="28"><path d="${ICONS.cloudOff}" fill="#fff"/></svg></span><span class="big">${esc(offline ? t.no_connection : t.no_change.replace("{date}", this._formatDate(this._state("no_data_change").attributes.since)))}</span>`
         : `<span class="dot" style="background:#5a9e32"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M6 12.5 l4.6 4.6 l8 -9.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="big">${esc(t.plant_ok)}</span>`;
       const lines = [];
       lines.push(`<li><span>${esc(t.last_poll)}</span><span>${esc(this._formatDate(this._state("last_poll")?.state))}</span></li>`);
@@ -80,8 +81,8 @@ export const panelsMethods = {
       const notes = this._dev?.notifications;
       if (Array.isArray(notes)) {
         body += notes.length
-          ? `<div class="navrow on" data-nav="/config/automation/dashboard">${esc(t.notify_active.replace("{n}", notes.length))}</div>`
-          : `<div class="navrow" data-nav="/config/blueprint/dashboard">${esc(t.notify_none)} ›</div>`;
+          ? `<div class="navrow on" data-nav="/config/automation/dashboard" tabindex="0" role="link">${esc(t.notify_active.replace("{n}", notes.length))}</div>`
+          : `<div class="navrow" data-nav="/config/blueprint/dashboard" tabindex="0" role="link">${esc(t.notify_none)} ›</div>`;
       }
     } else if (p.kind === "saltstat") {
       title = t.salt_usage;
@@ -122,13 +123,11 @@ export const panelsMethods = {
     } else if (p.kind === "error") {
       title = t.error;
       more = "last_error";
-      const st = this._state("last_error");
-      const msg = st && !["unknown", "unavailable"].includes(st.state) ? st.state : "";
-      const code = this._errorCode(msg);
+      const { message: msg, code, time } = this._errorInfo();
       body = `<ul class="list">
           ${code ? `<li><span>${esc(t.error_number)}</span><span>${esc(code)}</span></li>` : ""}
           <li><span>${esc(t.error_text)}</span><span class="wrap">${esc(msg || t.error)}</span></li>
-          ${st?.last_changed ? `<li><span>${esc(t.error_time)}</span><span>${esc(this._formatDate(st.last_changed))}</span></li>` : ""}
+          ${time ? `<li><span>${esc(t.error_time)}</span><span>${esc(this._formatDate(time))}</span></li>` : ""}
         </ul>`;
     } else if (p.kind === "chart") {
       const names = { water: t.water, salt: t.salt_usage, lime: t.lime, flow: t.flow_chart };
@@ -140,6 +139,7 @@ export const panelsMethods = {
       // The total is one number, a single bar would say nothing: figures instead
       if (p.period === "total" && p.what !== "flow") body += `<div class="bigtotal">${esc(this._totalText(p.what))}</div>${this._totalList()}`;
       else body += this._chartSvg();
+      if (p.what === "water" && ["days", "month", "year"].includes(p.period)) body += `<div class="todonote">${esc(t.water_source)}</div>`;
       if (p.what !== "water" && p.what !== "flow" && p.data?.range) body += this._ratioList(p.data.range, p.period === "total");
     }
     const info = more && this._entityId(more)
@@ -152,14 +152,14 @@ export const panelsMethods = {
 
   _bindPanel() {
     const root = this.shadowRoot;
-    const p = this._panel;
-    if (!p) return;
+    if (!this._panel) return;
     root.querySelector(".panel-bg")?.addEventListener("click", (ev) => {
       if (ev.target === ev.currentTarget) this._closePanel();
     });
     root.querySelector(".panel")?.addEventListener("click", (ev) => ev.stopPropagation());
     root.querySelector(".panel .close")?.addEventListener("click", () => this._closePanel());
     root.querySelector(".panel .info")?.addEventListener("click", () => {
+      const p = this._panel;
       const key = { regen: "last_regeneration", error: "last_error", service: `next_${p.what}`, chart: p.info || { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what], saltstat: "salt_warning", lastregen: "last_regeneration", status: "last_poll", refills: "salt_warning" }[p.kind];
       this._closePanel();
       this._moreInfo(key);
@@ -172,124 +172,120 @@ export const panelsMethods = {
       });
     });
     root.querySelector(".panel .done")?.addEventListener("click", () => {
-      this._panel = { ...p, confirm: true };
+      this._panel = { ...this._panel, confirm: true };
       this._update();
     });
     root.querySelector(".panel .cancel-done")?.addEventListener("click", () => {
-      this._panel = { ...p, confirm: false };
+      this._panel = { ...this._panel, confirm: false };
       this._update();
     });
     root.querySelector(".panel .yes-done")?.addEventListener("click", () => {
-      const id = this._entityId(`${p.what}_done`);
+      const id = this._entityId(`${this._panel.what}_done`);
       if (id) this._hass.callService("button", "press", { entity_id: id });
       this._closePanel();
     });
     root.querySelectorAll(".panel .period").forEach((el) => {
       el.addEventListener("click", () => {
-        this._panel = { ...p, period: el.dataset.period, data: null };
+        this._panel = { ...this._panel, period: el.dataset.period, data: null };
         this._loadChart();
         this._update();
       });
     });
   },
 
-  // Calendar period with its buckets: start, end, recorder period, bucket
-  // starts and labels
+  // Calendar period with its buckets, in the time zone of Home Assistant:
+  // start, end, recorder period, bucket starts, their first days and labels
   _chartRange(period) {
-    const now = new Date();
-    const lang = this._locale;
-    const d = (y, m, day, h = 0) => new Date(y, m, day, h);
-    const y = now.getFullYear();
-    const m = now.getMonth();
-    if (period === "day") {
-      const start = d(y, m, now.getDate());
-      const buckets = Array.from({ length: 24 }, (_, h) => d(y, m, now.getDate(), h));
-      return { start, end: d(y, m, now.getDate() + 1), unit: "hour", buckets, labels: buckets.map((b, h) => (h % 6 === 0 ? String(h) : "")) };
-    }
+    const tz = this._tz;
+    const now = zonedParts(new Date(), tz);
+    const { y, m } = now;
+    const make = (unit, days, end, labels) => ({
+      unit,
+      buckets: days.map((x) => zonedTime(tz, ...x)),
+      end: zonedTime(tz, ...end),
+      isoDays: days.map(([yy, mm, dd]) => isoDay(yy, mm, dd)),
+      isoEnd: isoDay(...end),
+      labels,
+    });
+    const list = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+    const name = (opts, x) => new Intl.DateTimeFormat(this._locale, { ...opts, timeZone: "UTC" }).format(new Date(Date.UTC(...x)));
+    if (period === "day") return make("hour", list(24, (h) => [y, m, now.d, h]), [y, m, now.d + 1], list(24, (h) => (h % 6 === 0 ? String(h) : "")));
     if (period === "days") {
       // Last 14 days up to yesterday; today has its own tab
-      const buckets = Array.from({ length: 14 }, (_, i) => d(y, m, now.getDate() - 14 + i));
-      const fmt = new Intl.DateTimeFormat(lang, { weekday: "short" });
-      return { start: buckets[0], end: d(y, m, now.getDate()), unit: "day", buckets,
-        labels: buckets.map((b, i) => (i % 2 === 1 ? fmt.format(b).replace(".", "").slice(0, 2) : "")) };
+      const days = list(14, (i) => [y, m, now.d - 14 + i]);
+      return make("day", days, [y, m, now.d], days.map((x, i) => (i % 2 === 1 ? name({ weekday: "short" }, x).replace(".", "").slice(0, 2) : "")));
     }
     if (period === "month") {
-      const days = new Date(y, m + 1, 0).getDate();
-      const buckets = Array.from({ length: days }, (_, i) => d(y, m, i + 1));
-      return { start: d(y, m, 1), end: d(y, m + 1, 1), unit: "day", buckets, labels: buckets.map((b, i) => (i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : "")) };
+      const n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      return make("day", list(n, (i) => [y, m, i + 1]), [y, m + 1, 1], list(n, (i) => (i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : "")));
     }
-    if (period === "total") {
-      // One bar per year, up to five years back
-      const buckets = Array.from({ length: 5 }, (_, i) => d(y - 4 + i, 0, 1));
-      return { start: buckets[0], end: d(y + 1, 0, 1), unit: "month", buckets, labels: buckets.map((b) => String(b.getFullYear())) };
-    }
-    const buckets = Array.from({ length: 12 }, (_, i) => d(y, i, 1));
-    const fmt = new Intl.DateTimeFormat(lang, { month: "narrow" });
-    return { start: d(y, 0, 1), end: d(y + 1, 0, 1), unit: "month", buckets, labels: buckets.map((b) => fmt.format(b)) };
+    const months = list(12, (i) => [y, i, 1]);
+    return make("month", months, [y + 1, 0, 1], months.map((x) => name({ month: "narrow" }, x)));
+  },
+
+  // Recorder statistics between two times: list of { start, change, max }
+  async _statistics(id, start, end, period, type) {
+    const res = await this._hass.callWS({
+      type: "recorder/statistics_during_period",
+      start_time: start.toISOString(),
+      end_time: end.toISOString(),
+      statistic_ids: [id],
+      period,
+      types: [type],
+    });
+    return (res?.[id] || []).filter((r) => typeof r[type] === "number").map((r) => ({ start: new Date(r.start).getTime(), value: r[type] }));
+  },
+
+  // An open chart follows the recorder
+  _refreshChart() {
+    if (this._panel?.kind === "chart" && this._panel.data && Date.now() - (this._chartTime || 0) > 5 * 60 * 1000) this._loadChart();
   },
 
   async _loadChart() {
     const p = this._panel;
     if (!p || p.kind !== "chart") return;
-    if (p.what === "water" && p.period === "total") {
-      const compare = await this._waterCompare();
-      if (this._panel && this._panel.kind === "chart" && this._panel.what === "water" && this._panel.period === "total") {
-        this._panel = { ...this._panel, data: { compare } };
-        this._update();
-      }
+    this._chartTime = Date.now();
+    const show = (data) => {
+      // Only when the same chart is still open
+      const now = this._panel;
+      if (now?.kind !== "chart" || now.what !== p.what || now.period !== p.period) return;
+      this._panel = { ...now, data };
+      this._update();
+    };
+    if (p.period === "total") {
+      // Figures instead of bars, salt and lime over all days
+      show(p.what === "water" ? { compare: await this._waterCompare() } : { range: { start: "0000", end: "9999" } });
       return;
     }
     if (p.what !== "water" && p.what !== "flow" && this._dev?.days) {
-      this._panel = { ...p, data: this._dayChart(p.what, p.period) };
-      this._update();
+      show(this._dayChart(p.what, p.period));
       return;
     }
     const key = { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what];
     const id = this._entityId(key) || (p.what === "flow" ? this._entityId("average_flow_rate") : null);
     const range = this._chartRange(p.period);
+    const { buckets } = range;
+    const type = p.what === "flow" ? "max" : "change";
     let values = null;
+    let today = 0;
     if (id) {
       try {
-        const flow = p.what === "flow";
-        const res = await this._hass.callWS({
-          type: "recorder/statistics_during_period",
-          start_time: range.start.toISOString(),
-          end_time: range.end.toISOString(),
-          statistic_ids: [id],
-          period: range.unit,
-          types: [flow ? "max" : "change"],
-        });
-        const field = flow ? "max" : "change";
-        if (p.period === "total") {
-          // Months added up to years
-          const perYear = new Map();
-          for (const r of res?.[id] || []) {
-            const yr = new Date(r.start).getFullYear();
-            if (typeof r[field] === "number") perYear.set(yr, (perYear.get(yr) || 0) + r[field]);
-          }
-          values = range.buckets.map((b) => (perYear.has(b.getFullYear()) ? perYear.get(b.getFullYear()) : null));
-        } else {
-          const byStart = new Map((res?.[id] || []).map((r) => [new Date(r.start).getTime(), r[field]]));
-          values = range.buckets.map((b) => (byStart.has(b.getTime()) ? byStart.get(b.getTime()) : null));
+        values = buckets.map(() => null);
+        for (const r of await this._statistics(id, buckets[0], range.end, range.unit, type)) {
+          const i = buckets.filter((b) => b.getTime() <= r.start).length - 1;
+          if (i < 0) continue;
+          values[i] = type === "max" ? Math.max(values[i] ?? r.value, r.value) : (values[i] || 0) + r.value;
         }
-        // Years without any data in front are left out
-        if (p.period === "total") {
-          const first = values.findIndex((v) => v != null);
-          if (first > 0) {
-            values = values.slice(first);
-            range.buckets = range.buckets.slice(first);
-            range.labels = range.labels.slice(first);
-          }
+        if (p.what === "water" && p.period === "year") {
+          // Today is part of the current month but not of the average per day
+          const n = zonedParts(new Date(), this._tz);
+          today = (await this._statistics(id, zonedTime(this._tz, n.y, n.m, n.d), range.end, "hour", type)).reduce((a, r) => a + r.value, 0);
         }
       } catch {
         values = null;
       }
     }
-    // Only apply when the same chart is still open
-    if (this._panel && this._panel.kind === "chart" && this._panel.what === p.what && this._panel.period === p.period) {
-      this._panel = { ...this._panel, data: { values, labels: range.labels, buckets: range.buckets.map((b) => b.getTime()), end: range.end.getTime() } };
-      this._update();
-    }
+    show({ values, labels: range.labels, buckets: buckets.map((b) => b.getTime()), end: range.end.getTime(), today });
   },
 
   // Calculated consumption against the daily cloud values over the same
@@ -297,26 +293,21 @@ export const panelsMethods = {
   async _waterCompare() {
     const id = this._entityId("calculated_water_consumption");
     const map = this._dayMap("water");
-    const today = this._iso(new Date());
+    const today = this._today;
     const days = Object.keys(map).filter((d) => d < today).sort().slice(-30);
     if (!id || days.length < 2) return null;
     try {
-      const first = new Date(`${days[0]}T00:00:00`);
-      const last = new Date(`${days[days.length - 1]}T00:00:00`);
-      const res = await this._hass.callWS({
-        type: "recorder/statistics_during_period",
-        start_time: first.toISOString(),
-        end_time: new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1).toISOString(),
-        statistic_ids: [id],
-        period: "day",
-        types: ["change"],
-      });
-      const byStart = new Map((res?.[id] || []).map((r) => [new Date(r.start).getTime(), r.change]));
+      const at = (day, plus) => {
+        const [y, m, d] = day.split("-").map(Number);
+        return zonedTime(this._tz, y, m - 1, d + plus);
+      };
+      const list = await this._statistics(id, at(days[0], 0), at(days[days.length - 1], 1), "day", "change");
+      const byDay = new Map(list.map((r) => [this._iso(new Date(r.start)), r.value]));
       let cloud = 0;
       let calc = 0;
       let n = 0;
       for (const d of days) {
-        const c = byStart.get(new Date(`${d}T00:00:00`).getTime());
+        const c = byDay.get(d);
         if (typeof c === "number" && typeof map[d] === "number") {
           cloud += map[d];
           calc += c;
@@ -362,33 +353,18 @@ export const panelsMethods = {
   _dayChart(what, period) {
     const map = this._dayMap(what);
     const range = this._chartRange(period);
-    if (period === "total") {
-      // Years without any day in front are left out
-      const years = range.buckets.map((b) => b.getFullYear());
-      const sums = years.map((yr) => {
-        let sum = null;
-        for (const [day, v] of Object.entries(map)) if (day.startsWith(`${yr}-`) && typeof v === "number") sum = (sum || 0) + v / 1000;
-        return sum;
-      });
-      const first = Math.max(0, sums.findIndex((v) => v != null));
-      range.buckets = range.buckets.slice(first);
-      range.labels = range.labels.slice(first);
-      return { values: sums.slice(first), labels: range.labels, buckets: range.buckets.map((b) => b.getTime()), end: range.end.getTime(), range: { start: new Date(2000, 0, 1), end: range.end } };
-    }
-    const values = range.buckets.map((b, i) => {
-      const end = range.buckets[i + 1] || range.end;
+    const values = range.isoDays.map((from, i) => {
+      const to = range.isoDays[i + 1] || range.isoEnd;
       let sum = null;
-      for (let d = new Date(b); d < end; d.setDate(d.getDate() + 1)) {
-        const v = map[this._iso(d)];
-        if (typeof v === "number") sum = (sum || 0) + v / 1000;
-      }
+      for (const [day, v] of Object.entries(map)) if (day >= from && day < to && typeof v === "number") sum = (sum || 0) + v / 1000;
       return sum;
     });
-    return { values, labels: range.labels, buckets: range.buckets.map((b) => b.getTime()), end: range.end.getTime(), range: { start: range.start, end: range.end } };
+    return { values, labels: range.labels, buckets: range.buckets.map((b) => b.getTime()), end: range.end.getTime(), range: { start: range.isoDays[0], end: range.isoEnd } };
   },
 
   // Salt and lime per m³ water and salt per kg lime, over the days that have
-  // a water value and the value in question
+  // a water value and the value in question; from start up to before end
+  // (ISO dates)
   _ratios(start, end) {
     const water = this._dayMap("water");
     const out = {};
@@ -397,8 +373,7 @@ export const panelsMethods = {
       let g = 0;
       let liters = 0;
       for (const [day, v] of Object.entries(map)) {
-        const d = new Date(`${day}T12:00:00`);
-        if (d < start || d >= end || typeof v !== "number" || typeof water[day] !== "number") continue;
+        if (day < start || day >= end || typeof v !== "number" || typeof water[day] !== "number") continue;
         g += v;
         liters += water[day];
       }
@@ -448,16 +423,18 @@ export const panelsMethods = {
     return `<div class="buttons"><button class="pill done" style="background:${GREEN}"${locked ? " disabled" : ""}>${svgIcon(CHECK, locked ? "#5b6478" : "#fff", 18)}<span>${esc(label)}</span></button></div>`;
   },
 
-  // Average per day of the water chart (not for today)
+  // Average per day of the water chart over the completed days; today has
+  // only begun and would pull it down
   _avgRow(nums, buckets, values, fmt) {
     const p = this._panel;
     if (p.period === "day") return "";
-    const now = Date.now();
+    const n = zonedParts(new Date(), this._tz);
+    const until = Math.min(zonedTime(this._tz, n.y, n.m, n.d).getTime(), p.data.end);
     const first = values.findIndex((v) => v != null);
-    if (first < 0) return "";
-    const days = Math.max(1, Math.ceil((Math.min(now, p.data.end ?? now) - buckets[first]) / 864e5));
-    const total = nums.reduce((a, b) => a + b, 0);
-    return `<div class="sum"><span>${esc(this._t.avg_per_day)}</span><b>${esc(fmt(total / days))}</b></div>`;
+    const days = first < 0 ? 0 : Math.round((until - buckets[first]) / 864e5);
+    if (days < 1) return "";
+    const total = nums.reduce((a, b, i) => (buckets[i] < until ? a + b : a), 0) - (p.data.today || 0);
+    return `<div class="sum"><span>${esc(this._t.avg_per_day)}</span><b>${esc(fmt(Math.max(0, total) / days))}</b></div>`;
   },
 
   _chartSvg() {

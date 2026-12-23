@@ -158,16 +158,17 @@ export const controlsMethods = {
 
   _toggle(key, label) {
     if (this._config.confirm === false) {
-      this._callToggle(key);
+      this._callSwitch(key, !this._on(key));
       return;
     }
     this._confirm = { key, label, on: this._on(key) };
     this._update();
   },
 
-  _callToggle(key) {
+  // To the state the question named, even if it changed in the meantime
+  _callSwitch(key, on) {
     const id = this._entityId(key);
-    if (id) this._hass.callService("switch", "toggle", { entity_id: id });
+    if (id) this._hass.callService("switch", on ? "turn_on" : "turn_off", { entity_id: id });
   },
 
   _moreInfo(key) {

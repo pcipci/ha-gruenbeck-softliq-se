@@ -16,9 +16,9 @@ With one softener the card needs no configuration. It finds the entities of the 
 
 ## What it shows
 
-* **Picture of the softener**: resin tank filled to the remaining capacity, salt tablets (one tablet left on a salt warning), display with the remaining capacity in litres and percent, LED strip.
+* **Picture of the softener**: resin tank filled to the remaining capacity, salt tablets (only a small heap left on a salt warning), display with the remaining capacity in litres and percent, LED strip.
 * **Pipe on top**: raw and soft water hardness, a water meter with the total (the adjusted reading if you entered one) and the current flow. The water in the pipe moves while water flows.
-* **Two status lamps**: softener (OK, error, no data change) and salt.
+* **Two status lamps**: softener (OK, error, no data change, no connection) and salt. Without a connection the tank is empty and the meter shows dashes.
 * **Control lid**: the switches of the integration (iQ mode, signal on failure, LED ring options, live mode, regeneration tracking). Switching asks for confirmation.
 * **Statistics** on the right: water today, average flow, average per day over 30 days; salt and lime per day and per m³; next regeneration, last regeneration, number of regenerations, next inspection and maintenance.
 
@@ -36,7 +36,9 @@ With one softener the card needs no configuration. It finds the entities of the 
 | Number of regenerations | List of the last regenerations |
 | Inspection, maintenance | Due date, what to do (from the manual), "Done" button |
 
-A long press shows a tooltip, e.g. on phones.
+A long press shows a tooltip, e.g. on phones. With a keyboard, Tab moves through the card, Enter opens and Escape closes a window.
+
+The water charts show the calculated consumption. The average over 30 days on the card uses the daily values of the cloud, so the two can differ a little.
 
 | Charts | Salt usage | Inspection | Transparent on a dark dashboard |
 |---|---|---|---|

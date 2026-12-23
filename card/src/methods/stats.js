@@ -70,7 +70,7 @@ export const statsMethods = {
   _calendar(ry, period) {
     // Outline sheet; today shows today's day of the month in bold, the 30
     // days average a 30 with a Ø badge
-    const mark = { today: String(new Date().getDate()), avg30: "30" }[period];
+    const mark = { today: String(Number(this._today.slice(8))), avg30: "30" }[period];
     const c = "#3d8bd6";
     const bold = period === "today";
     let g = `<rect x="-12" y="-10" width="24" height="21" rx="3.4" fill="none" stroke="${c}" stroke-width="2"/><path d="M-12 -3.6 H12" stroke="${c}" stroke-width="2"/><path d="M-5.5 -12.5 V-8 M5.5 -12.5 V-8" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;

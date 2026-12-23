@@ -1,39 +1,119 @@
 /*
- * Event handling after each draw: binds taps and long presses, shows and
- * hides the tooltip bubbles.
+ * Event handling: binds taps, long presses and the keyboard, keeps scroll
+ * position and focus over a redraw, shows and hides the tooltip bubbles.
  */
 import { ICONS } from "../icons.js";
 
 export const interactionMethods = {
   // --- interaction ------------------------------------------------------
-  _bind() {
+  // Once per card: Escape closes, Enter and Space act like a tap
+  _bindRoot() {
     const root = this.shadowRoot;
+    root.addEventListener("pointerdown", () => {
+      this._keyboard = false;
+      this._pressed = Date.now();
+      const release = () => {
+        window.removeEventListener("pointerup", release, true);
+        window.removeEventListener("pointercancel", release, true);
+        this._pressed = 0;
+        // After the click that follows the release
+        setTimeout(() => {
+          if (!this._updatePending) return;
+          this._updatePending = false;
+          this._update();
+        }, 60);
+      };
+      window.addEventListener("pointerup", release, true);
+      window.addEventListener("pointercancel", release, true);
+    });
+    root.addEventListener("keydown", (ev) => {
+      this._keyboard = true;
+      if (ev.key === "Escape" && (this._panel || this._confirm)) {
+        ev.stopPropagation();
+        this._confirm = null;
+        this._closePanel();
+      } else if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest?.(".pic [tabindex], .win [data-nav]")) {
+        ev.preventDefault();
+        ev.target.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+      }
+    });
+  },
+
+  // Remembers scroll position and keyboard focus of a part of the card and
+  // returns the function that restores them after the part was replaced
+  _keepView(root, part) {
+    const focusable = "[tabindex], button";
+    const index = [...root.querySelectorAll(focusable)].indexOf(this.shadowRoot.activeElement);
+    const windowKey = () => (this._confirm ? "confirm" : this._panel ? `${this._panel.kind}:${this._panel.what}` : "");
+    const before = this._windowKey || "";
+    const scroll = [".panel", ".panel .list"].map((s) => root.querySelector(s)?.scrollTop || 0);
+    return () => {
+      const focus = (el) => el?.focus({ preventScroll: true });
+      if (part === "pic") {
+        if (index >= 0) focus(root.querySelectorAll(focusable)[index]);
+        return;
+      }
+      const now = windowKey();
+      this._windowKey = now;
+      if (now && now === before) {
+        [".panel", ".panel .list"].forEach((s, i) => {
+          const el = root.querySelector(s);
+          if (el) el.scrollTop = scroll[i];
+        });
+        if (index >= 0) focus(root.querySelectorAll(focusable)[index] || root.querySelector("button"));
+      } else if (now && this._keyboard) {
+        focus(root.querySelector(".dialog .cancel, .panel .close"));
+      } else if (!now && this._keyboard && this._opener != null) {
+        focus(this.shadowRoot.querySelectorAll(".pic [tabindex]")[this._opener]);
+      }
+    };
+  },
+
+  _bindPicture(root) {
+    // Without the entity behind it a detail dialog cannot open: only a tooltip
+    root.querySelectorAll("[data-more]").forEach((el) => {
+      if (this._entityId(el.dataset.more)) return;
+      el.removeAttribute("data-more");
+      el.classList.remove("tap");
+    });
     // Tooltips need a mouse. On touch screens holding a symbol shows its
     // tooltip as a bubble; a tap on a symbol without own action does too
     root.querySelectorAll("svg *").forEach((el) => {
       if (!el.querySelector(":scope > title") || el.classList.contains("switch") || el.dataset.more || el.dataset.panel) return;
       if (el.parentElement?.closest("[data-panel], [data-more]")) return;
+      if (el.dataset.info) this._focusable(el);
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         this._showTip(el, ev, el.dataset.info);
       });
     });
-    root.querySelectorAll("svg [data-panel]").forEach((el) => {
+    root.querySelectorAll("[data-panel]").forEach((el) => {
       this._press(el, () => this._openPanel(el.dataset.panel), (ev) => this._showTip(el, ev, el.dataset.info));
     });
-    this._bindPanel();
     root.querySelectorAll(".switch").forEach((el) => {
       this._press(el, () => this._toggle(el.dataset.key, el.dataset.label), (ev) => this._showTip(el, ev, el.dataset.key));
     });
     root.querySelectorAll("[data-more]").forEach((el) => {
-      if (el.classList.contains("switch")) return;
+      if (el.classList.contains("switch") || el.dataset.panel) return;
       this._press(el, () => this._moreInfo(el.dataset.more), (ev) => this._showTip(el, ev, el.dataset.more));
     });
-    root.querySelector("ha-card")?.addEventListener("click", () => this._hideTip());
+  },
+
+  // Reachable with the Tab key and announced by screen readers
+  _focusable(el) {
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    const title = el.querySelector("title")?.textContent;
+    if (title) el.setAttribute("aria-label", title);
+  },
+
+  _bindWindow() {
+    const root = this.shadowRoot;
+    this._bindPanel();
     root.querySelector(".dialog .yes")?.addEventListener("click", () => {
-      const key = this._confirm.key;
+      const { key, on } = this._confirm;
       this._confirm = null;
-      this._callToggle(key);
+      this._callSwitch(key, !on);
       this._update();
     });
     root.querySelector(".dialog .cancel")?.addEventListener("click", () => {
@@ -68,8 +148,11 @@ export const interactionMethods = {
     tip.addEventListener("click", (e) => e.stopPropagation());
     card.appendChild(tip);
     const box = card.getBoundingClientRect();
-    const x = (ev?.clientX ?? box.left + box.width / 2) - box.left;
-    const y = (ev?.clientY ?? box.top + box.height / 2) - box.top;
+    // Without a pointer (keyboard) next to the symbol itself
+    const at = el.getBoundingClientRect();
+    const pointer = ev && (ev.clientX || ev.clientY);
+    const x = (pointer ? ev.clientX : at.left + at.width / 2) - box.left;
+    const y = (pointer ? ev.clientY : at.top + at.height / 2) - box.top;
     const left = Math.max(8, Math.min(box.width - tip.offsetWidth - 8, x - tip.offsetWidth / 2));
     const top = y - tip.offsetHeight - 16 > 8 ? y - tip.offsetHeight - 16 : y + 20;
     tip.style.left = `${left}px`;
@@ -87,6 +170,7 @@ export const interactionMethods = {
     let timer = null;
     let held = false;
     let last = null;
+    this._focusable(el);
     el.addEventListener("pointerdown", (ev) => {
       held = false;
       last = { clientX: ev.clientX, clientY: ev.clientY };
@@ -101,7 +185,9 @@ export const interactionMethods = {
     el.addEventListener("click", (ev) => {
       ev.stopPropagation();
       cancel();
-      if (!held) tap();
+      if (held) return;
+      this._opener = [...this.shadowRoot.querySelectorAll(".pic [tabindex]")].indexOf(el);
+      tap();
     });
     el.addEventListener("contextmenu", (ev) => ev.preventDefault());
   },

@@ -31,6 +31,7 @@ class GruenbeckCard extends HTMLElement {
     this._confirm = null; // pending switch confirmation
     this._panel = null; // open panel: regeneration list, service, chart
     this._lastKey = "";
+    this._bindRoot();
   }
 
   static getStubConfig() {
@@ -52,6 +53,7 @@ class GruenbeckCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     this._loadInfo();
+    this._refreshChart();
     this._update();
   }
 
@@ -73,40 +75,58 @@ class GruenbeckCard extends HTMLElement {
     const key = JSON.stringify([
       ids.map((id) => {
         const st = this._hass.states[id];
-        return st ? [st.state, st.attributes.unit_of_measurement] : null;
+        // last_updated also covers attributes such as the list of refills
+        return st ? [st.state, st.attributes.unit_of_measurement, st.last_updated] : null;
       }),
       this._stats,
       this._statsState,
       this._confirm,
       this._panel,
       this._hass.language,
+      this._hass.themes?.darkMode,
+      this._today,
     ]);
     if (key === this._lastKey) return;
+    // Not while a finger or mouse button is down: replacing the element
+    // under it would lose the tap. Drawn right after the release
+    if (this._pressed && Date.now() - this._pressed < 10000) {
+      this._updatePending = true;
+      return;
+    }
     this._lastKey = key;
     this._render();
   }
 
   _render() {
     const t = this._t;
-    if (!this._info) {
-      this.shadowRoot.innerHTML = `<ha-card></ha-card>`;
+    if (!this._info || !this._dev) {
+      const msg = !this._info ? "" : this._info.length > 1 ? t.choose_device : t.no_device;
+      this.shadowRoot.innerHTML = `<ha-card>${msg ? `<div style="padding:16px">${esc(msg)}</div>` : ""}</ha-card>`;
+      this._drawn = null;
       return;
     }
-    if (!this._dev) {
-      const msg = this._info.length > 1 ? t.choose_device : t.no_device;
-      this.shadowRoot.innerHTML = `<ha-card><div style="padding:16px">${esc(msg)}</div></ha-card>`;
-      return;
+    if (!this._drawn) {
+      this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="pic"></div><div class="win"></div></ha-card>`;
+      this._drawn = { pic: null, win: null };
+      this.shadowRoot.querySelector("ha-card").addEventListener("click", () => this._hideTip());
     }
-    this.shadowRoot.innerHTML = `
-      <style>${STYLE}</style>
-      <ha-card class="${this._config.background === "transparent" ? `clear${this._hass.themes?.darkMode ? " dark" : ""}` : ""}">
-        <svg viewBox="${-PAD_L} 0 ${VIEW_W + PAD_L} ${VIEW_H}" role="img" aria-label="${esc(this._dev.name)}">
-          ${this._svg()}
-        </svg>
-        ${this._confirmDialog()}
-        ${this._panelDialog()}
-      </ha-card>`;
-    this._bind();
+    this.shadowRoot.querySelector("ha-card").className =
+      this._config.background === "transparent" ? `clear${this._hass.themes?.darkMode ? " dark" : ""}` : "";
+    // Picture and window are replaced separately and only when they changed,
+    // so an open window keeps its scroll position while the values move on
+    this._draw("pic", `<svg viewBox="${-PAD_L} 0 ${VIEW_W + PAD_L} ${VIEW_H}" role="group" aria-label="${esc(this._dev.name)}">${this._svg()}</svg>`);
+    this._draw("win", this._confirmDialog() + this._panelDialog());
+  }
+
+  _draw(part, html) {
+    if (this._drawn[part] === html) return;
+    const root = this.shadowRoot.querySelector(`.${part}`);
+    const keep = this._keepView(root, part);
+    root.innerHTML = html;
+    this._drawn[part] = html;
+    if (part === "pic") this._bindPicture(root);
+    else this._bindWindow();
+    keep();
   }
 }
 

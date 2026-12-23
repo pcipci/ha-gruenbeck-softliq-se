@@ -6,6 +6,7 @@
  */
 import { DOMAIN } from "../constants.js";
 import { TEXT } from "../i18n/index.js";
+import { isoDay, zonedParts } from "../util.js";
 
 export const dataMethods = {
   get _t() {
@@ -16,14 +17,20 @@ export const dataMethods = {
   // --- data -------------------------------------------------------------
   async _loadInfo(force = false) {
     if (!this._hass || this._loading) return;
-    if (!force && this._info && Date.now() - this._infoTime < 15 * 60 * 1000) return;
+    // Without a complete answer (the integration may still be starting) ask
+    // again soon: after 5 s, later every minute
+    const wait = this._infoTries ? Math.min(60, 5 * this._infoTries) * 1000 : 15 * 60 * 1000;
+    if (!force && this._info && Date.now() - this._infoTime < wait) return;
     this._loading = true;
     try {
-      this._info = await this._hass.callWS({ type: `${DOMAIN}/card_info` });
+      const info = await this._hass.callWS({ type: `${DOMAIN}/card_info` });
+      this._infoTries = info?.length ? 0 : (this._infoTries || 0) + 1;
+      // Empty while the integration reloads: keep what is known
+      if (info?.length || !this._info?.length) this._info = info || [];
     } catch {
-      // Older integration or no admin rights needed: fall back to the
-      // entity registry entries the frontend already has
-      this._info = this._infoFromRegistry();
+      this._infoTries = (this._infoTries || 0) + 1;
+      // Fall back to the entity registry entries the frontend already has
+      if (!this._info?.length) this._info = this._infoFromRegistry();
     }
     this._infoTime = Date.now();
     this._loading = false;
@@ -73,6 +80,12 @@ export const dataMethods = {
 
   _on(key) {
     return this._state(key)?.state === "on";
+  },
+
+  // No connection: none of the values of the device is available
+  get _offline() {
+    const ids = ["has_error", "mresidcap1", "mrescapa1", "mflow1", "raw_water_hardness"].map((key) => this._entityId(key)).filter(Boolean);
+    return ids.length > 0 && ids.every((id) => (this._hass.states[id]?.state ?? "unavailable") === "unavailable");
   },
 
   // All numbers and dates use one locale: the card language if set,
@@ -162,21 +175,22 @@ export const dataMethods = {
     // recorder had time (5 min) to compile it
     const age = Date.now() - this._statsTime;
     const changed = this._hass.states[id]?.state !== this._statsCur;
-    if (this._statsFor === id && age < 10 * 60 * 1000 && !(changed && age > 5 * 60 * 1000)) return;
+    // and at once when a new day begins
+    const today = this._today;
+    if (this._statsFor === id && this._statsDay === today && age < 10 * 60 * 1000 && !(changed && age > 5 * 60 * 1000)) return;
     this._statsLoading = true;
-    const stats = {};
-    for (const period of ["day"]) {
-      try {
-        const res = await this._hass.callWS({
-          type: "recorder/statistic_during_period",
-          statistic_id: id,
-          calendar: { period },
-          types: ["change"],
-        });
-        stats[period] = typeof res?.change === "number" ? res.change : null;
-      } catch {
-        stats[period] = null;
-      }
+    const stats = { day: null };
+    let failed = false;
+    try {
+      const res = await this._hass.callWS({
+        type: "recorder/statistic_during_period",
+        statistic_id: id,
+        calendar: { period: "day" },
+        types: ["change"],
+      });
+      if (typeof res?.change === "number") stats.day = res.change;
+    } catch {
+      failed = true;
     }
     // Sensor state at the last compiled statistic: what the sensor counted
     // since then is added live to every period
@@ -193,6 +207,9 @@ export const dataMethods = {
     } catch {
       this._statsState = null;
     }
+    // Just after midnight there is no statistic of the new day yet
+    if (stats.day == null && !failed && this._statsState != null) stats.day = 0;
+    this._statsDay = today;
     this._statsCur = this._hass.states[id]?.state;
     this._stats = stats;
     this._statsFor = id;
@@ -258,8 +275,25 @@ export const dataMethods = {
     return this._dev?.days?.[what] || {};
   },
 
-  _iso(d) {
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  // Days are always those of Home Assistant, also on a device that is set to
+  // another time zone
+  get _tz() {
+    return this._hass.config?.time_zone;
+  },
+
+  _iso(date) {
+    const p = zonedParts(date, this._tz);
+    return isoDay(p.y, p.m, p.d);
+  },
+
+  get _today() {
+    return this._iso(new Date());
+  },
+
+  // ISO date a number of days before today
+  _daysAgo(n) {
+    const p = zonedParts(new Date(), this._tz);
+    return isoDay(p.y, p.m, p.d - n);
   },
 
   // Total of water, salt or lime for the total tab
@@ -283,11 +317,10 @@ export const dataMethods = {
   // history may be shorter); null without any
   _avg30(what) {
     const map = this._dayMap(what);
-    const now = new Date();
     let sum = 0;
     let n = 0;
     for (let k = 1; k <= 30; k++) {
-      const v = map[this._iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - k))];
+      const v = map[this._daysAgo(k)];
       if (typeof v === "number") {
         sum += v;
         n++;
@@ -298,13 +331,19 @@ export const dataMethods = {
 
   // Salt or lime per m³ water over the last 30 days, in g/m³
   _ratio30(what) {
-    const now = new Date();
-    const r = this._ratios(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30), new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+    const r = this._ratios(this._daysAgo(30), this._today);
     return r[what] == null ? "–" : `${this._number(r[what], 0)} g/m³`;
   },
 
-  // Error number out of the message, e.g. "E12" or "42"
-  _errorCode(message) {
-    return (String(message || "").match(/\b[A-Za-z]{0,2}\d{1,4}\b/) || [""])[0];
+  // Newest open error: message, number and time as the cloud reports them.
+  // The number is only taken from the text where it is clearly one
+  _errorInfo() {
+    const st = this._state("last_error");
+    const message = st && !["unknown", "unavailable", "OK"].includes(st.state) ? st.state : "";
+    const open = (Array.isArray(st?.attributes?.errors) ? st.attributes.errors : []).filter((e) => e && !e.isResolved);
+    const newest = open.reduce((a, b) => (a && (a.date || "") >= (b.date || "") ? a : b), null);
+    const inText = message.match(/^\s*([A-Z]{0,2}\d{1,4})\s*(?:$|[:,])|\b(E\d{1,4})\b|(?:fehler|störung|error|fault|code)\W{0,3}(?:nr\.?|no\.?|code)?\W{0,3}(\d{1,4})\b/i);
+    const code = newest?.errorCode ? String(newest.errorCode) : inText ? inText[1] || inText[2] || inText[3] : "";
+    return { message, code, time: newest?.date || null };
   },
 };

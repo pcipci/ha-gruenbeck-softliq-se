@@ -136,6 +136,8 @@
     "other": "Other"
   },
   "plant_ok": "Device OK",
+  "no_connection": "No connection to the device",
+  "water_source": "From the calculated consumption. The 30 day average on the card uses the daily values of the cloud and may differ a little.",
   "no_device": "No Grünbeck softener found. Is the Grünbeck Cloud SE integration set up?",
   "choose_device": "Several Grünbeck softeners found. Please select a device in the card.",
   "device": "Device",

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.1
+
+Fixes for the dashboard card. No entities change.
+
+### Fixed
+* Without a connection (all values unavailable) the card showed "Device OK", a full tank and a water meter at 0. Now a grey lamp "No connection", an empty tank and dashes.
+* A tap was lost when a new value arrived while the finger was down. Open lists jumped back to the top and the tooltip vanished on every new value.
+* "No Grünbeck softener found" could stay for 15 minutes when the card asked before the integration had started. It now asks again after a few seconds, and keeps showing the softener while the integration reloads.
+* The average per day of the month and year water chart counted the running day as a full day and was too low.
+* Water today showed the value of the day before for up to 10 minutes after midnight.
+* Water meter in the pipe: the flow was 1 L/min too low when its decimal was rounded up (9.96 showed as 9.0), and the red digit of the reading could be one too low.
+* On narrow cards the inspection and maintenance windows were cut off. Windows now scroll and keep their close button.
+* The error window shows the time reported by the cloud instead of the last change of the sensor (which was the restart time after a restart), and the error number is no longer guessed from any number in the text.
+* A switch is set to the state named in the question, instead of being toggled.
+* Charts and averages use the days of Home Assistant, also on a device set to another time zone.
+* An open chart is refreshed every 5 minutes, open lists as soon as their data changes.
+* The LED strip and the display no longer react to taps when the entity behind them is disabled.
+
+### Added
+* Keyboard: the parts of the card can be reached with Tab and opened with Enter or Space, Escape closes a window.
+* A note below the water charts that they use the calculated consumption, while the 30 day average uses the cloud values.
+* `card/test/behavior.mjs` checks these situations in a browser.
+
 ## 0.3.0
 
 First release of this project as a standalone repository (continuation of the integration by Sven Tiffe, see NOTICE.md). Repository links, code owner and the card documentation link point to the new repository; added MIT licence, issue template and the API research notes under `docs/api-research/`.

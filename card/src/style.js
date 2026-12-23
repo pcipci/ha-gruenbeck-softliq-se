@@ -14,6 +14,8 @@ export const STYLE = `
   ha-card.dark .ric .bdt { fill: #1b2127; }
   svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
   .switch, .tap { cursor: pointer; }
+  .pic [tabindex]:focus { outline: none; }
+  .pic [tabindex]:focus-visible { outline: 2px solid #1565c0; outline-offset: 1px; border-radius: 4px; }
   .switch:hover .track { filter: brightness(0.96); }
   .flow .chevron { animation: flow 1.5s linear infinite; opacity: 0; }
   .spin { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 2.4s linear infinite; }
@@ -39,8 +41,8 @@ export const STYLE = `
   .dialog .buttons { display: flex; justify-content: center; gap: 18px; }
   .dialog button { border: 0; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
   .dialog .cancel { background: #eef3f8; }
-  .panel { width: 340px; max-width: 92%; box-sizing: border-box; }
-  .panel .head { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+  .panel { width: 340px; max-width: 92%; max-height: calc(100% - 12px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
+  .panel .head { display: flex; align-items: center; gap: 4px; margin: -14px 0 4px; padding: 14px 0 6px; position: sticky; top: -14px; background: #fff; z-index: 1; }
   .panel .title { flex: 1; font-size: 15px; font-weight: 700; }
   .panel button.icon { width: 32px; height: 32px; background: transparent; border-radius: 50%; }
   .panel .list { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; font-size: 13px; }

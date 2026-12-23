@@ -136,6 +136,8 @@
     "other": "Sonstige"
   },
   "plant_ok": "Anlage OK",
+  "no_connection": "Keine Verbindung zur Anlage",
+  "water_source": "Aus der eigenen Berechnung. Der Ø über 30 Tage auf der Karte kommt aus den Tageswerten der Cloud und kann etwas abweichen.",
   "no_device": "Keine Grünbeck-Anlage gefunden. Ist die Integration Grünbeck Cloud SE eingerichtet?",
   "choose_device": "Mehrere Grünbeck-Anlagen gefunden. Bitte in der Karte ein Gerät auswählen.",
   "device": "Gerät",

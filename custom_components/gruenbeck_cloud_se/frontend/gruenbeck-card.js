@@ -1,7 +1,7 @@
 /* Gruenbeck card - built file. Edit the sources in card/src/, then run card/build.mjs. */
 (() => {
   // src/constants.js
-  var CARD_VERSION = "0.3.0";
+  var CARD_VERSION = "0.3.1";
   var DOMAIN = "gruenbeck_cloud_se";
   var FONT = "Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
   var VIEW_W = 504;
@@ -173,6 +173,8 @@
       other: "Sonstige"
     },
     plant_ok: "Anlage OK",
+    no_connection: "Keine Verbindung zur Anlage",
+    water_source: "Aus der eigenen Berechnung. Der Ø über 30 Tage auf der Karte kommt aus den Tageswerten der Cloud und kann etwas abweichen.",
     no_device: "Keine Grünbeck-Anlage gefunden. Ist die Integration Grünbeck Cloud SE eingerichtet?",
     choose_device: "Mehrere Grünbeck-Anlagen gefunden. Bitte in der Karte ein Gerät auswählen.",
     device: "Gerät",
@@ -335,6 +337,8 @@
       other: "Other"
     },
     plant_ok: "Device OK",
+    no_connection: "No connection to the device",
+    water_source: "From the calculated consumption. The 30 day average on the card uses the daily values of the cloud and may differ a little.",
     no_device: "No Grünbeck softener found. Is the Grünbeck Cloud SE integration set up?",
     choose_device: "Several Grünbeck softeners found. Please select a device in the card.",
     device: "Device",
@@ -364,6 +368,27 @@
   // src/util.js
   var esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var text = (x, y, content, attrs = "") => `<text x="${x}" y="${y}" font-family="${FONT}" ${attrs}>${esc(content)}</text>`;
+  var zonedParts = (date, timeZone) => {
+    const opts = { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" };
+    let format;
+    try {
+      format = new Intl.DateTimeFormat("en-US", { ...opts, timeZone });
+    } catch {
+      format = new Intl.DateTimeFormat("en-US", opts);
+    }
+    const p = Object.fromEntries(format.formatToParts(date).map((x) => [x.type, Number(x.value)]));
+    return { y: p.year, m: p.month - 1, d: p.day, h: p.hour, min: p.minute, s: p.second };
+  };
+  var zonedTime = (timeZone, y, m, d, h = 0) => {
+    const wanted = Date.UTC(y, m, d, h);
+    let time = wanted;
+    for (let i = 0; i < 2; i++) {
+      const p = zonedParts(new Date(time), timeZone);
+      time += wanted - Date.UTC(p.y, p.m, p.d, p.h, p.min, p.s);
+    }
+    return new Date(time);
+  };
+  var isoDay = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
 
   // src/style.js
   var STYLE = `
@@ -376,6 +401,8 @@
   ha-card.dark .ric .bdt { fill: #1b2127; }
   svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
   .switch, .tap { cursor: pointer; }
+  .pic [tabindex]:focus { outline: none; }
+  .pic [tabindex]:focus-visible { outline: 2px solid #1565c0; outline-offset: 1px; border-radius: 4px; }
   .switch:hover .track { filter: brightness(0.96); }
   .flow .chevron { animation: flow 1.5s linear infinite; opacity: 0; }
   .spin { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 2.4s linear infinite; }
@@ -401,8 +428,8 @@
   .dialog .buttons { display: flex; justify-content: center; gap: 18px; }
   .dialog button { border: 0; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
   .dialog .cancel { background: #eef3f8; }
-  .panel { width: 340px; max-width: 92%; box-sizing: border-box; }
-  .panel .head { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+  .panel { width: 340px; max-width: 92%; max-height: calc(100% - 12px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
+  .panel .head { display: flex; align-items: center; gap: 4px; margin: -14px 0 4px; padding: 14px 0 6px; position: sticky; top: -14px; background: #fff; z-index: 1; }
   .panel .title { flex: 1; font-size: 15px; font-weight: 700; }
   .panel button.icon { width: 32px; height: 32px; background: transparent; border-radius: 50%; }
   .panel .list { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; font-size: 13px; }
@@ -486,12 +513,16 @@
     // --- data -------------------------------------------------------------
     async _loadInfo(force = false) {
       if (!this._hass || this._loading) return;
-      if (!force && this._info && Date.now() - this._infoTime < 15 * 60 * 1e3) return;
+      const wait = this._infoTries ? Math.min(60, 5 * this._infoTries) * 1e3 : 15 * 60 * 1e3;
+      if (!force && this._info && Date.now() - this._infoTime < wait) return;
       this._loading = true;
       try {
-        this._info = await this._hass.callWS({ type: `${DOMAIN}/card_info` });
+        const info = await this._hass.callWS({ type: `${DOMAIN}/card_info` });
+        this._infoTries = info?.length ? 0 : (this._infoTries || 0) + 1;
+        if (info?.length || !this._info?.length) this._info = info || [];
       } catch {
-        this._info = this._infoFromRegistry();
+        this._infoTries = (this._infoTries || 0) + 1;
+        if (!this._info?.length) this._info = this._infoFromRegistry();
       }
       this._infoTime = Date.now();
       this._loading = false;
@@ -534,6 +565,11 @@
     },
     _on(key) {
       return this._state(key)?.state === "on";
+    },
+    // No connection: none of the values of the device is available
+    get _offline() {
+      const ids = ["has_error", "mresidcap1", "mrescapa1", "mflow1", "raw_water_hardness"].map((key) => this._entityId(key)).filter(Boolean);
+      return ids.length > 0 && ids.every((id) => (this._hass.states[id]?.state ?? "unavailable") === "unavailable");
     },
     // All numbers and dates use one locale: the card language if set,
     // otherwise the language of the Home Assistant profile
@@ -613,21 +649,21 @@
       if (!id || this._statsLoading) return;
       const age = Date.now() - this._statsTime;
       const changed = this._hass.states[id]?.state !== this._statsCur;
-      if (this._statsFor === id && age < 10 * 60 * 1e3 && !(changed && age > 5 * 60 * 1e3)) return;
+      const today = this._today;
+      if (this._statsFor === id && this._statsDay === today && age < 10 * 60 * 1e3 && !(changed && age > 5 * 60 * 1e3)) return;
       this._statsLoading = true;
-      const stats = {};
-      for (const period of ["day"]) {
-        try {
-          const res = await this._hass.callWS({
-            type: "recorder/statistic_during_period",
-            statistic_id: id,
-            calendar: { period },
-            types: ["change"]
-          });
-          stats[period] = typeof res?.change === "number" ? res.change : null;
-        } catch {
-          stats[period] = null;
-        }
+      const stats = { day: null };
+      let failed = false;
+      try {
+        const res = await this._hass.callWS({
+          type: "recorder/statistic_during_period",
+          statistic_id: id,
+          calendar: { period: "day" },
+          types: ["change"]
+        });
+        if (typeof res?.change === "number") stats.day = res.change;
+      } catch {
+        failed = true;
       }
       try {
         const res = await this._hass.callWS({
@@ -642,6 +678,8 @@
       } catch {
         this._statsState = null;
       }
+      if (stats.day == null && !failed && this._statsState != null) stats.day = 0;
+      this._statsDay = today;
       this._statsCur = this._hass.states[id]?.state;
       this._stats = stats;
       this._statsFor = id;
@@ -701,8 +739,22 @@
     _dayMap(what) {
       return this._dev?.days?.[what] || {};
     },
-    _iso(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    // Days are always those of Home Assistant, also on a device that is set to
+    // another time zone
+    get _tz() {
+      return this._hass.config?.time_zone;
+    },
+    _iso(date) {
+      const p = zonedParts(date, this._tz);
+      return isoDay(p.y, p.m, p.d);
+    },
+    get _today() {
+      return this._iso(/* @__PURE__ */ new Date());
+    },
+    // ISO date a number of days before today
+    _daysAgo(n) {
+      const p = zonedParts(/* @__PURE__ */ new Date(), this._tz);
+      return isoDay(p.y, p.m, p.d - n);
     },
     // Total of water, salt or lime for the total tab
     _totalText(what) {
@@ -723,11 +775,10 @@
     // history may be shorter); null without any
     _avg30(what) {
       const map = this._dayMap(what);
-      const now = /* @__PURE__ */ new Date();
       let sum = 0;
       let n = 0;
       for (let k = 1; k <= 30; k++) {
-        const v = map[this._iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - k))];
+        const v = map[this._daysAgo(k)];
         if (typeof v === "number") {
           sum += v;
           n++;
@@ -737,13 +788,19 @@
     },
     // Salt or lime per m³ water over the last 30 days, in g/m³
     _ratio30(what) {
-      const now = /* @__PURE__ */ new Date();
-      const r = this._ratios(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30), new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+      const r = this._ratios(this._daysAgo(30), this._today);
       return r[what] == null ? "–" : `${this._number(r[what], 0)} g/m³`;
     },
-    // Error number out of the message, e.g. "E12" or "42"
-    _errorCode(message) {
-      return (String(message || "").match(/\b[A-Za-z]{0,2}\d{1,4}\b/) || [""])[0];
+    // Newest open error: message, number and time as the cloud reports them.
+    // The number is only taken from the text where it is clearly one
+    _errorInfo() {
+      const st = this._state("last_error");
+      const message = st && !["unknown", "unavailable", "OK"].includes(st.state) ? st.state : "";
+      const open = (Array.isArray(st?.attributes?.errors) ? st.attributes.errors : []).filter((e) => e && !e.isResolved);
+      const newest = open.reduce((a, b) => a && (a.date || "") >= (b.date || "") ? a : b, null);
+      const inText = message.match(/^\s*([A-Z]{0,2}\d{1,4})\s*(?:$|[:,])|\b(E\d{1,4})\b|(?:fehler|störung|error|fault|code)\W{0,3}(?:nr\.?|no\.?|code)?\W{0,3}(\d{1,4})\b/i);
+      const code = newest?.errorCode ? String(newest.errorCode) : inText ? inText[1] || inText[2] || inText[3] : "";
+      return { message, code, time: newest?.date || null };
     }
   };
 
@@ -945,7 +1002,7 @@
     },
     _resin(capacity, regenerating, flow) {
       const g = this._geo;
-      const pct = capacity == null ? 100 : Math.max(0, Math.min(100, capacity));
+      const pct = capacity == null ? 0 : Math.max(0, Math.min(100, capacity));
       const ix = g.x;
       const iw = g.w;
       const iy0 = g.top;
@@ -962,8 +1019,8 @@
       <clipPath id="tankClip"><rect x="${ix}" y="${iy0}" width="${iw}" height="${iy1 - iy0}"/></clipPath>
       <g clip-path="url(#tankClip)" class="resin tap" data-more="mrescapa1">${title}
         <rect x="${ix}" y="${iy0}" width="${iw}" height="${iy1 - iy0}" fill="transparent"/>
-        <rect x="${ix}" y="${top}" width="${iw}" height="${iy1 + 8 - top}" fill="url(#resin)" opacity=".85" class="${regenerating ? "regen" : ""}"/>
-        ${bubbles}
+        ${capacity == null ? "" : `<rect x="${ix}" y="${top}" width="${iw}" height="${iy1 + 8 - top}" fill="url(#resin)" opacity=".85" class="${regenerating ? "regen" : ""}"/>
+        ${bubbles}`}
         ${pct > 1 ? `<path d="${wave}" fill="#b8dcf8" opacity=".8"/>` : ""}
       </g>`;
     },
@@ -1008,7 +1065,7 @@
       }).join("");
       return `
       <path d="M${g.x + 4} ${658 + DH} Q${g.x + g.w / 2} ${652 + DH} ${g.x + g.w - 2} ${658 + DH} V${676 + DH} Q${g.x + g.w - 2} ${694 + DH} ${g.x + g.w - 20} ${694 + DH} H${g.x + 22} Q${g.x + 4} ${694 + DH} ${g.x + 4} ${676 + DH} Z" fill="#cfe6fa" opacity=".55"/>
-      <g class="salt tap" data-panel="saltstat"><title>${esc(`${this._t.salt_range}: ${!this._hasSaltSensor() ? this._t.no_sensor : saltLow ? this._t.salt_low : this._t.salt_ok}`)}</title>${tablets}</g>`;
+      <g class="salt tap" data-panel="saltstat"${this._offline ? ' opacity=".45"' : ""}><title>${esc(`${this._t.salt_range}: ${this._offline ? this._t.unavailable : !this._hasSaltSensor() ? this._t.no_sensor : saltLow ? this._t.salt_low : this._t.salt_ok}`)}</title>${tablets}</g>`;
     },
     _header(error, flow, regenerating, saltLow) {
       const t = this._t;
@@ -1024,28 +1081,31 @@
       if (!this._entityId("calculated_water_consumption") && !this._entityId("mflow1")) return "";
       const t = this._t;
       const adjusted = this._num("water_meter");
-      const total = adjusted != null ? adjusted : (this._num("calculated_water_consumption") || 0) / 1e3;
-      const n = Math.floor(total);
-      const tdigits = String(n).padStart(5, "0").slice(-5).split("").concat(String(Math.floor((total - n) * 10)));
-      const fi = Math.floor(flow);
-      const fdigits = String(Math.min(fi, 999)).padStart(3, "0").split("").concat(String(Math.round((flow - fi) * 10) % 10));
+      const calculated = this._num("calculated_water_consumption");
+      const total = adjusted ?? (calculated == null ? null : calculated / 1e3);
+      const digits = (tenths, length) => (tenths == null ? "–".repeat(length) : String(tenths).padStart(length, "0").slice(-length)).split("");
+      const tdigits = digits(total == null ? null : Math.floor(Math.round(total * 1e3) / 100), 6);
+      const known = this._num("mflow1") != null;
+      const fdigits = digits(known ? Math.min(9999, Math.round(flow * 10)) : null, 4);
       const cw = 11.4;
-      const counter = (x0, y0, digits) => digits.map((d, i) => {
+      const counter = (x0, y0, list) => list.map((d, i) => {
         const x = x0 + i * cw;
-        const red = i === digits.length - 1;
+        const red = i === list.length - 1;
         return `<rect x="${x}" y="${y0}" width="${cw - 0.8}" height="16" rx="1.4" fill="${red ? "#c0392b" : "#2b3136"}"/>${text(x + (cw - 0.8) / 2, y0 + 12, d, 'text-anchor="middle" font-size="12" font-weight="700" fill="#fff"')}`;
       }).join("");
       const moving = flow > 0;
       const color = moving ? "#1565c0" : "#5b6478";
       const blades = [0, 120, 240].map((a) => `<path d="M356 70 L351 60.4 A11 11 0 0 1 361 60.4 Z" fill="#3d8bd6" transform="rotate(${a} 356 70)"/>`).join("");
-      const tip = `${t.water_meter}: ${this._number(total, adjusted != null ? 3 : 1)} m³, ${t.flow_now}: ${this._number(flow, 1)} L/min`;
+      const totalTip = `${t.water_meter}: ${total == null ? "–" : `${this._number(total, adjusted != null ? 3 : 1)} m³`}`;
+      const flowTip = `${t.flow_now}: ${known ? `${this._number(flow, 1)} L/min` : "–"}`;
+      const tip = `${totalTip}, ${flowTip}`;
       return `<g><title>${esc(tip)}</title>
       <rect x="336" y="44" width="154" height="52" rx="12" fill="url(#pipe)" stroke="#b7c3ce"/>
-      <g class="tap" data-panel="chart:water:total"><title>${esc(`${t.water_meter}: ${this._number(total, adjusted != null ? 3 : 1)} m³`)}</title>
+      <g class="tap" data-panel="chart:water:total"><title>${esc(totalTip)}</title>
         <rect x="378" y="46" width="108" height="26" fill="transparent"/>
         ${counter(381, 50, tdigits)}${text(381 + 6 * cw + 3, 62.5, "m³", 'font-size="12" font-weight="700" fill="#5b6478"')}
       </g>
-      <g class="tap" data-panel="chart:water:day:mflow1"><title>${esc(`${t.flow_now}: ${this._number(flow, 1)} L/min`)}</title>
+      <g class="tap" data-panel="chart:water:day:mflow1"><title>${esc(flowTip)}</title>
         <rect x="338" y="72" width="148" height="22" fill="transparent"/>
         <circle cx="356" cy="70" r="17" fill="#ffffff" stroke="#9aa7b3" stroke-width="2"/>
         <g class="${moving ? "spin" : ""}">${blades}</g><circle cx="356" cy="70" r="2.4" fill="#7d8b97"/>
@@ -1066,11 +1126,13 @@
       const cxPlant = METER_RIGHT - r;
       let plant;
       if (error) {
-        const last = this._state("last_error")?.state;
-        const msg = last && !["unknown", "unavailable"].includes(last) ? last : t.error;
-        const code = this._errorCode(msg);
+        const info = this._errorInfo();
+        const msg = info.message || t.error;
+        const code = info.code.length <= 4 ? info.code : "";
         const icon = code ? big(cxPlant, text(cxPlant, cy + 4, code, `text-anchor="middle" font-size="${code.length > 3 ? 9.5 : 11.5}" font-weight="800" fill="#fff"`)) : big(cxPlant, `<path d="${ICONS.failure}" fill="#fff" transform="translate(${cxPlant - 10} ${cy - 10}) scale(${20 / 24})"/>`);
         plant = lamp(cxPlant, "#d32f2f", true, icon, msg, ' data-panel="error" data-info="last_error"');
+      } else if (this._offline) {
+        plant = lamp(cxPlant, "#9aa7b3", true, big(cxPlant, `<path d="${ICONS.cloudOff}" fill="#fff" transform="translate(${cxPlant - 9} ${cy - 9}) scale(${18 / 24})"/>`), t.no_connection, ' data-panel="status"');
       } else if (this._on("no_data_change")) {
         const since = this._formatDate(this._state("no_data_change").attributes.since);
         plant = lamp(cxPlant, "#9aa7b3", true, big(cxPlant, `<path d="${ICONS.cloudOff}" fill="#fff" transform="translate(${cxPlant - 9} ${cy - 9}) scale(${18 / 24})"/>`), t.no_change.replace("{date}", since), ' data-panel="status" data-info="no_data_change"');
@@ -1158,7 +1220,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     },
     // Small calendar sheet as language neutral period label
     _calendar(ry, period) {
-      const mark = { today: String((/* @__PURE__ */ new Date()).getDate()), avg30: "30" }[period];
+      const mark = { today: String(Number(this._today.slice(8))), avg30: "30" }[period];
       const c = "#3d8bd6";
       const bold = period === "today";
       let g = `<rect x="-12" y="-10" width="24" height="21" rx="3.4" fill="none" stroke="${c}" stroke-width="2"/><path d="M-12 -3.6 H12" stroke="${c}" stroke-width="2"/><path d="M-5.5 -12.5 V-8 M5.5 -12.5 V-8" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
@@ -1429,15 +1491,16 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     },
     _toggle(key, label) {
       if (this._config.confirm === false) {
-        this._callToggle(key);
+        this._callSwitch(key, !this._on(key));
         return;
       }
       this._confirm = { key, label, on: this._on(key) };
       this._update();
     },
-    _callToggle(key) {
+    // To the state the question named, even if it changed in the meantime
+    _callSwitch(key, on) {
       const id = this._entityId(key);
-      if (id) this._hass.callService("switch", "toggle", { entity_id: id });
+      if (id) this._hass.callService("switch", on ? "turn_on" : "turn_off", { entity_id: id });
     },
     _moreInfo(key) {
       const entityId = this._entityId(key);
@@ -1503,15 +1566,16 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       } else if (p.kind === "status") {
         title = t.status;
         more = "last_poll";
-        const down = this._on("no_data_change");
-        const head = down ? `<span class="dot" style="background:#9aa7b3"><svg viewBox="0 0 24 24" width="28" height="28"><path d="${ICONS.cloudOff}" fill="#fff"/></svg></span><span class="big">${esc(t.no_change.replace("{date}", this._formatDate(this._state("no_data_change").attributes.since)))}</span>` : `<span class="dot" style="background:#5a9e32"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M6 12.5 l4.6 4.6 l8 -9.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="big">${esc(t.plant_ok)}</span>`;
+        const offline = this._offline;
+        const down = offline || this._on("no_data_change");
+        const head = down ? `<span class="dot" style="background:#9aa7b3"><svg viewBox="0 0 24 24" width="28" height="28"><path d="${ICONS.cloudOff}" fill="#fff"/></svg></span><span class="big">${esc(offline ? t.no_connection : t.no_change.replace("{date}", this._formatDate(this._state("no_data_change").attributes.since)))}</span>` : `<span class="dot" style="background:#5a9e32"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M6 12.5 l4.6 4.6 l8 -9.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="big">${esc(t.plant_ok)}</span>`;
         const lines = [];
         lines.push(`<li><span>${esc(t.last_poll)}</span><span>${esc(this._formatDate(this._state("last_poll")?.state))}</span></li>`);
         if (this._entityId("data_last_changed")) lines.push(`<li><span>${esc(t.data_changed)}</span><span>${esc(this._formatDate(this._state("data_last_changed")?.state))}</span></li>`);
         body = `<div class="statushead">${head}</div><ul class="list statuslist">${lines.join("")}</ul>`;
         const notes = this._dev?.notifications;
         if (Array.isArray(notes)) {
-          body += notes.length ? `<div class="navrow on" data-nav="/config/automation/dashboard">${esc(t.notify_active.replace("{n}", notes.length))}</div>` : `<div class="navrow" data-nav="/config/blueprint/dashboard">${esc(t.notify_none)} ›</div>`;
+          body += notes.length ? `<div class="navrow on" data-nav="/config/automation/dashboard" tabindex="0" role="link">${esc(t.notify_active.replace("{n}", notes.length))}</div>` : `<div class="navrow" data-nav="/config/blueprint/dashboard" tabindex="0" role="link">${esc(t.notify_none)} ›</div>`;
         }
       } else if (p.kind === "saltstat") {
         title = t.salt_usage;
@@ -1548,13 +1612,11 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       } else if (p.kind === "error") {
         title = t.error;
         more = "last_error";
-        const st = this._state("last_error");
-        const msg = st && !["unknown", "unavailable"].includes(st.state) ? st.state : "";
-        const code = this._errorCode(msg);
+        const { message: msg, code, time } = this._errorInfo();
         body = `<ul class="list">
           ${code ? `<li><span>${esc(t.error_number)}</span><span>${esc(code)}</span></li>` : ""}
           <li><span>${esc(t.error_text)}</span><span class="wrap">${esc(msg || t.error)}</span></li>
-          ${st?.last_changed ? `<li><span>${esc(t.error_time)}</span><span>${esc(this._formatDate(st.last_changed))}</span></li>` : ""}
+          ${time ? `<li><span>${esc(t.error_time)}</span><span>${esc(this._formatDate(time))}</span></li>` : ""}
         </ul>`;
       } else if (p.kind === "chart") {
         const names = { water: t.water, salt: t.salt_usage, lime: t.lime, flow: t.flow_chart };
@@ -1565,6 +1627,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         body = `<div class="seg">${periods.map((x) => `<button class="period${x === p.period ? " on" : ""}" data-period="${x}">${esc(label[x])}</button>`).join("")}</div>`;
         if (p.period === "total" && p.what !== "flow") body += `<div class="bigtotal">${esc(this._totalText(p.what))}</div>${this._totalList()}`;
         else body += this._chartSvg();
+        if (p.what === "water" && ["days", "month", "year"].includes(p.period)) body += `<div class="todonote">${esc(t.water_source)}</div>`;
         if (p.what !== "water" && p.what !== "flow" && p.data?.range) body += this._ratioList(p.data.range, p.period === "total");
       }
       const info = more && this._entityId(more) ? `<button class="icon info" title="${esc(t.details)}" aria-label="${esc(t.details)}">${svgIcon(ICONS.info, "#5b6478", 20)}</button>` : "";
@@ -1575,14 +1638,14 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     },
     _bindPanel() {
       const root = this.shadowRoot;
-      const p = this._panel;
-      if (!p) return;
+      if (!this._panel) return;
       root.querySelector(".panel-bg")?.addEventListener("click", (ev) => {
         if (ev.target === ev.currentTarget) this._closePanel();
       });
       root.querySelector(".panel")?.addEventListener("click", (ev) => ev.stopPropagation());
       root.querySelector(".panel .close")?.addEventListener("click", () => this._closePanel());
       root.querySelector(".panel .info")?.addEventListener("click", () => {
+        const p = this._panel;
         const key = { regen: "last_regeneration", error: "last_error", service: `next_${p.what}`, chart: p.info || { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what], saltstat: "salt_warning", lastregen: "last_regeneration", status: "last_poll", refills: "salt_warning" }[p.kind];
         this._closePanel();
         this._moreInfo(key);
@@ -1595,148 +1658,133 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         });
       });
       root.querySelector(".panel .done")?.addEventListener("click", () => {
-        this._panel = { ...p, confirm: true };
+        this._panel = { ...this._panel, confirm: true };
         this._update();
       });
       root.querySelector(".panel .cancel-done")?.addEventListener("click", () => {
-        this._panel = { ...p, confirm: false };
+        this._panel = { ...this._panel, confirm: false };
         this._update();
       });
       root.querySelector(".panel .yes-done")?.addEventListener("click", () => {
-        const id = this._entityId(`${p.what}_done`);
+        const id = this._entityId(`${this._panel.what}_done`);
         if (id) this._hass.callService("button", "press", { entity_id: id });
         this._closePanel();
       });
       root.querySelectorAll(".panel .period").forEach((el) => {
         el.addEventListener("click", () => {
-          this._panel = { ...p, period: el.dataset.period, data: null };
+          this._panel = { ...this._panel, period: el.dataset.period, data: null };
           this._loadChart();
           this._update();
         });
       });
     },
-    // Calendar period with its buckets: start, end, recorder period, bucket
-    // starts and labels
+    // Calendar period with its buckets, in the time zone of Home Assistant:
+    // start, end, recorder period, bucket starts, their first days and labels
     _chartRange(period) {
-      const now = /* @__PURE__ */ new Date();
-      const lang = this._locale;
-      const d = (y2, m2, day, h = 0) => new Date(y2, m2, day, h);
-      const y = now.getFullYear();
-      const m = now.getMonth();
-      if (period === "day") {
-        const start = d(y, m, now.getDate());
-        const buckets2 = Array.from({ length: 24 }, (_, h) => d(y, m, now.getDate(), h));
-        return { start, end: d(y, m, now.getDate() + 1), unit: "hour", buckets: buckets2, labels: buckets2.map((b, h) => h % 6 === 0 ? String(h) : "") };
-      }
+      const tz = this._tz;
+      const now = zonedParts(/* @__PURE__ */ new Date(), tz);
+      const { y, m } = now;
+      const make = (unit, days, end, labels) => ({
+        unit,
+        buckets: days.map((x) => zonedTime(tz, ...x)),
+        end: zonedTime(tz, ...end),
+        isoDays: days.map(([yy, mm, dd]) => isoDay(yy, mm, dd)),
+        isoEnd: isoDay(...end),
+        labels
+      });
+      const list = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+      const name = (opts, x) => new Intl.DateTimeFormat(this._locale, { ...opts, timeZone: "UTC" }).format(new Date(Date.UTC(...x)));
+      if (period === "day") return make("hour", list(24, (h) => [y, m, now.d, h]), [y, m, now.d + 1], list(24, (h) => h % 6 === 0 ? String(h) : ""));
       if (period === "days") {
-        const buckets2 = Array.from({ length: 14 }, (_, i) => d(y, m, now.getDate() - 14 + i));
-        const fmt2 = new Intl.DateTimeFormat(lang, { weekday: "short" });
-        return {
-          start: buckets2[0],
-          end: d(y, m, now.getDate()),
-          unit: "day",
-          buckets: buckets2,
-          labels: buckets2.map((b, i) => i % 2 === 1 ? fmt2.format(b).replace(".", "").slice(0, 2) : "")
-        };
+        const days = list(14, (i) => [y, m, now.d - 14 + i]);
+        return make("day", days, [y, m, now.d], days.map((x, i) => i % 2 === 1 ? name({ weekday: "short" }, x).replace(".", "").slice(0, 2) : ""));
       }
       if (period === "month") {
-        const days = new Date(y, m + 1, 0).getDate();
-        const buckets2 = Array.from({ length: days }, (_, i) => d(y, m, i + 1));
-        return { start: d(y, m, 1), end: d(y, m + 1, 1), unit: "day", buckets: buckets2, labels: buckets2.map((b, i) => i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : "") };
+        const n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+        return make("day", list(n, (i) => [y, m, i + 1]), [y, m + 1, 1], list(n, (i) => i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : ""));
       }
-      if (period === "total") {
-        const buckets2 = Array.from({ length: 5 }, (_, i) => d(y - 4 + i, 0, 1));
-        return { start: buckets2[0], end: d(y + 1, 0, 1), unit: "month", buckets: buckets2, labels: buckets2.map((b) => String(b.getFullYear())) };
-      }
-      const buckets = Array.from({ length: 12 }, (_, i) => d(y, i, 1));
-      const fmt = new Intl.DateTimeFormat(lang, { month: "narrow" });
-      return { start: d(y, 0, 1), end: d(y + 1, 0, 1), unit: "month", buckets, labels: buckets.map((b) => fmt.format(b)) };
+      const months = list(12, (i) => [y, i, 1]);
+      return make("month", months, [y + 1, 0, 1], months.map((x) => name({ month: "narrow" }, x)));
+    },
+    // Recorder statistics between two times: list of { start, change, max }
+    async _statistics(id, start, end, period, type) {
+      const res = await this._hass.callWS({
+        type: "recorder/statistics_during_period",
+        start_time: start.toISOString(),
+        end_time: end.toISOString(),
+        statistic_ids: [id],
+        period,
+        types: [type]
+      });
+      return (res?.[id] || []).filter((r) => typeof r[type] === "number").map((r) => ({ start: new Date(r.start).getTime(), value: r[type] }));
+    },
+    // An open chart follows the recorder
+    _refreshChart() {
+      if (this._panel?.kind === "chart" && this._panel.data && Date.now() - (this._chartTime || 0) > 5 * 60 * 1e3) this._loadChart();
     },
     async _loadChart() {
       const p = this._panel;
       if (!p || p.kind !== "chart") return;
-      if (p.what === "water" && p.period === "total") {
-        const compare = await this._waterCompare();
-        if (this._panel && this._panel.kind === "chart" && this._panel.what === "water" && this._panel.period === "total") {
-          this._panel = { ...this._panel, data: { compare } };
-          this._update();
-        }
+      this._chartTime = Date.now();
+      const show = (data) => {
+        const now = this._panel;
+        if (now?.kind !== "chart" || now.what !== p.what || now.period !== p.period) return;
+        this._panel = { ...now, data };
+        this._update();
+      };
+      if (p.period === "total") {
+        show(p.what === "water" ? { compare: await this._waterCompare() } : { range: { start: "0000", end: "9999" } });
         return;
       }
       if (p.what !== "water" && p.what !== "flow" && this._dev?.days) {
-        this._panel = { ...p, data: this._dayChart(p.what, p.period) };
-        this._update();
+        show(this._dayChart(p.what, p.period));
         return;
       }
       const key = { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what];
       const id = this._entityId(key) || (p.what === "flow" ? this._entityId("average_flow_rate") : null);
       const range = this._chartRange(p.period);
+      const { buckets } = range;
+      const type = p.what === "flow" ? "max" : "change";
       let values = null;
+      let today = 0;
       if (id) {
         try {
-          const flow = p.what === "flow";
-          const res = await this._hass.callWS({
-            type: "recorder/statistics_during_period",
-            start_time: range.start.toISOString(),
-            end_time: range.end.toISOString(),
-            statistic_ids: [id],
-            period: range.unit,
-            types: [flow ? "max" : "change"]
-          });
-          const field = flow ? "max" : "change";
-          if (p.period === "total") {
-            const perYear = /* @__PURE__ */ new Map();
-            for (const r of res?.[id] || []) {
-              const yr = new Date(r.start).getFullYear();
-              if (typeof r[field] === "number") perYear.set(yr, (perYear.get(yr) || 0) + r[field]);
-            }
-            values = range.buckets.map((b) => perYear.has(b.getFullYear()) ? perYear.get(b.getFullYear()) : null);
-          } else {
-            const byStart = new Map((res?.[id] || []).map((r) => [new Date(r.start).getTime(), r[field]]));
-            values = range.buckets.map((b) => byStart.has(b.getTime()) ? byStart.get(b.getTime()) : null);
+          values = buckets.map(() => null);
+          for (const r of await this._statistics(id, buckets[0], range.end, range.unit, type)) {
+            const i = buckets.filter((b) => b.getTime() <= r.start).length - 1;
+            if (i < 0) continue;
+            values[i] = type === "max" ? Math.max(values[i] ?? r.value, r.value) : (values[i] || 0) + r.value;
           }
-          if (p.period === "total") {
-            const first = values.findIndex((v) => v != null);
-            if (first > 0) {
-              values = values.slice(first);
-              range.buckets = range.buckets.slice(first);
-              range.labels = range.labels.slice(first);
-            }
+          if (p.what === "water" && p.period === "year") {
+            const n = zonedParts(/* @__PURE__ */ new Date(), this._tz);
+            today = (await this._statistics(id, zonedTime(this._tz, n.y, n.m, n.d), range.end, "hour", type)).reduce((a, r) => a + r.value, 0);
           }
         } catch {
           values = null;
         }
       }
-      if (this._panel && this._panel.kind === "chart" && this._panel.what === p.what && this._panel.period === p.period) {
-        this._panel = { ...this._panel, data: { values, labels: range.labels, buckets: range.buckets.map((b) => b.getTime()), end: range.end.getTime() } };
-        this._update();
-      }
+      show({ values, labels: range.labels, buckets: buckets.map((b) => b.getTime()), end: range.end.getTime(), today });
     },
     // Calculated consumption against the daily cloud values over the same
     // days (last 30 days with a cloud value); null if not enough data
     async _waterCompare() {
       const id = this._entityId("calculated_water_consumption");
       const map = this._dayMap("water");
-      const today = this._iso(/* @__PURE__ */ new Date());
+      const today = this._today;
       const days = Object.keys(map).filter((d) => d < today).sort().slice(-30);
       if (!id || days.length < 2) return null;
       try {
-        const first = /* @__PURE__ */ new Date(`${days[0]}T00:00:00`);
-        const last = /* @__PURE__ */ new Date(`${days[days.length - 1]}T00:00:00`);
-        const res = await this._hass.callWS({
-          type: "recorder/statistics_during_period",
-          start_time: first.toISOString(),
-          end_time: new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1).toISOString(),
-          statistic_ids: [id],
-          period: "day",
-          types: ["change"]
-        });
-        const byStart = new Map((res?.[id] || []).map((r) => [new Date(r.start).getTime(), r.change]));
+        const at = (day, plus) => {
+          const [y, m, d] = day.split("-").map(Number);
+          return zonedTime(this._tz, y, m - 1, d + plus);
+        };
+        const list = await this._statistics(id, at(days[0], 0), at(days[days.length - 1], 1), "day", "change");
+        const byDay = new Map(list.map((r) => [this._iso(new Date(r.start)), r.value]));
         let cloud = 0;
         let calc = 0;
         let n = 0;
         for (const d of days) {
-          const c = byStart.get((/* @__PURE__ */ new Date(`${d}T00:00:00`)).getTime());
+          const c = byDay.get(d);
           if (typeof c === "number" && typeof map[d] === "number") {
             cloud += map[d];
             calc += c;
@@ -1780,31 +1828,17 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     _dayChart(what, period) {
       const map = this._dayMap(what);
       const range = this._chartRange(period);
-      if (period === "total") {
-        const years = range.buckets.map((b) => b.getFullYear());
-        const sums = years.map((yr) => {
-          let sum = null;
-          for (const [day, v] of Object.entries(map)) if (day.startsWith(`${yr}-`) && typeof v === "number") sum = (sum || 0) + v / 1e3;
-          return sum;
-        });
-        const first = Math.max(0, sums.findIndex((v) => v != null));
-        range.buckets = range.buckets.slice(first);
-        range.labels = range.labels.slice(first);
-        return { values: sums.slice(first), labels: range.labels, buckets: range.buckets.map((b) => b.getTime()), end: range.end.getTime(), range: { start: new Date(2e3, 0, 1), end: range.end } };
-      }
-      const values = range.buckets.map((b, i) => {
-        const end = range.buckets[i + 1] || range.end;
+      const values = range.isoDays.map((from, i) => {
+        const to = range.isoDays[i + 1] || range.isoEnd;
         let sum = null;
-        for (let d = new Date(b); d < end; d.setDate(d.getDate() + 1)) {
-          const v = map[this._iso(d)];
-          if (typeof v === "number") sum = (sum || 0) + v / 1e3;
-        }
+        for (const [day, v] of Object.entries(map)) if (day >= from && day < to && typeof v === "number") sum = (sum || 0) + v / 1e3;
         return sum;
       });
-      return { values, labels: range.labels, buckets: range.buckets.map((b) => b.getTime()), end: range.end.getTime(), range: { start: range.start, end: range.end } };
+      return { values, labels: range.labels, buckets: range.buckets.map((b) => b.getTime()), end: range.end.getTime(), range: { start: range.isoDays[0], end: range.isoEnd } };
     },
     // Salt and lime per m³ water and salt per kg lime, over the days that have
-    // a water value and the value in question
+    // a water value and the value in question; from start up to before end
+    // (ISO dates)
     _ratios(start, end) {
       const water = this._dayMap("water");
       const out = {};
@@ -1813,8 +1847,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         let g = 0;
         let liters = 0;
         for (const [day, v] of Object.entries(map)) {
-          const d = /* @__PURE__ */ new Date(`${day}T12:00:00`);
-          if (d < start || d >= end || typeof v !== "number" || typeof water[day] !== "number") continue;
+          if (day < start || day >= end || typeof v !== "number" || typeof water[day] !== "number") continue;
           g += v;
           liters += water[day];
         }
@@ -1858,16 +1891,18 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       }
       return `<div class="buttons"><button class="pill done" style="background:${GREEN}"${locked ? " disabled" : ""}>${svgIcon(CHECK, locked ? "#5b6478" : "#fff", 18)}<span>${esc(label)}</span></button></div>`;
     },
-    // Average per day of the water chart (not for today)
+    // Average per day of the water chart over the completed days; today has
+    // only begun and would pull it down
     _avgRow(nums, buckets, values, fmt) {
       const p = this._panel;
       if (p.period === "day") return "";
-      const now = Date.now();
+      const n = zonedParts(/* @__PURE__ */ new Date(), this._tz);
+      const until = Math.min(zonedTime(this._tz, n.y, n.m, n.d).getTime(), p.data.end);
       const first = values.findIndex((v) => v != null);
-      if (first < 0) return "";
-      const days = Math.max(1, Math.ceil((Math.min(now, p.data.end ?? now) - buckets[first]) / 864e5));
-      const total = nums.reduce((a, b) => a + b, 0);
-      return `<div class="sum"><span>${esc(this._t.avg_per_day)}</span><b>${esc(fmt(total / days))}</b></div>`;
+      const days = first < 0 ? 0 : Math.round((until - buckets[first]) / 864e5);
+      if (days < 1) return "";
+      const total = nums.reduce((a, b, i) => buckets[i] < until ? a + b : a, 0) - (p.data.today || 0);
+      return `<div class="sum"><span>${esc(this._t.avg_per_day)}</span><b>${esc(fmt(Math.max(0, total) / days))}</b></div>`;
     },
     _chartSvg() {
       const p = this._panel;
@@ -1905,32 +1940,106 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
   // src/methods/interaction.js
   var interactionMethods = {
     // --- interaction ------------------------------------------------------
-    _bind() {
+    // Once per card: Escape closes, Enter and Space act like a tap
+    _bindRoot() {
       const root = this.shadowRoot;
+      root.addEventListener("pointerdown", () => {
+        this._keyboard = false;
+        this._pressed = Date.now();
+        const release = () => {
+          window.removeEventListener("pointerup", release, true);
+          window.removeEventListener("pointercancel", release, true);
+          this._pressed = 0;
+          setTimeout(() => {
+            if (!this._updatePending) return;
+            this._updatePending = false;
+            this._update();
+          }, 60);
+        };
+        window.addEventListener("pointerup", release, true);
+        window.addEventListener("pointercancel", release, true);
+      });
+      root.addEventListener("keydown", (ev) => {
+        this._keyboard = true;
+        if (ev.key === "Escape" && (this._panel || this._confirm)) {
+          ev.stopPropagation();
+          this._confirm = null;
+          this._closePanel();
+        } else if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest?.(".pic [tabindex], .win [data-nav]")) {
+          ev.preventDefault();
+          ev.target.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        }
+      });
+    },
+    // Remembers scroll position and keyboard focus of a part of the card and
+    // returns the function that restores them after the part was replaced
+    _keepView(root, part) {
+      const focusable = "[tabindex], button";
+      const index = [...root.querySelectorAll(focusable)].indexOf(this.shadowRoot.activeElement);
+      const windowKey = () => this._confirm ? "confirm" : this._panel ? `${this._panel.kind}:${this._panel.what}` : "";
+      const before = this._windowKey || "";
+      const scroll = [".panel", ".panel .list"].map((s) => root.querySelector(s)?.scrollTop || 0);
+      return () => {
+        const focus = (el) => el?.focus({ preventScroll: true });
+        if (part === "pic") {
+          if (index >= 0) focus(root.querySelectorAll(focusable)[index]);
+          return;
+        }
+        const now = windowKey();
+        this._windowKey = now;
+        if (now && now === before) {
+          [".panel", ".panel .list"].forEach((s, i) => {
+            const el = root.querySelector(s);
+            if (el) el.scrollTop = scroll[i];
+          });
+          if (index >= 0) focus(root.querySelectorAll(focusable)[index] || root.querySelector("button"));
+        } else if (now && this._keyboard) {
+          focus(root.querySelector(".dialog .cancel, .panel .close"));
+        } else if (!now && this._keyboard && this._opener != null) {
+          focus(this.shadowRoot.querySelectorAll(".pic [tabindex]")[this._opener]);
+        }
+      };
+    },
+    _bindPicture(root) {
+      root.querySelectorAll("[data-more]").forEach((el) => {
+        if (this._entityId(el.dataset.more)) return;
+        el.removeAttribute("data-more");
+        el.classList.remove("tap");
+      });
       root.querySelectorAll("svg *").forEach((el) => {
         if (!el.querySelector(":scope > title") || el.classList.contains("switch") || el.dataset.more || el.dataset.panel) return;
         if (el.parentElement?.closest("[data-panel], [data-more]")) return;
+        if (el.dataset.info) this._focusable(el);
         el.addEventListener("click", (ev) => {
           ev.stopPropagation();
           this._showTip(el, ev, el.dataset.info);
         });
       });
-      root.querySelectorAll("svg [data-panel]").forEach((el) => {
+      root.querySelectorAll("[data-panel]").forEach((el) => {
         this._press(el, () => this._openPanel(el.dataset.panel), (ev) => this._showTip(el, ev, el.dataset.info));
       });
-      this._bindPanel();
       root.querySelectorAll(".switch").forEach((el) => {
         this._press(el, () => this._toggle(el.dataset.key, el.dataset.label), (ev) => this._showTip(el, ev, el.dataset.key));
       });
       root.querySelectorAll("[data-more]").forEach((el) => {
-        if (el.classList.contains("switch")) return;
+        if (el.classList.contains("switch") || el.dataset.panel) return;
         this._press(el, () => this._moreInfo(el.dataset.more), (ev) => this._showTip(el, ev, el.dataset.more));
       });
-      root.querySelector("ha-card")?.addEventListener("click", () => this._hideTip());
+    },
+    // Reachable with the Tab key and announced by screen readers
+    _focusable(el) {
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("role", "button");
+      const title = el.querySelector("title")?.textContent;
+      if (title) el.setAttribute("aria-label", title);
+    },
+    _bindWindow() {
+      const root = this.shadowRoot;
+      this._bindPanel();
       root.querySelector(".dialog .yes")?.addEventListener("click", () => {
-        const key = this._confirm.key;
+        const { key, on } = this._confirm;
         this._confirm = null;
-        this._callToggle(key);
+        this._callSwitch(key, !on);
         this._update();
       });
       root.querySelector(".dialog .cancel")?.addEventListener("click", () => {
@@ -1964,8 +2073,10 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       tip.addEventListener("click", (e) => e.stopPropagation());
       card.appendChild(tip);
       const box = card.getBoundingClientRect();
-      const x = (ev?.clientX ?? box.left + box.width / 2) - box.left;
-      const y = (ev?.clientY ?? box.top + box.height / 2) - box.top;
+      const at = el.getBoundingClientRect();
+      const pointer = ev && (ev.clientX || ev.clientY);
+      const x = (pointer ? ev.clientX : at.left + at.width / 2) - box.left;
+      const y = (pointer ? ev.clientY : at.top + at.height / 2) - box.top;
       const left = Math.max(8, Math.min(box.width - tip.offsetWidth - 8, x - tip.offsetWidth / 2));
       const top = y - tip.offsetHeight - 16 > 8 ? y - tip.offsetHeight - 16 : y + 20;
       tip.style.left = `${left}px`;
@@ -1981,6 +2092,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       let timer = null;
       let held = false;
       let last = null;
+      this._focusable(el);
       el.addEventListener("pointerdown", (ev) => {
         held = false;
         last = { clientX: ev.clientX, clientY: ev.clientY };
@@ -1995,7 +2107,9 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         cancel();
-        if (!held) tap();
+        if (held) return;
+        this._opener = [...this.shadowRoot.querySelectorAll(".pic [tabindex]")].indexOf(el);
+        tap();
       });
       el.addEventListener("contextmenu", (ev) => ev.preventDefault());
     }
@@ -2014,6 +2128,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._confirm = null;
       this._panel = null;
       this._lastKey = "";
+      this._bindRoot();
     }
     static getStubConfig() {
       return {};
@@ -2031,6 +2146,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     set hass(hass) {
       this._hass = hass;
       this._loadInfo();
+      this._refreshChart();
       this._update();
     }
     getCardSize() {
@@ -2048,39 +2164,50 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       const key = JSON.stringify([
         ids.map((id) => {
           const st = this._hass.states[id];
-          return st ? [st.state, st.attributes.unit_of_measurement] : null;
+          return st ? [st.state, st.attributes.unit_of_measurement, st.last_updated] : null;
         }),
         this._stats,
         this._statsState,
         this._confirm,
         this._panel,
-        this._hass.language
+        this._hass.language,
+        this._hass.themes?.darkMode,
+        this._today
       ]);
       if (key === this._lastKey) return;
+      if (this._pressed && Date.now() - this._pressed < 1e4) {
+        this._updatePending = true;
+        return;
+      }
       this._lastKey = key;
       this._render();
     }
     _render() {
       const t = this._t;
-      if (!this._info) {
-        this.shadowRoot.innerHTML = `<ha-card></ha-card>`;
+      if (!this._info || !this._dev) {
+        const msg = !this._info ? "" : this._info.length > 1 ? t.choose_device : t.no_device;
+        this.shadowRoot.innerHTML = `<ha-card>${msg ? `<div style="padding:16px">${esc(msg)}</div>` : ""}</ha-card>`;
+        this._drawn = null;
         return;
       }
-      if (!this._dev) {
-        const msg = this._info.length > 1 ? t.choose_device : t.no_device;
-        this.shadowRoot.innerHTML = `<ha-card><div style="padding:16px">${esc(msg)}</div></ha-card>`;
-        return;
+      if (!this._drawn) {
+        this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="pic"></div><div class="win"></div></ha-card>`;
+        this._drawn = { pic: null, win: null };
+        this.shadowRoot.querySelector("ha-card").addEventListener("click", () => this._hideTip());
       }
-      this.shadowRoot.innerHTML = `
-      <style>${STYLE}</style>
-      <ha-card class="${this._config.background === "transparent" ? `clear${this._hass.themes?.darkMode ? " dark" : ""}` : ""}">
-        <svg viewBox="${-PAD_L} 0 ${VIEW_W + PAD_L} ${VIEW_H}" role="img" aria-label="${esc(this._dev.name)}">
-          ${this._svg()}
-        </svg>
-        ${this._confirmDialog()}
-        ${this._panelDialog()}
-      </ha-card>`;
-      this._bind();
+      this.shadowRoot.querySelector("ha-card").className = this._config.background === "transparent" ? `clear${this._hass.themes?.darkMode ? " dark" : ""}` : "";
+      this._draw("pic", `<svg viewBox="${-PAD_L} 0 ${VIEW_W + PAD_L} ${VIEW_H}" role="group" aria-label="${esc(this._dev.name)}">${this._svg()}</svg>`);
+      this._draw("win", this._confirmDialog() + this._panelDialog());
+    }
+    _draw(part, html) {
+      if (this._drawn[part] === html) return;
+      const root = this.shadowRoot.querySelector(`.${part}`);
+      const keep = this._keepView(root, part);
+      root.innerHTML = html;
+      this._drawn[part] = html;
+      if (part === "pic") this._bindPicture(root);
+      else this._bindWindow();
+      keep();
     }
   };
   for (const methods of [dataMethods, pictureMethods, statsMethods, controlsMethods, panelsMethods, interactionMethods]) {

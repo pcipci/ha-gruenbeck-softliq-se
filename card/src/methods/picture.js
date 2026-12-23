@@ -132,7 +132,8 @@ export const pictureMethods = {
 
   _resin(capacity, regenerating, flow) {
     const g = this._geo;
-    const pct = capacity == null ? 100 : Math.max(0, Math.min(100, capacity));
+    // Unknown capacity: an empty tank rather than a full one
+    const pct = capacity == null ? 0 : Math.max(0, Math.min(100, capacity));
     // Resin across the inner width of the cabinet above the plate
     const ix = g.x;
     const iw = g.w;
@@ -153,8 +154,8 @@ export const pictureMethods = {
       <clipPath id="tankClip"><rect x="${ix}" y="${iy0}" width="${iw}" height="${iy1 - iy0}"/></clipPath>
       <g clip-path="url(#tankClip)" class="resin tap" data-more="mrescapa1">${title}
         <rect x="${ix}" y="${iy0}" width="${iw}" height="${iy1 - iy0}" fill="transparent"/>
-        <rect x="${ix}" y="${top}" width="${iw}" height="${iy1 + 8 - top}" fill="url(#resin)" opacity=".85" class="${regenerating ? "regen" : ""}"/>
-        ${bubbles}
+        ${capacity == null ? "" : `<rect x="${ix}" y="${top}" width="${iw}" height="${iy1 + 8 - top}" fill="url(#resin)" opacity=".85" class="${regenerating ? "regen" : ""}"/>
+        ${bubbles}`}
         ${pct > 1 ? `<path d="${wave}" fill="#b8dcf8" opacity=".8"/>` : ""}
       </g>`;
   },
@@ -208,7 +209,7 @@ export const pictureMethods = {
     }).join("");
     return `
       <path d="M${g.x + 4} ${658 + DH} Q${g.x + g.w / 2} ${652 + DH} ${g.x + g.w - 2} ${658 + DH} V${676 + DH} Q${g.x + g.w - 2} ${694 + DH} ${g.x + g.w - 20} ${694 + DH} H${g.x + 22} Q${g.x + 4} ${694 + DH} ${g.x + 4} ${676 + DH} Z" fill="#cfe6fa" opacity=".55"/>
-      <g class="salt tap" data-panel="saltstat"><title>${esc(`${this._t.salt_range}: ${!this._hasSaltSensor() ? this._t.no_sensor : saltLow ? this._t.salt_low : this._t.salt_ok}`)}</title>${tablets}</g>`;
+      <g class="salt tap" data-panel="saltstat"${this._offline ? ' opacity=".45"' : ""}><title>${esc(`${this._t.salt_range}: ${this._offline ? this._t.unavailable : !this._hasSaltSensor() ? this._t.no_sensor : saltLow ? this._t.salt_low : this._t.salt_ok}`)}</title>${tablets}</g>`;
   },
 
   _header(error, flow, regenerating, saltLow) {
@@ -228,28 +229,33 @@ export const pictureMethods = {
     const t = this._t;
     // The reading of the real meter if it was adjusted, else the calculation
     const adjusted = this._num("water_meter");
-    const total = adjusted != null ? adjusted : (this._num("calculated_water_consumption") || 0) / 1000;
-    const n = Math.floor(total);
-    const tdigits = String(n).padStart(5, "0").slice(-5).split("").concat(String(Math.floor((total - n) * 10)));
-    const fi = Math.floor(flow);
-    const fdigits = String(Math.min(fi, 999)).padStart(3, "0").split("").concat(String(Math.round((flow - fi) * 10) % 10));
+    const calculated = this._num("calculated_water_consumption");
+    const total = adjusted ?? (calculated == null ? null : calculated / 1000);
+    // Tenths as whole numbers, cut into digits; dashes without a value. The
+    // meter only counts full tenths, the flow is rounded
+    const digits = (tenths, length) => (tenths == null ? "–".repeat(length) : String(tenths).padStart(length, "0").slice(-length)).split("");
+    const tdigits = digits(total == null ? null : Math.floor(Math.round(total * 1000) / 100), 6);
+    const known = this._num("mflow1") != null;
+    const fdigits = digits(known ? Math.min(9999, Math.round(flow * 10)) : null, 4);
     const cw = 11.4;
-    const counter = (x0, y0, digits) => digits.map((d, i) => {
+    const counter = (x0, y0, list) => list.map((d, i) => {
       const x = x0 + i * cw;
-      const red = i === digits.length - 1;
+      const red = i === list.length - 1;
       return `<rect x="${x}" y="${y0}" width="${cw - 0.8}" height="16" rx="1.4" fill="${red ? "#c0392b" : "#2b3136"}"/>${text(x + (cw - 0.8) / 2, y0 + 12, d, 'text-anchor="middle" font-size="12" font-weight="700" fill="#fff"')}`;
     }).join("");
     const moving = flow > 0;
     const color = moving ? "#1565c0" : "#5b6478";
     const blades = [0, 120, 240].map((a) => `<path d="M356 70 L351 60.4 A11 11 0 0 1 361 60.4 Z" fill="#3d8bd6" transform="rotate(${a} 356 70)"/>`).join("");
-    const tip = `${t.water_meter}: ${this._number(total, adjusted != null ? 3 : 1)} m³, ${t.flow_now}: ${this._number(flow, 1)} L/min`;
+    const totalTip = `${t.water_meter}: ${total == null ? "–" : `${this._number(total, adjusted != null ? 3 : 1)} m³`}`;
+    const flowTip = `${t.flow_now}: ${known ? `${this._number(flow, 1)} L/min` : "–"}`;
+    const tip = `${totalTip}, ${flowTip}`;
     return `<g><title>${esc(tip)}</title>
       <rect x="336" y="44" width="154" height="52" rx="12" fill="url(#pipe)" stroke="#b7c3ce"/>
-      <g class="tap" data-panel="chart:water:total"><title>${esc(`${t.water_meter}: ${this._number(total, adjusted != null ? 3 : 1)} m³`)}</title>
+      <g class="tap" data-panel="chart:water:total"><title>${esc(totalTip)}</title>
         <rect x="378" y="46" width="108" height="26" fill="transparent"/>
         ${counter(381, 50, tdigits)}${text(381 + 6 * cw + 3, 62.5, "m³", 'font-size="12" font-weight="700" fill="#5b6478"')}
       </g>
-      <g class="tap" data-panel="chart:water:day:mflow1"><title>${esc(`${t.flow_now}: ${this._number(flow, 1)} L/min`)}</title>
+      <g class="tap" data-panel="chart:water:day:mflow1"><title>${esc(flowTip)}</title>
         <rect x="338" y="72" width="148" height="22" fill="transparent"/>
         <circle cx="356" cy="70" r="17" fill="#ffffff" stroke="#9aa7b3" stroke-width="2"/>
         <g class="${moving ? "spin" : ""}">${blades}</g><circle cx="356" cy="70" r="2.4" fill="#7d8b97"/>
@@ -272,13 +278,16 @@ export const pictureMethods = {
     const cxPlant = METER_RIGHT - r;
     let plant;
     if (error) {
-      const last = this._state("last_error")?.state;
-      const msg = last && !["unknown", "unavailable"].includes(last) ? last : t.error;
-      const code = this._errorCode(msg);
+      const info = this._errorInfo();
+      const msg = info.message || t.error;
+      // Longer numbers do not fit into the lamp
+      const code = info.code.length <= 4 ? info.code : "";
       const icon = code
         ? big(cxPlant, text(cxPlant, cy + 4, code, `text-anchor="middle" font-size="${code.length > 3 ? 9.5 : 11.5}" font-weight="800" fill="#fff"`))
         : big(cxPlant, `<path d="${ICONS.failure}" fill="#fff" transform="translate(${cxPlant - 10} ${cy - 10}) scale(${20 / 24})"/>`);
       plant = lamp(cxPlant, "#d32f2f", true, icon, msg, ' data-panel="error" data-info="last_error"');
+    } else if (this._offline) {
+      plant = lamp(cxPlant, "#9aa7b3", true, big(cxPlant, `<path d="${ICONS.cloudOff}" fill="#fff" transform="translate(${cxPlant - 9} ${cy - 9}) scale(${18 / 24})"/>`), t.no_connection, ' data-panel="status"');
     } else if (this._on("no_data_change")) {
       const since = this._formatDate(this._state("no_data_change").attributes.since);
       plant = lamp(cxPlant, "#9aa7b3", true, big(cxPlant, `<path d="${ICONS.cloudOff}" fill="#fff" transform="translate(${cxPlant - 9} ${cy - 9}) scale(${18 / 24})"/>`), t.no_change.replace("{date}", since), ' data-panel="status" data-info="no_data_change"');
