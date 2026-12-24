@@ -33,7 +33,7 @@ The integration monitors the softener at a cloud-safe interval and adds what the
 * **Regeneration history**: time of the last regeneration and the last 20 regenerations with the remaining capacity before each one. The cloud does not provide this, so it is recorded by Home Assistant.
 * **Maintenance and inspection tracking**: next due date from the intervals configured in the device, editable date of the last service and "done" buttons.
 * **Salt and lime totals**: running totals of the salt used and the lime retained (`kg`), counted from the daily cloud values and kept when the cloud drops old days.
-* **Salt refill detection**: remembers when the salt warning went away, i.e. when salt was refilled.
+* **Salt refill detection**: remembers when the salt warning went away, i.e. when salt was refilled. Refills can also be entered with day and amount, in the card or with an [action](#salt-refills); the card then estimates how much salt is left.
 * **Frozen data detection**: a timestamp of the last change in the telemetry and a binary sensor that turns on when nothing has changed for a long time.
 * **Setting change log**: records which cloud parameter changed, e.g. after changing an option in the app.
 * **Dashboard card** `custom:gruenbeck-card`: a picture of the softener with live state, statistics, charts and the controls. Registered automatically, no configuration needed. See [Dashboard card](#dashboard-card).
@@ -79,7 +79,7 @@ Entities are grouped into the main device and four sub-devices, linked via "Conn
 | `sensor` | Data last changed | Time of the last change in the telemetry (diagnostic) |
 | `sensor` | Changed settings | Time of the last changed setting, attribute `changes` with the last changes (diagnostic) |
 | `binary_sensor` | Device error | On if the device reports an error. Attribute `last_error`: message and time of the newest open error |
-| `binary_sensor` | Salt warning | On if the salt supply is low (not on the SE18). Attribute `refills`: times when the warning went away (salt refilled), last 20 |
+| `binary_sensor` | Salt warning | On if the salt supply is low (not on the SE18). Attribute `refills`: times of the last 20 refills, detected when the warning went away or entered by hand |
 | `binary_sensor` | No data change | On if the telemetry has not changed for a long time, e.g. because the cloud stopped forwarding. Attribute `since` |
 | `binary_sensor` | Regeneration running | On while a regeneration step is active |
 | `switch` | Live mode (5 min) | Poll every 30 s for 5 minutes |
@@ -203,7 +203,24 @@ The sensor ignores the transient `0 L` capacity during regeneration, so capacity
 
 ### Water meter
 
-To compare the calculation with your real water meter, enter its reading in *Adjust water meter* (**Settings → Devices & services → your device → Consumption**). The sensor *Water meter* then shows that reading, counted on from the calculated consumption. It stays unknown until you adjust it once. It is deliberately no statistics sensor, so an adjustment or an exchanged meter (just enter the new reading) never counts as consumption. The attribute `adjustments` lists the last 20 adjustments with time, entered reading and the deviation from what the sensor showed. *Water usage total* adds up the daily cloud values (one day late) as a second cross-check; in a test period the calculation was about 7 % above the cloud values.
+To compare the calculation with your real water meter, enter its reading in the dashboard card (tap the water meter, tab *Total*, **Adjust water meter**) or in the entity *Adjust water meter* (**Settings → Devices & services → your device → Consumption**). The sensor *Water meter* then shows that reading, counted on from the calculated consumption. It stays unknown until you adjust it once. It is deliberately no statistics sensor, so an adjustment or an exchanged meter (just enter the new reading) never counts as consumption. The attribute `adjustments` lists the last 20 adjustments with time, entered reading and the deviation from what the sensor showed. *Water usage total* adds up the daily cloud values (one day late) as a second cross-check; in a test period the calculation was about 7 % above the cloud values.
+
+---
+
+## Salt refills
+
+A refill is detected when the salt warning goes away. If you refill earlier, enter it in the dashboard card (tap the salt, **Salt refilled**) or with an action, e.g. from a button or an automation:
+
+```yaml
+action: gruenbeck_cloud_se.add_salt_refill
+data:
+  amount: 25 # kg, optional
+  time: "2026-11-03 12:00:00" # optional, default: now
+```
+
+`gruenbeck_cloud_se.remove_salt_refill` removes the entry with the given `time`. With several softeners add `device_id`. A refill entered by hand is not counted again when the salt warning goes away within 3 days.
+
+The device does not measure the salt level. What is left is an estimate from the amounts entered and the salt used according to the cloud.
 
 ---
 

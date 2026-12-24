@@ -95,6 +95,8 @@ def ws_card_info(
                 "name": device.name_by_user or device.name,
                 "entities": entities,
                 "notifications": notification_automations(hass),
+                # Salt refills, oldest first: time, detected, maybe kg
+                "refills": coordinator.salt_refill_log,
                 # Daily values (ISO date -> value) for charts and averages
                 "days": {
                     "water": day_map(water),

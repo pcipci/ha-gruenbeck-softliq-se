@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+* Card: adjust the water meter in the *Total* tab of the water window. Enter the reading of the real meter; the window explains how to read it, shows the difference to the current reading, warns about a likely typo and lists the previous adjustments.
+* Card: *Salt refilled* in the salt window. Choose the day and the amount (10 kg, 25 kg or any other; the last amount is preselected). The salt used is counted from then on, and the window estimates how much salt is left and for how long it lasts. Own entries can be removed in the list of refills.
+* Actions `gruenbeck_cloud_se.add_salt_refill` and `gruenbeck_cloud_se.remove_salt_refill` for the same from automations and scripts.
+
+### Changed
+* A refill that was entered by hand is not counted a second time when the salt warning goes away within 3 days. Entering the amount for a refill that was already detected completes that entry.
+
 ## 0.3.1
 
 Fixes for the dashboard card. No entities change.

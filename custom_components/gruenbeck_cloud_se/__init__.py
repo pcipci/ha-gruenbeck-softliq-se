@@ -14,6 +14,7 @@ from .const import CONF_DEVICE_ID, DOMAIN, LOGGER, CONF_SCAN_INTERVAL, DEFAULT_S
 from .coordinator import GruenbeckDataUpdateCoordinator
 from .entity import ENTITY_GROUPS
 from .models import device_name
+from .services import async_register_services
 
 # Exchanger 2 entities of earlier versions, removed on single exchanger
 # devices (softliQ SE) only
@@ -59,6 +60,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the integration: serve the dashboard card."""
     await async_register_card(hass)
     await async_install_blueprint(hass)
+    async_register_services(hass)
     return True
 
 

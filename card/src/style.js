@@ -2,7 +2,7 @@
  * The CSS of the card (STYLE) as one string, inserted into the shadow DOM.
  * Includes the dark variant used with the transparent background.
  */
-import { FONT } from "./constants.js";
+import { FONT, GREEN } from "./constants.js";
 
 export const STYLE = `
   :host { display: block; }
@@ -80,6 +80,26 @@ export const STYLE = `
   .panel .seg button.on { background: #fff; color: #2b3136; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .panel button.pill span { white-space: nowrap; }
   .panel button.pill:disabled { background: #c9d1d9 !important; color: #5b6478; cursor: default; }
+  .panel button.pill.soft { background: #eef3f0; color: #2e6b1f; }
+  .panel .form-save:disabled { background: #c9d1d9 !important; cursor: default; }
+  .panel .list.plain { margin-top: 8px; }
+  .panel .far { color: #ef6c00; }
+  .panel .center { text-align: center; }
+  .panel .field { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; font-size: 16px; font-weight: 600; color: #5b6478; }
+  .panel .field input { width: 150px; box-sizing: border-box; border: 2px solid ${GREEN}; border-radius: 10px; padding: 8px 12px; background: #fff; color: #2b3136; color-scheme: light; font: 700 22px ${FONT}; text-align: right; outline: none; }
+  .panel .field input:focus { box-shadow: 0 0 0 3px rgba(90,160,44,.2); }
+  .panel .field input.far { border-color: #ef6c00; color: #2b3136; }
+  .panel .field.small input { font-size: 16px; padding: 6px 10px; }
+  .panel .field input[type="date"] { width: 170px; }
+  .panel .label { font-size: 12.5px; color: #6b7785; margin: 12px 2px 4px; }
+  .panel .chips { display: flex; gap: 6px; }
+  .panel .chips button { flex: 1; width: auto; height: 38px; border-radius: 10px; background: #eef3f0; color: #4a5561; font: 600 13px ${FONT}; }
+  .panel .chips button.on { background: ${GREEN}; color: #fff; }
+  .panel .list li.refill { align-items: center; gap: 6px; }
+  .panel .refill > span:first-child { flex: 1; }
+  .panel .list li.asking { justify-content: center; }
+  .panel .asking .ask { margin: 2px 0 8px; }
+  .panel .asking .buttons { margin: 0 0 4px; }
   .panel .ratios { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; color: #4a5561; }
   .panel .ratios li { display: flex; justify-content: space-between; padding: 4px 2px; border-top: 1px solid #e3e8e2; }
   .panel .sum { display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px; color: #4a5561; }

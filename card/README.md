@@ -34,6 +34,7 @@ Start with `src/card.js`, it is the card itself and only a few lines per step. E
 | `src/methods/stats.js` | Draws the statistics blocks and the bottom strip |
 | `src/methods/controls.js` | Control lid, switches, confirmation dialog |
 | `src/methods/panels.js` | Windows opened by tapping a block: lists, charts, "done" button |
+| `src/methods/forms.js` | Windows with input: adjust the water meter, salt refilled |
 | `src/methods/interaction.js` | Taps, long presses, tooltips |
 
 The files in `methods/` are groups of methods of the same class. They are attached to the class at the end of `card.js`, so `this` inside them is the card. A method that returns SVG is named after the part it draws (`_display`, `_resin`, `_salt` ...) and returns a string.

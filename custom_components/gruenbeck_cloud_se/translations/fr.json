@@ -7,7 +7,7 @@
         "data": {
           "username": "Adresse e-mail",
           "password": "Mot de passe"
-         }
+        }
       },
       "device": {
         "title": "Sélectionner l'appareil",
@@ -41,6 +41,40 @@
       "invalid_auth": "Nom d'utilisateur ou mot de passe invalide. Veuillez vérifier vos nouveaux identifiants.",
       "cannot_connect": "Échec de connexion à l'API Grünbeck Cloud. Veuillez vérifier votre connexion Internet.",
       "invalid_scan_interval": "L'intervalle de mise à jour doit être compris entre 10 et 60 minutes pour préserver la stabilité de l'API."
+    }
+  },
+  "services": {
+    "add_salt_refill": {
+      "name": "Ajouter un remplissage de sel",
+      "description": "Enregistre un remplissage de sel. S'il a déjà été détecté à la fin de l'alerte de sel, la quantité y est ajoutée.",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "L'adoucisseur. Nécessaire uniquement avec plusieurs adoucisseurs."
+        },
+        "time": {
+          "name": "Date et heure",
+          "description": "Moment du remplissage. Maintenant si vide."
+        },
+        "amount": {
+          "name": "Quantité",
+          "description": "Sel ajouté en kg."
+        }
+      }
+    },
+    "remove_salt_refill": {
+      "name": "Supprimer un remplissage de sel",
+      "description": "Supprime un remplissage saisi à la main. Un remplissage détecté perd seulement sa quantité.",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "L'adoucisseur. Nécessaire uniquement avec plusieurs adoucisseurs."
+        },
+        "time": {
+          "name": "Date et heure",
+          "description": "Moment du remplissage à supprimer, comme dans l'attribut refills de l'alerte de sel."
+        }
+      }
     }
   }
 }

@@ -2482,5 +2482,39 @@
     "command_failed": {
       "message": "Befehl an die Grünbeck-Cloud fehlgeschlagen: {error}"
     }
+  },
+  "services": {
+    "add_salt_refill": {
+      "name": "Salznachfüllung eintragen",
+      "description": "Hält fest, dass Salz nachgefüllt wurde. Wurde die Nachfüllung schon am Ende der Salzwarnung erkannt, wird die Menge dort ergänzt.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Enthärtungsanlage. Nur bei mehreren Anlagen nötig."
+        },
+        "time": {
+          "name": "Zeitpunkt",
+          "description": "Wann nachgefüllt wurde. Ohne Angabe: jetzt."
+        },
+        "amount": {
+          "name": "Menge",
+          "description": "Nachgefülltes Salz in kg."
+        }
+      }
+    },
+    "remove_salt_refill": {
+      "name": "Salznachfüllung entfernen",
+      "description": "Entfernt eine von Hand eingetragene Nachfüllung. Eine erkannte Nachfüllung verliert nur ihre Menge.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Enthärtungsanlage. Nur bei mehreren Anlagen nötig."
+        },
+        "time": {
+          "name": "Zeitpunkt",
+          "description": "Zeitpunkt der Nachfüllung, wie im Attribut refills der Salzwarnung."
+        }
+      }
+    }
   }
 }

@@ -26,11 +26,11 @@ With one softener the card needs no configuration. It finds the entities of the 
 
 | Tap on | Opens |
 |---|---|
-| A statistics block or row | Bar charts per day, month and year; the *Total* tab shows figures instead of a single bar: total, average per day and, for water, the water meter, the calculated value against the cloud daily values and the deviation |
+| A statistics block or row | Bar charts per day, month and year; the *Total* tab shows figures instead of a single bar: total, average per day and, for water, the water meter, the calculated value against the cloud daily values and the deviation. **Adjust water meter** in this tab takes the reading of your real meter, shows the difference and lists the previous adjustments |
 | Water meter, upper counter | Total water usage. Shows the reading of the *Water meter* sensor once you adjusted it (see the README), otherwise the calculated consumption |
 | Water meter, lower counter | Water usage of today (ⓘ shows the flow history) |
-| Salt in the tank | Salt used since the last refill on a scale up to 35 kg, last refill |
-| Salt lamp | List of the refills with the usage before each one |
+| Salt in the tank | Salt used since the last refill on a scale up to 35 kg, last refill and, if you entered its amount, an estimate of what is left. **Salt refilled** enters a refill with day and amount |
+| Salt lamp | List of the refills with the usage before each one; your own entries can be removed |
 | Status lamp | Status window: state, last poll, last data change, link to the [notifications](notifications.md) |
 | Last regeneration | Details with the steps of the regeneration |
 | Number of regenerations | List of the last regenerations |
@@ -43,6 +43,10 @@ The water charts show the calculated consumption. The average over 30 days on th
 | Charts | Salt usage | Inspection | Transparent on a dark dashboard |
 |---|---|---|---|
 | ![Chart](../images/card-chart.png) | ![Salt](../images/card-salt.png) | ![Inspection](../images/card-service.png) | ![Dark](../images/card-dark.png) |
+
+| Adjust the water meter | Salt refilled |
+|---|---|
+| <img src="../images/card-meter.png" alt="Adjust the water meter" width="320"> | <img src="../images/card-refill.png" alt="Salt refilled" width="320"> |
 
 ## Options
 

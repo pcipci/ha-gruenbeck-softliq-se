@@ -43,7 +43,15 @@ WATCHED_CHANGE_SOURCES = ("_info", "_parameters")
 IGNORED_SETTING_KEYS = {"pdate", "regMo1", "$pending"}
 MAX_SETTING_CHANGES = 50
 SALT_REFILL_HISTORY_SIZE = 20
+# The salt warning may go away some time after the refill
+SALT_REFILL_SAME = timedelta(days=3)
 WATER_METER_HISTORY_SIZE = 20
+
+
+def _parse_time(value: Any) -> datetime | None:
+    """Return an ISO time as local time, None if it is not one."""
+    parsed = dt_util.parse_datetime(str(value)) if value else None
+    return dt_util.as_local(parsed) if parsed else None
 
 
 class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -90,7 +98,8 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
         # Times when salt was refilled, detected when the salt warning goes away
-        self.salt_refills: list[str] = []
+        # Oldest first: time, detected (or entered by hand) and maybe kg
+        self.salt_refill_log: list[dict[str, Any]] = []
         self._refills_store: Store = Store(
             hass, 1, f"{DOMAIN}_{device_id}_salt_refills"
         )
@@ -470,21 +479,120 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return None
         return [{"date": day, "value": value} for day, value in days.items()]
 
-    async def async_load_salt_refills(self) -> None:
-        """Load the stored salt refill times."""
-        stored = await self._refills_store.async_load() or {}
-        refills = stored.get("refills")
-        self.salt_refills = [str(r) for r in refills] if isinstance(refills, list) else []
+    @property
+    def salt_refills(self) -> list[str]:
+        """Return the times of the salt refills, oldest first."""
+        return [entry["time"] for entry in self.salt_refill_log]
 
-    def record_salt_refill(self, when: datetime | None = None) -> None:
-        """Remember a salt refill (now unless a time is given)."""
-        when = when or dt_util.now()
-        self.salt_refills.append(when.isoformat(timespec="minutes"))
-        self.salt_refills = self.salt_refills[-SALT_REFILL_HISTORY_SIZE:]
-        self.hass.async_create_task(
-            self._refills_store.async_save({"refills": self.salt_refills})
-        )
+    async def async_load_salt_refills(self) -> None:
+        """Load the stored salt refills."""
+        stored = await self._refills_store.async_load() or {}
+        log = stored.get("log")
+        if isinstance(log, list):
+            self.salt_refill_log = [
+                e for e in log if isinstance(e, dict) and _parse_time(e.get("time"))
+            ]
+        else:
+            self.restore_salt_refills(stored.get("refills"))
+
+    def restore_salt_refills(self, times: Any) -> None:
+        """Take over the refill times of earlier versions (all detected)."""
+        if isinstance(times, list):
+            self.salt_refill_log = [
+                {"time": str(t), "detected": True} for t in times if _parse_time(t)
+            ][-SALT_REFILL_HISTORY_SIZE:]
+
+    async def _async_save_salt_refills(self) -> None:
+        """Store the refills and tell the entities."""
         self.async_update_listeners()
+        # The plain times are kept for earlier versions of the integration
+        await self._refills_store.async_save(
+            {"refills": self.salt_refills, "log": self.salt_refill_log}
+        )
+
+    def _insert_salt_refill(self, entry: dict[str, Any]) -> None:
+        """Insert a refill in the order of time."""
+        self.salt_refill_log.append(entry)
+        self.salt_refill_log.sort(key=lambda e: _parse_time(e["time"]))
+        del self.salt_refill_log[:-SALT_REFILL_HISTORY_SIZE]
+
+    def record_salt_refill(self) -> None:
+        """Remember a refill detected by the salt warning going away.
+
+        Not if it was entered by hand shortly before: the warning goes away
+        because of that refill.
+        """
+        now = dt_util.now()
+        if any(
+            not e.get("detected")
+            and timedelta() <= now - _parse_time(e["time"]) <= SALT_REFILL_SAME
+            for e in self.salt_refill_log
+        ):
+            return
+        self._insert_salt_refill(
+            {"time": now.isoformat(timespec="minutes"), "detected": True}
+        )
+        self.hass.async_create_task(self._async_save_salt_refills())
+
+    async def async_add_salt_refill(
+        self, when: datetime | None = None, amount_kg: float | None = None
+    ) -> None:
+        """Remember a refill entered by hand.
+
+        If the salt warning going away already recorded it, the amount is
+        added to that entry instead of counting the refill twice.
+        """
+        now = dt_util.now()
+        when = dt_util.as_local(when) if when else now
+        if when > now + timedelta(minutes=1):
+            raise ServiceValidationError("The refill cannot be in the future")
+        detected = next(
+            (
+                e
+                for e in reversed(self.salt_refill_log)
+                if e.get("detected")
+                and "kg" not in e
+                and timedelta(days=-1)
+                <= _parse_time(e["time"]) - when
+                <= SALT_REFILL_SAME
+            ),
+            None,
+        )
+        if detected is not None:
+            if amount_kg is not None:
+                detected["kg"] = round(amount_kg, 2)
+        else:
+            entry: dict[str, Any] = {
+                "time": when.isoformat(timespec="minutes"),
+                "detected": False,
+            }
+            if amount_kg is not None:
+                entry["kg"] = round(amount_kg, 2)
+            self._insert_salt_refill(entry)
+        await self._async_save_salt_refills()
+
+    async def async_remove_salt_refill(self, when: datetime) -> None:
+        """Remove what was entered by hand for the refill at this time.
+
+        A detected refill stays and only loses its amount.
+        """
+        wanted = dt_util.as_local(when).replace(second=0, microsecond=0)
+        entry = next(
+            (
+                e
+                for e in self.salt_refill_log
+                if _parse_time(e["time"]).replace(second=0, microsecond=0) == wanted
+                and (not e.get("detected") or "kg" in e)
+            ),
+            None,
+        )
+        if entry is None:
+            raise ServiceValidationError("There is no refill entered at this time")
+        if entry.get("detected"):
+            del entry["kg"]
+        else:
+            self.salt_refill_log.remove(entry)
+        await self._async_save_salt_refills()
 
     async def async_load_water_meter(self) -> None:
         """Load the stored water meter adjustments."""

@@ -1,7 +1,7 @@
 /* Gruenbeck card - built file. Edit the sources in card/src/, then run card/build.mjs. */
 (() => {
   // src/constants.js
-  var CARD_VERSION = "0.3.1";
+  var CARD_VERSION = "0.4.0";
   var DOMAIN = "gruenbeck_cloud_se";
   var FONT = "Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
   var VIEW_W = 504;
@@ -105,7 +105,7 @@
     refills: "Salz nachgefüllt",
     refills_now: "Aktuell: Salz nachfüllen",
     refills_none: "Noch keine Nachfüllung erkannt",
-    refills_none_hint: "Die Zeit wird aufgezeichnet, sobald die Salzwarnung verschwindet.",
+    refills_none_hint: "Trage sie hier ein. Sie wird auch erkannt, wenn die Salzwarnung verschwindet.",
     lime_per_salt: "Kalk je kg Salz",
     flow_chart: "Durchfluss",
     max_flow: "max",
@@ -175,6 +175,32 @@
     plant_ok: "Anlage OK",
     no_connection: "Keine Verbindung zur Anlage",
     water_source: "Aus der eigenen Berechnung. Der Ø über 30 Tage auf der Karte kommt aus den Tageswerten der Cloud und kann etwas abweichen.",
+    save: "Speichern",
+    yesterday: "Gestern",
+    meter_adjust: "Wasseruhr abgleichen",
+    meter_reading: "Stand der Wasseruhr",
+    meter_help: "Schwarze Ziffern: volle m³. Rote Ziffern oder Zeiger der Reihe nach (×0,1, ×0,01, ×0,001): die Stellen nach dem Komma.",
+    meter_shown: "Karte zeigt gerade",
+    meter_diff: "Unterschied",
+    meter_warn: "Großer Unterschied. Tippfehler oder neue Wasseruhr?",
+    meter_log: "Bisherige Abgleiche",
+    calc_total: "Berechnet gesamt",
+    refill_when: "Wann?",
+    refill_amount: "Wie viel?",
+    refill_date: "Datum …",
+    refill_other: "Andere …",
+    refill_note: "Der Verbrauch wird ab dann neu gezählt.",
+    refill_lasts: "Das Salz reicht danach geschätzt {v}.",
+    refill_detected: "erkannt",
+    refill_entered: "eingetragen",
+    refill_remove: "Eintrag entfernen",
+    refill_remove_q: "Deinen Eintrag entfernen?",
+    before_short: "davor {v}",
+    salt_left: "Rest (geschätzt)",
+    day_1: "1 Tag",
+    days_n: "{n} Tage",
+    weeks_n: "{n} Wochen",
+    months_n: "{n} Monate",
     no_device: "Keine Grünbeck-Anlage gefunden. Ist die Integration Grünbeck Cloud SE eingerichtet?",
     choose_device: "Mehrere Grünbeck-Anlagen gefunden. Bitte in der Karte ein Gerät auswählen.",
     device: "Gerät",
@@ -269,7 +295,7 @@
     refills: "Salt refilled",
     refills_now: "Now: salt needs refilling",
     refills_none: "No refill detected yet",
-    refills_none_hint: "The time is recorded as soon as the salt warning goes away.",
+    refills_none_hint: "Enter it here. It is also detected when the salt warning goes away.",
     lime_per_salt: "Lime per kg salt",
     flow_chart: "Flow",
     max_flow: "max",
@@ -339,6 +365,32 @@
     plant_ok: "Device OK",
     no_connection: "No connection to the device",
     water_source: "From the calculated consumption. The 30 day average on the card uses the daily values of the cloud and may differ a little.",
+    save: "Save",
+    yesterday: "Yesterday",
+    meter_adjust: "Adjust water meter",
+    meter_reading: "Reading of the water meter",
+    meter_help: "Black digits: full m³. Red digits or dials in order (×0.1, ×0.01, ×0.001): the decimals.",
+    meter_shown: "Card shows now",
+    meter_diff: "Difference",
+    meter_warn: "Large difference. Typing error or a new meter?",
+    meter_log: "Previous adjustments",
+    calc_total: "Calculated total",
+    refill_when: "When?",
+    refill_amount: "How much?",
+    refill_date: "Date …",
+    refill_other: "Other …",
+    refill_note: "The usage is counted anew from then on.",
+    refill_lasts: "The salt then lasts for about {v}.",
+    refill_detected: "detected",
+    refill_entered: "entered",
+    refill_remove: "Remove entry",
+    refill_remove_q: "Remove your entry?",
+    before_short: "{v} before",
+    salt_left: "Left (estimate)",
+    day_1: "1 day",
+    days_n: "{n} days",
+    weeks_n: "{n} weeks",
+    months_n: "{n} months",
     no_device: "No Grünbeck softener found. Is the Grünbeck Cloud SE integration set up?",
     choose_device: "Several Grünbeck softeners found. Please select a device in the card.",
     device: "Device",
@@ -467,6 +519,26 @@
   .panel .seg button.on { background: #fff; color: #2b3136; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .panel button.pill span { white-space: nowrap; }
   .panel button.pill:disabled { background: #c9d1d9 !important; color: #5b6478; cursor: default; }
+  .panel button.pill.soft { background: #eef3f0; color: #2e6b1f; }
+  .panel .form-save:disabled { background: #c9d1d9 !important; cursor: default; }
+  .panel .list.plain { margin-top: 8px; }
+  .panel .far { color: #ef6c00; }
+  .panel .center { text-align: center; }
+  .panel .field { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; font-size: 16px; font-weight: 600; color: #5b6478; }
+  .panel .field input { width: 150px; box-sizing: border-box; border: 2px solid ${GREEN}; border-radius: 10px; padding: 8px 12px; background: #fff; color: #2b3136; color-scheme: light; font: 700 22px ${FONT}; text-align: right; outline: none; }
+  .panel .field input:focus { box-shadow: 0 0 0 3px rgba(90,160,44,.2); }
+  .panel .field input.far { border-color: #ef6c00; color: #2b3136; }
+  .panel .field.small input { font-size: 16px; padding: 6px 10px; }
+  .panel .field input[type="date"] { width: 170px; }
+  .panel .label { font-size: 12.5px; color: #6b7785; margin: 12px 2px 4px; }
+  .panel .chips { display: flex; gap: 6px; }
+  .panel .chips button { flex: 1; width: auto; height: 38px; border-radius: 10px; background: #eef3f0; color: #4a5561; font: 600 13px ${FONT}; }
+  .panel .chips button.on { background: ${GREEN}; color: #fff; }
+  .panel .list li.refill { align-items: center; gap: 6px; }
+  .panel .refill > span:first-child { flex: 1; }
+  .panel .list li.asking { justify-content: center; }
+  .panel .asking .ask { margin: 2px 0 8px; }
+  .panel .asking .buttons { margin: 0 0 4px; }
   .panel .ratios { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; color: #4a5561; }
   .panel .ratios li { display: flex; justify-content: space-between; padding: 4px 2px; border-top: 1px solid #e3e8e2; }
   .panel .sum { display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px; color: #4a5561; }
@@ -1279,31 +1351,23 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     // Salt used since the last refill (the salt warning going away), on a
     // scale of 0 to 35 kg with stripes at the usual bag sizes
     // Refill times (oldest first) with the salt used in the cycle before each
-    // one (kg), estimated from the daily salt values; null when unknown
+    // one (kg), estimated from the daily salt values; null when unknown. The
+    // refilled amount is there if it was entered
     _refillInfo() {
-      const refills = this._state("salt_warning")?.attributes?.refills || [];
-      const map = this._dayMap("salt");
-      const first = Object.keys(map).sort()[0] || null;
+      const refills = this._refills();
+      const first = Object.keys(this._dayMap("salt")).sort()[0] || null;
       return refills.map((r, i) => {
-        if (i === 0) return { time: r, kg: null };
-        const from = this._iso(new Date(refills[i - 1]));
-        const to = this._iso(new Date(r));
-        if (!first || first > from) return { time: r, kg: null };
-        let g = 0;
-        for (const [day, v] of Object.entries(map)) if (day >= from && day < to && typeof v === "number") g += v;
-        return { time: r, kg: g / 1e3 };
+        const info = { time: r.time, detected: r.detected, amount: r.kg, kg: null };
+        if (i === 0) return info;
+        const from = this._iso(new Date(refills[i - 1].time));
+        if (first && first <= from) info.kg = this._saltUsed(from, this._iso(new Date(r.time)));
+        return info;
       });
     },
     _saltStat() {
       const t = this._t;
-      const refills = this._state("salt_warning")?.attributes?.refills || [];
-      const map = this._dayMap("salt");
-      const days = Object.keys(map).sort();
-      const last = refills.length ? refills[refills.length - 1] : null;
-      const from = last ? this._iso(new Date(last)) : days[0] || "";
-      let grams = 0;
-      for (const [day, v] of Object.entries(map)) if (day >= from && typeof v === "number") grams += v;
-      const kg = grams / 1e3;
+      const last = this._refills().slice(-1)[0]?.time;
+      const kg = this._saltUsed(last ? this._iso(new Date(last)) : "");
       const since = last ? t.salt_caption : t.salt_since_start;
       const W = 300;
       const H = 70;
@@ -1323,12 +1387,15 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       out += `<path d="M${(px - 6).toFixed(1)} ${y0 - 14} L${(px + 6).toFixed(1)} ${y0 - 14} L${px.toFixed(1)} ${y0 - 1} Z" fill="#d32f2f"/><rect x="${(px - 1.2).toFixed(1)}" y="${y0 - 2}" width="2.4" height="34" fill="#d32f2f"/>`;
       const infos = this._refillInfo();
       const lastInfo = infos.length ? infos[infos.length - 1] : null;
-      const prevLine = lastInfo ? `<ul class="list saltlist"><li><span>${esc(t.last_refill)}</span><span>${esc(this._formatDate(lastInfo.time))}</span></li><li><span>${esc(t.usage_before)}</span><span>${esc(lastInfo.kg == null ? "–" : this._kg(lastInfo.kg))}</span></li></ul>` : "";
+      const stock = this._on("salt_warning") ? null : this._saltStock();
+      const lasts = this._saltLasts(stock);
+      const stockLine = stock == null ? "" : `<li><span>${esc(t.salt_left)}</span><span>${esc(`${this._number(stock, 0)} kg${lasts ? ` · ${lasts}` : ""}`)}</span></li>`;
+      const prevLine = lastInfo ? `<ul class="list saltlist">${stockLine}<li><span>${esc(t.last_refill)}</span><span>${esc(this._formatDate(lastInfo.time))}${lastInfo.amount == null ? "" : ` · ${esc(this._number(lastInfo.amount, Number.isInteger(lastInfo.amount) ? 0 : 1))} kg`}</span></li><li><span>${esc(t.usage_before)}</span><span>${esc(lastInfo.kg == null ? "–" : this._kg(lastInfo.kg))}</span></li></ul>` : "";
       const warn = this._on("salt_warning") ? `<div class="ask warn">${esc(t.refills_now)}</div>` : "";
       return `${warn}<div class="bigtotal">${esc(this._kg(kg))}</div>
       <div class="dim center">${esc(since)}</div>
       <div class="chart"><svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg></div>
-      ${prevLine}`;
+      ${prevLine}${this._refillButton()}`;
     },
     // Salt or lime per m³ water: the large symbol, a slash and a small drop
     _fracIcon(cy, what) {
@@ -1585,8 +1652,22 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         title = t.refills;
         more = "salt_warning";
         const list = this._refillInfo().reverse();
+        const ask = `<div class="ask">${esc(t.refill_remove_q)}</div><div class="buttons"><button class="round remove-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
+        <button class="round remove-yes" style="background:#d32f2f" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${svgIcon(CHECK, "#fff")}</button></div>`;
+        const row = (r) => {
+          const what = r.amount != null ? `${this._number(r.amount, Number.isInteger(r.amount) ? 0 : 1)} kg` : r.detected ? t.refill_detected : t.refill_entered;
+          const own = r.amount != null || !r.detected;
+          const cross = own ? `<button class="icon" data-remove="${esc(r.time)}" title="${esc(t.refill_remove)}" aria-label="${esc(t.refill_remove)}">${svgIcon(CROSS, "#8a96a3", 16)}</button>` : "";
+          return `<li class="refill"><span>${esc(this._formatDate(r.time))} <span class="dim">· ${esc(what)}</span></span><span class="dim">${esc(t.before_short.replace("{v}", r.kg == null ? "–" : this._kg(r.kg)))}</span>${cross}</li>${p.removing === r.time ? `<li class="asking"><div>${ask}</div></li>` : ""}`;
+        };
         const now = this._on("salt_warning") ? `<div class="ask warn">${esc(t.refills_now)}</div>` : "";
-        body = now + (list.length ? `<ul class="list">${list.map((r) => `<li><span>${esc(this._formatDate(r.time))}</span><span class="dim">${esc(t.usage_before_n.replace("{v}", r.kg == null ? "–" : this._kg(r.kg)))}</span></li>`).join("")}</ul>` : `<div class="note"><b>${esc(t.refills_none)}</b><br>${esc(t.refills_none_hint)}</div>`);
+        body = now + (list.length ? `<ul class="list">${list.map(row).join("")}</ul>` : `<div class="note"><b>${esc(t.refills_none)}</b><br>${esc(t.refills_none_hint)}</div>`) + this._refillButton();
+      } else if (p.kind === "meteradjust") {
+        title = t.meter_adjust;
+        body = this._meterForm();
+      } else if (p.kind === "refill") {
+        title = t.refills;
+        body = this._refillForm();
       } else if (p.kind === "service") {
         const kind = p.what;
         title = t[kind];
@@ -1625,7 +1706,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         const periods = p.what === "flow" ? ["day", "days"] : p.what === "water" ? ["day", "days", "month", "year", "total"] : ["days", "month", "year", "total"];
         const label = { day: t.today, days: t.days, month: t.month, year: t.year, total: t.total };
         body = `<div class="seg">${periods.map((x) => `<button class="period${x === p.period ? " on" : ""}" data-period="${x}">${esc(label[x])}</button>`).join("")}</div>`;
-        if (p.period === "total" && p.what !== "flow") body += `<div class="bigtotal">${esc(this._totalText(p.what))}</div>${this._totalList()}`;
+        if (p.period === "total" && p.what !== "flow") body += this._totalHead() + this._totalList();
         else body += this._chartSvg();
         if (p.what === "water" && ["days", "month", "year"].includes(p.period)) body += `<div class="todonote">${esc(t.water_source)}</div>`;
         if (p.what !== "water" && p.what !== "flow" && p.data?.range) body += this._ratioList(p.data.range, p.period === "total");
@@ -1796,6 +1877,17 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         return null;
       }
     },
+    // The number of the total tab: the water meter once it was adjusted
+    _totalHead() {
+      const t = this._t;
+      const { what } = this._panel;
+      const meter = what === "water" ? this._num("water_meter") : null;
+      const button = what === "water" && this._entityId("water_meter_adjust") ? `<div class="buttons"><button class="pill soft open-meter">${esc(t.meter_adjust)}</button></div>` : "";
+      return `<div class="bigtotal">${esc(meter == null ? this._totalText(what) : `${this._number(meter, 3)} m³`)}</div>${meter == null ? "" : `<div class="dim center">${esc(t.water_meter)}</div>`}${button}`;
+    },
+    _refillButton() {
+      return `<div class="buttons"><button class="pill open-refill" style="background:${GREEN}">${svgIcon(CHECK, "#fff", 18)}<span>${esc(this._t.refills)}</span></button></div>`;
+    },
     // Figures of the total tab: water meter, calculated and cloud totals with
     // their deviation, average per day
     _totalList() {
@@ -1806,7 +1898,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       if (what === "water") {
         const meter = this._state("water_meter");
         if (meter && !["unknown", "unavailable"].includes(meter.state) && Number.isFinite(Number(meter.state))) {
-          rows.push([t.water_meter, `${this._number(Number(meter.state), 3)} m³`]);
+          rows.push([t.calc_total, this._totalText("water")]);
           const at = meter.attributes?.last_adjustment;
           if (at) rows.push([t.meter_adjusted, this._formatDate(at)]);
           const dev = meter.attributes?.last_deviation;
@@ -1937,6 +2029,266 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     }
   };
 
+  // src/methods/forms.js
+  var BAGS = [10, 25];
+  var formMethods = {
+    // Number as typed, with comma or point; null if it is not one
+    _parseNumber(value) {
+      const s = String(value ?? "").replace(/[\s']/g, "");
+      const last = Math.max(s.lastIndexOf(","), s.lastIndexOf("."));
+      const plain = last < 0 ? s : `${s.slice(0, last).replace(/[.,]/g, "")}.${s.slice(last + 1)}`;
+      return /^\d+(\.\d*)?$|^\.\d+$/.test(plain) ? Number(plain) : null;
+    },
+    // For an input field: decimals of the language, no thousands separators
+    _inputNumber(value, digits) {
+      return new Intl.NumberFormat(this._locale, { useGrouping: false, maximumFractionDigits: digits }).format(value);
+    },
+    _openForm(kind) {
+      this._hideTip();
+      const from = this._panel;
+      this._form = {};
+      this._panel = { kind, from };
+      if (kind === "meteradjust") {
+        const shown = this._num("water_meter");
+        this._panel.shown = shown;
+        this._form.meter = shown == null ? "" : this._inputNumber(shown, 3);
+      } else {
+        const last = this._refills().map((r) => r.kg).filter((kg) => kg != null).pop();
+        const other = last != null && !BAGS.includes(last);
+        this._panel.day = "today";
+        this._panel.amount = other ? "other" : last ?? 25;
+        this._form.kg = other ? this._inputNumber(last, 2) : "";
+        this._form.date = this._daysAgo(2);
+      }
+      this._update();
+    },
+    _formBack() {
+      this._panel = this._panel?.from || null;
+      this._update();
+    },
+    _formButtons() {
+      const t = this._t;
+      return `<div class="buttons"><button class="round form-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
+      <button class="round form-save" style="background:${GREEN}" title="${esc(t.save)}" aria-label="${esc(t.save)}">${svgIcon(CHECK, "#fff")}</button></div>`;
+    },
+    // --- water meter ------------------------------------------------------
+    _meterForm() {
+      const t = this._t;
+      const { shown } = this._panel;
+      const log = this._state("water_meter")?.attributes?.adjustments || [];
+      const rows = shown == null ? "" : `<ul class="list plain">
+        <li><span>${esc(t.meter_shown)}</span><span>${esc(`${this._number(shown, 3)} m³`)}</span></li>
+        <li><span>${esc(t.meter_diff)}</span><b class="diff"></b></li></ul>`;
+      const old = log.length ? `<div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
+        const dev = typeof a.deviation_m3 === "number" ? ` <span class="dim">${esc(this._signed(a.deviation_m3, 3))}</span>` : "";
+        return `<li><span>${esc(this._formatDate(a.time))}</span><span>${esc(`${this._number(a.entered_m3, 3)} m³`)}${dev}</span></li>`;
+      }).join("")}</ul>` : "";
+      return `<div class="field"><input data-form="meter" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}"><span>m³</span></div>
+      <div class="todonote center">${esc(t.meter_help)}</div>
+      ${rows}<div class="ask warn form-warn" hidden>${esc(t.meter_warn)}</div>${this._formButtons()}${old}`;
+    },
+    _signed(value, digits) {
+      return `${value > 0 ? "+" : ""}${this._number(value, digits)}`;
+    },
+    // More than a counting error can explain: a typing error or a new meter
+    _meterFar(value) {
+      const { shown } = this._panel;
+      if (shown == null || value == null) return false;
+      const last = this._state("water_meter")?.attributes?.adjustments?.[0];
+      const now = this._num("calculated_water_consumption");
+      const since = now != null && typeof last?.calculated_m3 === "number" ? Math.max(0, now / 1e3 - last.calculated_m3) : 0;
+      return Math.abs(value - shown) > Math.max(1, since * 0.15);
+    },
+    // --- salt refill ------------------------------------------------------
+    // Refills, oldest first: { time, detected, kg }
+    _refills() {
+      const times = this._state("salt_warning")?.attributes?.refills;
+      return this._dev?.refills || (Array.isArray(times) ? times : []).map((time) => ({ time, detected: true }));
+    },
+    // The amounts come with card_info; asked again when the times changed
+    _checkRefills() {
+      const times = this._state("salt_warning")?.attributes?.refills;
+      if (!this._dev?.refills || !Array.isArray(times) || Date.now() - this._infoTime < 5e3) return;
+      if (times.join() !== this._dev.refills.map((r) => r.time).join()) this._loadInfo(true);
+    },
+    _saltUsed(from, to) {
+      let g = 0;
+      for (const [day, v] of Object.entries(this._dayMap("salt"))) if (day >= from && (!to || day < to) && typeof v === "number") g += v;
+      return g / 1e3;
+    },
+    // Estimated salt in the tank in kg: refilled amounts minus the usage.
+    // Starts with the first known amount, what was left before is not known.
+    // A refill without an amount makes the estimate unknown again
+    _saltStock(refills = this._refills()) {
+      let stock = null;
+      let day = null;
+      for (const r of refills) {
+        const next = this._iso(new Date(r.time));
+        if (stock != null) stock = Math.max(0, stock - this._saltUsed(day, next));
+        stock = r.kg == null ? null : (stock || 0) + r.kg;
+        day = next;
+      }
+      return stock == null ? null : Math.max(0, stock - this._saltUsed(day));
+    },
+    // "5 months" the given amount lasts at the usage of the last 30 days
+    _saltLasts(kg) {
+      const avg = this._avg30("salt");
+      if (kg == null || !avg) return "";
+      const t = this._t;
+      const days = Math.round(kg * 1e3 / avg);
+      if (days === 1) return t.day_1;
+      if (days < 14) return t.days_n.replace("{n}", days);
+      return days < 60 ? t.weeks_n.replace("{n}", Math.round(days / 7)) : t.months_n.replace("{n}", Math.round(days / 30.4));
+    },
+    // What the form says: ISO day and amount, null while it is not valid
+    _refillEntry() {
+      const { day, amount } = this._panel;
+      const iso = day === "today" ? this._today : day === "yesterday" ? this._daysAgo(1) : this._form.date;
+      const kg = amount === "other" ? this._parseNumber(this._form.kg) : amount;
+      const valid = /^\d{4}-\d{2}-\d{2}$/.test(iso || "") && iso <= this._today && kg != null && kg >= 0.1 && kg <= 100;
+      return valid ? { iso, kg } : null;
+    },
+    _refillForm() {
+      const t = this._t;
+      const { day, amount } = this._panel;
+      const chips = (name, list, value) => `<div class="chips" role="group">${list.map(([v, label]) => `<button data-${name}="${v}" class="${v === value ? "on" : ""}" aria-pressed="${v === value}">${esc(label)}</button>`).join("")}</div>`;
+      return `<div class="label">${esc(t.refill_when)}</div>
+      ${chips("day", [["today", t.today], ["yesterday", t.yesterday], ["date", t.refill_date]], day)}
+      ${day === "date" ? `<div class="field small"><input data-form="date" type="date" max="${this._today}" aria-label="${esc(t.refill_when)}"></div>` : ""}
+      <div class="label">${esc(t.refill_amount)}</div>
+      ${chips("amount", [...BAGS.map((kg) => [kg, `${kg} kg`]), ["other", t.refill_other]], amount)}
+      ${amount === "other" ? `<div class="field small"><input data-form="kg" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.refill_amount)}"><span>kg</span></div>` : ""}
+      <div class="note center"><span>${esc(t.refill_note)}</span><br><span class="lasts"></span></div>
+      ${this._formButtons()}`;
+    },
+    // Stock after the refill in the form
+    _refillPreview(entry) {
+      const [y, m, d] = entry.iso.split("-").map(Number);
+      const time = entry.iso === this._today ? /* @__PURE__ */ new Date() : new Date(Date.UTC(y, m - 1, d, 11));
+      const list = this._refills().map((r) => ({ ...r }));
+      const same = [...list].reverse().find((r) => {
+        const day = this._iso(new Date(r.time));
+        return r.detected && r.kg == null && day >= isoDay(y, m - 1, d - 1) && day <= isoDay(y, m - 1, d + 3);
+      });
+      if (same) same.kg = entry.kg;
+      else list.push({ time: time.toISOString(), kg: entry.kg });
+      return this._saltStock(list.sort((a, b) => new Date(a.time) - new Date(b.time)));
+    },
+    // --- both -------------------------------------------------------------
+    _formValid() {
+      if (this._panel.kind === "refill") return !!this._refillEntry();
+      const value = this._parseNumber(this._form.meter);
+      return value != null && value <= 99999999;
+    },
+    // Results next to the input, updated while typing
+    _syncForm() {
+      const root = this.shadowRoot;
+      const t = this._t;
+      const save = root.querySelector(".form-save");
+      if (!save) return;
+      save.disabled = !!this._saving || !this._formValid();
+      if (this._panel.kind === "refill") {
+        const entry = this._refillEntry();
+        const lasts = entry ? this._saltLasts(this._refillPreview(entry)) : "";
+        root.querySelector(".lasts").textContent = lasts ? t.refill_lasts.replace("{v}", lasts) : "";
+        return;
+      }
+      const value = this._parseNumber(this._form.meter);
+      const far = this._meterFar(value);
+      const input = root.querySelector('[data-form="meter"]');
+      input.classList.toggle("far", far);
+      root.querySelector(".form-warn").hidden = !far;
+      const diff = root.querySelector(".diff");
+      if (!diff) return;
+      const delta = value == null ? null : value - this._panel.shown;
+      const liters = delta != null && Math.abs(delta) < 10 ? ` (${this._number(Math.abs(delta) * 1e3, 0)} L)` : "";
+      diff.textContent = delta == null ? "–" : `${this._signed(delta, 3)} m³${liters}`;
+      diff.classList.toggle("far", far);
+    },
+    _bindForm() {
+      const root = this.shadowRoot;
+      root.querySelector(".open-meter")?.addEventListener("click", () => this._openForm("meteradjust"));
+      root.querySelector(".open-refill")?.addEventListener("click", () => this._openForm("refill"));
+      root.querySelectorAll("[data-remove]").forEach((el) => {
+        el.addEventListener("click", () => {
+          this._panel = { ...this._panel, removing: el.dataset.remove };
+          this._update();
+        });
+      });
+      root.querySelector(".remove-cancel")?.addEventListener("click", () => {
+        this._panel = { ...this._panel, removing: null };
+        this._update();
+      });
+      root.querySelector(".remove-yes")?.addEventListener("click", () => this._removeRefill());
+      const save = root.querySelector(".form-save");
+      if (!save) return;
+      root.querySelectorAll("[data-form]").forEach((el) => {
+        el.value = this._form[el.dataset.form] || "";
+        el.addEventListener("input", () => {
+          this._form[el.dataset.form] = el.value;
+          this._syncForm();
+        });
+        el.addEventListener("focus", () => el.type === "text" && el.select());
+        el.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" && !save.disabled) save.click();
+        });
+      });
+      for (const name of ["day", "amount"]) {
+        root.querySelectorAll(`[data-${name}]`).forEach((el) => {
+          el.addEventListener("click", () => {
+            const value = el.dataset[name];
+            this._panel = { ...this._panel, [name]: BAGS.includes(Number(value)) ? Number(value) : value };
+            this._update();
+            if (value === "other") root.querySelector('[data-form="kg"]')?.focus();
+          });
+        });
+      }
+      root.querySelector(".form-cancel").addEventListener("click", () => this._formBack());
+      save.addEventListener("click", () => this._saveForm());
+      this._syncForm();
+      if (this._panel.kind === "meteradjust") root.querySelector('[data-form="meter"]').focus();
+    },
+    // Runs an action; Home Assistant itself shows an error message. The form
+    // stays open then, so nothing has to be typed again
+    async _run(action) {
+      if (this._saving) return false;
+      this._saving = true;
+      this._syncForm();
+      try {
+        await action();
+        return true;
+      } catch {
+        return false;
+      } finally {
+        this._saving = false;
+        this._syncForm();
+      }
+    },
+    async _saveForm() {
+      if (!this._formValid()) return;
+      const panel = this._panel;
+      if (panel.kind === "meteradjust") {
+        const value = this._parseNumber(this._form.meter);
+        const done = await this._run(() => this._hass.callService("number", "set_value", { entity_id: this._entityId("water_meter_adjust"), value }));
+        if (done && this._panel?.kind === panel.kind) this._formBack();
+        return;
+      }
+      const { iso, kg } = this._refillEntry();
+      const data = { device_id: this._dev.device_id, amount: kg };
+      if (iso !== this._today) data.time = `${iso}T12:00:00`;
+      if (!await this._run(() => this._hass.callService(DOMAIN, "add_salt_refill", data))) return;
+      await this._loadInfo(true);
+      if (this._panel?.kind === panel.kind) this._openPanel("refills");
+    },
+    async _removeRefill() {
+      const time = this._panel.removing;
+      if (!await this._run(() => this._hass.callService(DOMAIN, "remove_salt_refill", { device_id: this._dev.device_id, time }))) return;
+      await this._loadInfo(true);
+      if (this._panel?.kind === "refills") this._panel = { ...this._panel, removing: null };
+      this._update();
+    }
+  };
+
   // src/methods/interaction.js
   var interactionMethods = {
     // --- interaction ------------------------------------------------------
@@ -1961,6 +2313,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       });
       root.addEventListener("keydown", (ev) => {
         this._keyboard = true;
+        if (ev.target.matches?.("input") && ev.key !== "Escape") ev.stopPropagation();
         if (ev.key === "Escape" && (this._panel || this._confirm)) {
           ev.stopPropagation();
           this._confirm = null;
@@ -1993,7 +2346,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
             if (el) el.scrollTop = scroll[i];
           });
           if (index >= 0) focus(root.querySelectorAll(focusable)[index] || root.querySelector("button"));
-        } else if (now && this._keyboard) {
+        } else if (now && this._keyboard && !root.contains(this.shadowRoot.activeElement)) {
           focus(root.querySelector(".dialog .cancel, .panel .close"));
         } else if (!now && this._keyboard && this._opener != null) {
           focus(this.shadowRoot.querySelectorAll(".pic [tabindex]")[this._opener]);
@@ -2036,6 +2389,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     _bindWindow() {
       const root = this.shadowRoot;
       this._bindPanel();
+      if (this._panel) this._bindForm();
       root.querySelector(".dialog .yes")?.addEventListener("click", () => {
         const { key, on } = this._confirm;
         this._confirm = null;
@@ -2159,7 +2513,10 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     _update() {
       if (!this._hass) return;
       this._dev = this._device();
-      if (this._dev) this._loadStats();
+      if (this._dev) {
+        this._loadStats();
+        this._checkRefills();
+      }
       const ids = this._dev ? Object.values(this._dev.entities).concat(Object.values(this._config.entities || {})) : [];
       const key = JSON.stringify([
         ids.map((id) => {
@@ -2172,7 +2529,8 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         this._panel,
         this._hass.language,
         this._hass.themes?.darkMode,
-        this._today
+        this._today,
+        this._dev?.refills
       ]);
       if (key === this._lastKey) return;
       if (this._pressed && Date.now() - this._pressed < 1e4) {
@@ -2210,7 +2568,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       keep();
     }
   };
-  for (const methods of [dataMethods, pictureMethods, statsMethods, controlsMethods, panelsMethods, interactionMethods]) {
+  for (const methods of [dataMethods, pictureMethods, statsMethods, controlsMethods, panelsMethods, formMethods, interactionMethods]) {
     Object.defineProperties(GruenbeckCard.prototype, Object.getOwnPropertyDescriptors(methods));
   }
 

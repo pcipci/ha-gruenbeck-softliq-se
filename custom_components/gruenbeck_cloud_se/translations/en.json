@@ -2482,5 +2482,39 @@
     "command_failed": {
       "message": "Grünbeck cloud command failed: {error}"
     }
+  },
+  "services": {
+    "add_salt_refill": {
+      "name": "Add salt refill",
+      "description": "Records that salt was refilled. If the salt warning going away already recorded this refill, the amount is added to it.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The softener. Only needed with several softeners."
+        },
+        "time": {
+          "name": "Time",
+          "description": "When the salt was refilled. Now if left out."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "Refilled salt in kg."
+        }
+      }
+    },
+    "remove_salt_refill": {
+      "name": "Remove salt refill",
+      "description": "Removes a refill that was entered by hand. A detected refill only loses its amount.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The softener. Only needed with several softeners."
+        },
+        "time": {
+          "name": "Time",
+          "description": "Time of the refill to remove, as in the attribute refills of the salt warning."
+        }
+      }
+    }
   }
 }

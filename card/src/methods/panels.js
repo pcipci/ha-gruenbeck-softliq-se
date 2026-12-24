@@ -92,10 +92,25 @@ export const panelsMethods = {
       title = t.refills;
       more = "salt_warning";
       const list = this._refillInfo().reverse();
+      // Only what was entered by hand can be removed
+      const ask = `<div class="ask">${esc(t.refill_remove_q)}</div><div class="buttons"><button class="round remove-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
+        <button class="round remove-yes" style="background:#d32f2f" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${svgIcon(CHECK, "#fff")}</button></div>`;
+      const row = (r) => {
+        const what = r.amount != null ? `${this._number(r.amount, Number.isInteger(r.amount) ? 0 : 1)} kg` : r.detected ? t.refill_detected : t.refill_entered;
+        const own = r.amount != null || !r.detected;
+        const cross = own ? `<button class="icon" data-remove="${esc(r.time)}" title="${esc(t.refill_remove)}" aria-label="${esc(t.refill_remove)}">${svgIcon(CROSS, "#8a96a3", 16)}</button>` : "";
+        return `<li class="refill"><span>${esc(this._formatDate(r.time))} <span class="dim">· ${esc(what)}</span></span><span class="dim">${esc(t.before_short.replace("{v}", r.kg == null ? "–" : this._kg(r.kg)))}</span>${cross}</li>${p.removing === r.time ? `<li class="asking"><div>${ask}</div></li>` : ""}`;
+      };
       const now = this._on("salt_warning") ? `<div class="ask warn">${esc(t.refills_now)}</div>` : "";
       body = now + (list.length
-        ? `<ul class="list">${list.map((r) => `<li><span>${esc(this._formatDate(r.time))}</span><span class="dim">${esc(t.usage_before_n.replace("{v}", r.kg == null ? "–" : this._kg(r.kg)))}</span></li>`).join("")}</ul>`
-        : `<div class="note"><b>${esc(t.refills_none)}</b><br>${esc(t.refills_none_hint)}</div>`);
+        ? `<ul class="list">${list.map(row).join("")}</ul>`
+        : `<div class="note"><b>${esc(t.refills_none)}</b><br>${esc(t.refills_none_hint)}</div>`) + this._refillButton();
+    } else if (p.kind === "meteradjust") {
+      title = t.meter_adjust;
+      body = this._meterForm();
+    } else if (p.kind === "refill") {
+      title = t.refills;
+      body = this._refillForm();
     } else if (p.kind === "service") {
       const kind = p.what;
       title = t[kind];
@@ -137,7 +152,7 @@ export const panelsMethods = {
       const label = { day: t.today, days: t.days, month: t.month, year: t.year, total: t.total };
       body = `<div class="seg">${periods.map((x) => `<button class="period${x === p.period ? " on" : ""}" data-period="${x}">${esc(label[x])}</button>`).join("")}</div>`;
       // The total is one number, a single bar would say nothing: figures instead
-      if (p.period === "total" && p.what !== "flow") body += `<div class="bigtotal">${esc(this._totalText(p.what))}</div>${this._totalList()}`;
+      if (p.period === "total" && p.what !== "flow") body += this._totalHead() + this._totalList();
       else body += this._chartSvg();
       if (p.what === "water" && ["days", "month", "year"].includes(p.period)) body += `<div class="todonote">${esc(t.water_source)}</div>`;
       if (p.what !== "water" && p.what !== "flow" && p.data?.range) body += this._ratioList(p.data.range, p.period === "total");
@@ -320,6 +335,20 @@ export const panelsMethods = {
     }
   },
 
+  // The number of the total tab: the water meter once it was adjusted
+  _totalHead() {
+    const t = this._t;
+    const { what } = this._panel;
+    const meter = what === "water" ? this._num("water_meter") : null;
+    const button = what === "water" && this._entityId("water_meter_adjust")
+      ? `<div class="buttons"><button class="pill soft open-meter">${esc(t.meter_adjust)}</button></div>` : "";
+    return `<div class="bigtotal">${esc(meter == null ? this._totalText(what) : `${this._number(meter, 3)} m³`)}</div>${meter == null ? "" : `<div class="dim center">${esc(t.water_meter)}</div>`}${button}`;
+  },
+
+  _refillButton() {
+    return `<div class="buttons"><button class="pill open-refill" style="background:${GREEN}">${svgIcon(CHECK, "#fff", 18)}<span>${esc(this._t.refills)}</span></button></div>`;
+  },
+
   // Figures of the total tab: water meter, calculated and cloud totals with
   // their deviation, average per day
   _totalList() {
@@ -330,7 +359,7 @@ export const panelsMethods = {
     if (what === "water") {
       const meter = this._state("water_meter");
       if (meter && !["unknown", "unavailable"].includes(meter.state) && Number.isFinite(Number(meter.state))) {
-        rows.push([t.water_meter, `${this._number(Number(meter.state), 3)} m³`]);
+        rows.push([t.calc_total, this._totalText("water")]);
         const at = meter.attributes?.last_adjustment;
         if (at) rows.push([t.meter_adjusted, this._formatDate(at)]);
         const dev = meter.attributes?.last_deviation;

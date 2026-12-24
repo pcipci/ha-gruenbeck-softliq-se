@@ -43,7 +43,7 @@ async def test_card(hass, hass_client, hass_ws_client):
         for i in range(1, 40)
     ]
     coordinator = SimpleNamespace(
-        data={"_salt": salt, "_water": None}, salt_days={}, lime_days={}
+        data={"_salt": salt, "_water": None}, salt_days={}, lime_days={}, salt_refill_log=[{"time": "t", "kg": 25}]
     )
     coordinator.daily_values = lambda kind: GruenbeckDataUpdateCoordinator.daily_values(
         coordinator, kind
@@ -76,7 +76,8 @@ async def test_card(hass, hass_client, hass_ws_client):
         "mrescapa1": "sensor.cap",
         "salt_warning": "binary_sensor.salt",
     }
-    assert set(r) == {"device_id", "name", "entities", "notifications", "days"}
+    assert set(r) == {"device_id", "name", "entities", "notifications", "refills", "days"}
+    assert r["refills"] == [{"time": "t", "kg": 25}]
     # Daily values for the charts, by ISO date
     yesterday = (today - timedelta(days=1)).isoformat()
     assert r["days"]["salt"][yesterday] == 500

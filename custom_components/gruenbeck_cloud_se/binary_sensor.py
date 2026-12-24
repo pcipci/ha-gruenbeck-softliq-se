@@ -16,7 +16,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
-from .coordinator import SALT_REFILL_HISTORY_SIZE, GruenbeckDataUpdateCoordinator
+from .coordinator import GruenbeckDataUpdateCoordinator
 from .entity import GruenbeckEntity
 from .sensor import _latest_error
 
@@ -71,7 +71,7 @@ class GruenbeckSaltWarningBinarySensor(
     """Binary sensor for Grünbeck salt range warning.
 
     The warning going away means that salt was refilled; the coordinator
-    keeps those times (also entered with the button) and the sensor shows
+    keeps those times (also the ones entered by hand) and the sensor shows
     them in the refills attribute.
     """
 
@@ -87,10 +87,8 @@ class GruenbeckSaltWarningBinarySensor(
         await super().async_added_to_hass()
         if (state := await self.async_get_last_state()) is not None:
             refills = state.attributes.get("refills")
-            if isinstance(refills, list) and not self.coordinator.salt_refills:
-                self.coordinator.salt_refills = [str(r) for r in refills][
-                    -SALT_REFILL_HISTORY_SIZE:
-                ]
+            if not self.coordinator.salt_refills:
+                self.coordinator.restore_salt_refills(refills)
             if state.state in ("on", "off"):
                 self._was_on = state.state == "on"
         self._track()

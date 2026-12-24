@@ -28,6 +28,8 @@ export const interactionMethods = {
     });
     root.addEventListener("keydown", (ev) => {
       this._keyboard = true;
+      // Typing must not trigger the shortcuts of Home Assistant
+      if (ev.target.matches?.("input") && ev.key !== "Escape") ev.stopPropagation();
       if (ev.key === "Escape" && (this._panel || this._confirm)) {
         ev.stopPropagation();
         this._confirm = null;
@@ -61,7 +63,7 @@ export const interactionMethods = {
           if (el) el.scrollTop = scroll[i];
         });
         if (index >= 0) focus(root.querySelectorAll(focusable)[index] || root.querySelector("button"));
-      } else if (now && this._keyboard) {
+      } else if (now && this._keyboard && !root.contains(this.shadowRoot.activeElement)) {
         focus(root.querySelector(".dialog .cancel, .panel .close"));
       } else if (!now && this._keyboard && this._opener != null) {
         focus(this.shadowRoot.querySelectorAll(".pic [tabindex]")[this._opener]);
@@ -110,6 +112,7 @@ export const interactionMethods = {
   _bindWindow() {
     const root = this.shadowRoot;
     this._bindPanel();
+    if (this._panel) this._bindForm();
     root.querySelector(".dialog .yes")?.addEventListener("click", () => {
       const { key, on } = this._confirm;
       this._confirm = null;

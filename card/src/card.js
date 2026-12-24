@@ -17,6 +17,7 @@ import { pictureMethods } from "./methods/picture.js";
 import { statsMethods } from "./methods/stats.js";
 import { controlsMethods } from "./methods/controls.js";
 import { panelsMethods } from "./methods/panels.js";
+import { formMethods } from "./methods/forms.js";
 import { interactionMethods } from "./methods/interaction.js";
 
 class GruenbeckCard extends HTMLElement {
@@ -69,7 +70,10 @@ class GruenbeckCard extends HTMLElement {
   _update() {
     if (!this._hass) return;
     this._dev = this._device();
-    if (this._dev) this._loadStats();
+    if (this._dev) {
+      this._loadStats();
+      this._checkRefills();
+    }
     // Only redraw when something shown on the card changed
     const ids = this._dev ? Object.values(this._dev.entities).concat(Object.values(this._config.entities || {})) : [];
     const key = JSON.stringify([
@@ -85,6 +89,7 @@ class GruenbeckCard extends HTMLElement {
       this._hass.language,
       this._hass.themes?.darkMode,
       this._today,
+      this._dev?.refills,
     ]);
     if (key === this._lastKey) return;
     // Not while a finger or mouse button is down: replacing the element
@@ -131,7 +136,7 @@ class GruenbeckCard extends HTMLElement {
 }
 
 // Method groups (see the files in methods/) are added to the class here
-for (const methods of [dataMethods, pictureMethods, statsMethods, controlsMethods, panelsMethods, interactionMethods]) {
+for (const methods of [dataMethods, pictureMethods, statsMethods, controlsMethods, panelsMethods, formMethods, interactionMethods]) {
   Object.defineProperties(GruenbeckCard.prototype, Object.getOwnPropertyDescriptors(methods));
 }
 

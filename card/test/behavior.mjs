@@ -46,6 +46,95 @@ async function open({ time, zone = "Europe/Berlin", width = 440 } = {}) {
 
 const tests = [
   async () => {
+    // Water meter: typing, warning, saving, error
+    const page = await open();
+    const r = await page.evaluate(async () => {
+      const calls = [];
+      let fail = true;
+      hass.callService = async (...a) => { calls.push(a); if (fail) throw new Error("no"); };
+      card.setConfig({ language: "de" });
+      card._openPanel("chart:water:total");
+      await wait(20);
+      root.querySelector(".open-meter").click();
+      const input = () => root.querySelector('[data-form="meter"]');
+      const type = (v) => { input().value = v; input().dispatchEvent(new Event("input", { bubbles: true })); };
+      const out = { start: input().value, focus: root.activeElement === input() };
+      type("412,45");
+      change("mflow1", 6); // a new value must not touch the input
+      out.diff = [input().value, text(".diff"), root.querySelector(".form-warn").hidden, root.querySelector(".form-save").disabled];
+      type("12,450");
+      out.far = [text(".diff"), root.querySelector(".form-warn").hidden, root.querySelector(".form-save").disabled];
+      type("12x");
+      out.bad = root.querySelector(".form-save").disabled;
+      out.log = root.querySelectorAll(".subhead + .list li").length;
+      type("412,45");
+      root.querySelector(".form-save").click();
+      await wait(20);
+      out.kept = input()?.value;
+      fail = false;
+      root.querySelector(".form-save").click();
+      await wait(20);
+      out.call = JSON.stringify(calls[1]);
+      out.back = text(".seg .on");
+      out.numbers = ["1.234,5", "1,234.5", "22.547", "", ",", "-3"].map((v) => card._parseNumber(v));
+      return out;
+    });
+    check("water meter: input, difference, warning", r.start === "412,388" && r.focus && r.diff.join() === "412,45,+0,062 m³ (62 L),true,false" && r.far.join() === "-399,938 m³,false,false" && r.bad && r.log === 2, r);
+    check("water meter: stays open on an error, saves, goes back", r.kept === "412,45" && r.call === '["number","set_value",{"entity_id":"number.softener_water_meter_adjust","value":412.45}]' && r.back === "Gesamt", r);
+    check("numbers as typed", JSON.stringify(r.numbers) === "[1234.5,1234.5,22.547,null,null,null]", r.numbers);
+  },
+  async () => {
+    // Salt refill at noon in Berlin
+    const page = await open({ time: "2026-11-06T11:00:00Z" });
+    const settle = "for (let i = 0; i < 30; i++) await null;";
+    const r = await page.evaluate(async (settle) => {
+      const calls = [];
+      const refills = card._dev.refills;
+      hass.callService = async (domain, name, data) => {
+        calls.push([name, data]);
+        if (name === "add_salt_refill") refills.push({ time: data.time || new Date().toISOString(), kg: data.amount });
+        else refills.pop();
+      };
+      const pause = new Function(`return (async () => { ${settle} })()`);
+      const out = { stock: card._saltStock(), used: card._saltUsed(card._iso(new Date(refills[2].time))) };
+      card._openPanel("saltstat");
+      out.left = text(".saltlist li").split("|")[0];
+      root.querySelector(".open-refill").click();
+      out.preset = text(".chips .on");
+      out.lasts = text(".lasts");
+      root.querySelector('[data-day="yesterday"]').click();
+      root.querySelector('[data-amount="other"]').click();
+      out.empty = root.querySelector(".form-save").disabled;
+      const kg = root.querySelector('[data-form="kg"]');
+      kg.value = "7.5";
+      kg.dispatchEvent(new Event("input"));
+      root.querySelector('[data-day="date"]').click();
+      out.typed = root.querySelector('[data-form="kg"]').value;
+      const date = root.querySelector('[data-form="date"]');
+      date.value = "2026-11-07";
+      date.dispatchEvent(new Event("input"));
+      out.future = root.querySelector(".form-save").disabled;
+      date.value = "2026-11-03";
+      date.dispatchEvent(new Event("input"));
+      root.querySelector(".form-save").click();
+      await pause();
+      out.list = [root.querySelectorAll(".refill").length, text(".refill").split("|")[0], root.querySelectorAll("[data-remove]").length];
+      root.querySelector("[data-remove]").click();
+      out.ask = !!root.querySelector(".remove-yes");
+      root.querySelector(".remove-yes").click();
+      await pause();
+      out.after = root.querySelectorAll(".refill").length;
+      out.calls = calls;
+      // Without an amount the estimate is unknown, never below zero
+      out.unknown = card._saltStock([{ time: "2026-10-01T10:00:00Z", kg: 25 }, { time: "2026-10-20T10:00:00Z" }]);
+      out.zero = card._saltStock([{ time: "2026-03-01T10:00:00Z", kg: 1 }]);
+      return out;
+    }, settle);
+    check("salt: estimate of what is left", Math.abs(r.stock - (25 - r.used)) < 1e-9 && r.left.startsWith("Left (estimate)") && r.unknown === null && r.zero === 0, r);
+    check("salt: form with day and amount", r.preset === "Today|25 kg" && /months\.$/.test(r.lasts) && r.empty && r.typed === "7.5" && r.future && JSON.stringify(r.calls[0]) === '["add_salt_refill",{"device_id":"device1","amount":7.5,"time":"2026-11-03T12:00:00"}]', r);
+    check("salt: list and removing", r.list[0] === 4 && r.list[1].includes("7.5 kg") && r.list[2] === 2 && r.ask && r.calls[1][0] === "remove_salt_refill" && r.after === 3, r);
+  },
+  async () => {
     const page = await open();
     const r = await page.evaluate(() => {
       for (const s of Object.values(hass.states)) s.state = "unavailable";
@@ -217,8 +306,9 @@ const tests = [
         card.setConfig({ language: "de" });
         const out = [];
         const panels = new Set([...root.querySelectorAll("[data-panel]")].map((el) => el.dataset.panel));
-        for (const p of panels) {
-          card._openPanel(p);
+        for (const p of [...panels, "form:meteradjust", "form:refill"]) {
+          if (p.startsWith("form:")) card._openForm(p.slice(5));
+          else card._openPanel(p);
           await wait(20);
           const outer = root.querySelector("ha-card").getBoundingClientRect();
           const panel = root.querySelector(".panel");

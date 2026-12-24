@@ -141,32 +141,24 @@ export const statsMethods = {
   // Salt used since the last refill (the salt warning going away), on a
   // scale of 0 to 35 kg with stripes at the usual bag sizes
   // Refill times (oldest first) with the salt used in the cycle before each
-  // one (kg), estimated from the daily salt values; null when unknown
+  // one (kg), estimated from the daily salt values; null when unknown. The
+  // refilled amount is there if it was entered
   _refillInfo() {
-    const refills = this._state("salt_warning")?.attributes?.refills || [];
-    const map = this._dayMap("salt");
-    const first = Object.keys(map).sort()[0] || null;
+    const refills = this._refills();
+    const first = Object.keys(this._dayMap("salt")).sort()[0] || null;
     return refills.map((r, i) => {
-      if (i === 0) return { time: r, kg: null };
-      const from = this._iso(new Date(refills[i - 1]));
-      const to = this._iso(new Date(r));
-      if (!first || first > from) return { time: r, kg: null };
-      let g = 0;
-      for (const [day, v] of Object.entries(map)) if (day >= from && day < to && typeof v === "number") g += v;
-      return { time: r, kg: g / 1000 };
+      const info = { time: r.time, detected: r.detected, amount: r.kg, kg: null };
+      if (i === 0) return info;
+      const from = this._iso(new Date(refills[i - 1].time));
+      if (first && first <= from) info.kg = this._saltUsed(from, this._iso(new Date(r.time)));
+      return info;
     });
   },
 
   _saltStat() {
     const t = this._t;
-    const refills = this._state("salt_warning")?.attributes?.refills || [];
-    const map = this._dayMap("salt");
-    const days = Object.keys(map).sort();
-    const last = refills.length ? refills[refills.length - 1] : null;
-    const from = last ? this._iso(new Date(last)) : days[0] || "";
-    let grams = 0;
-    for (const [day, v] of Object.entries(map)) if (day >= from && typeof v === "number") grams += v;
-    const kg = grams / 1000;
+    const last = this._refills().slice(-1)[0]?.time;
+    const kg = this._saltUsed(last ? this._iso(new Date(last)) : "");
     const since = last ? t.salt_caption : t.salt_since_start;
     const W = 300;
     const H = 70;
@@ -186,14 +178,18 @@ export const statsMethods = {
     out += `<path d="M${(px - 6).toFixed(1)} ${y0 - 14} L${(px + 6).toFixed(1)} ${y0 - 14} L${px.toFixed(1)} ${y0 - 1} Z" fill="#d32f2f"/><rect x="${(px - 1.2).toFixed(1)}" y="${y0 - 2}" width="2.4" height="34" fill="#d32f2f"/>`;
     const infos = this._refillInfo();
     const lastInfo = infos.length ? infos[infos.length - 1] : null;
+    // The warning knows better than the estimate
+    const stock = this._on("salt_warning") ? null : this._saltStock();
+    const lasts = this._saltLasts(stock);
+    const stockLine = stock == null ? "" : `<li><span>${esc(t.salt_left)}</span><span>${esc(`${this._number(stock, 0)} kg${lasts ? ` · ${lasts}` : ""}`)}</span></li>`;
     const prevLine = lastInfo
-      ? `<ul class="list saltlist"><li><span>${esc(t.last_refill)}</span><span>${esc(this._formatDate(lastInfo.time))}</span></li><li><span>${esc(t.usage_before)}</span><span>${esc(lastInfo.kg == null ? "–" : this._kg(lastInfo.kg))}</span></li></ul>`
+      ? `<ul class="list saltlist">${stockLine}<li><span>${esc(t.last_refill)}</span><span>${esc(this._formatDate(lastInfo.time))}${lastInfo.amount == null ? "" : ` · ${esc(this._number(lastInfo.amount, Number.isInteger(lastInfo.amount) ? 0 : 1))} kg`}</span></li><li><span>${esc(t.usage_before)}</span><span>${esc(lastInfo.kg == null ? "–" : this._kg(lastInfo.kg))}</span></li></ul>`
       : "";
     const warn = this._on("salt_warning") ? `<div class="ask warn">${esc(t.refills_now)}</div>` : "";
     return `${warn}<div class="bigtotal">${esc(this._kg(kg))}</div>
       <div class="dim center">${esc(since)}</div>
       <div class="chart"><svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg></div>
-      ${prevLine}`;
+      ${prevLine}${this._refillButton()}`;
   },
 
   // Salt or lime per m³ water: the large symbol, a slash and a small drop
