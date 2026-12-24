@@ -23,7 +23,11 @@ const version = JSON.parse(readFileSync(manifest, "utf8")).version;
 // Every file in src/meter/types/ is a water meter, its name is the id
 const typeDir = path.join(here, "src", "meter", "types");
 const typeFiles = readdirSync(typeDir).filter((f) => f.endsWith(".json")).sort();
-const types = typeFiles.map((f) => ({ id: f.slice(0, -5), name: JSON.parse(readFileSync(path.join(typeDir, f), "utf8")).name }));
+// The card itself needs only what it shows: the name and where rolls and dials are
+const types = typeFiles.map((f) => {
+  const { name, dials, digits, star } = JSON.parse(readFileSync(path.join(typeDir, f), "utf8"));
+  return { id: f.slice(0, -5), name, dials, digits, star };
+});
 
 const banner = { js: "/* Gruenbeck card - built file. Edit the sources in card/src/, then run card/build.mjs. */" };
 await build({

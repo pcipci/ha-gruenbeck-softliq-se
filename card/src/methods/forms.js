@@ -39,8 +39,8 @@ export const formMethods = {
     } else {
       const last = this._refills().map((r) => r.kg).filter((kg) => kg != null).pop();
       const other = last != null && !BAGS.includes(last);
-      this._panel.day = "today";
-      this._panel.amount = other ? "other" : last ?? 25;
+      this._form.day = "today";
+      this._form.amount = other ? "other" : last ?? 25;
       this._form.kg = other ? this._inputNumber(last, 2) : "";
       this._form.date = this._daysAgo(2);
     }
@@ -70,27 +70,53 @@ export const formMethods = {
   },
 
   // --- water meter ------------------------------------------------------
+  // Every part has its place: picture, input, then the slot with a note and
+  // either the comparison, the number keys or the buttons for a new photo
   _meterForm() {
     const t = this._t;
-    const { shown } = this._panel;
-    const photo = this._meterType() ? this._photoHead() : "";
-    if (photo && this._photo?.state === "reading") return photo;
+    const photo = this._photo;
+    const reading = photo?.state === "reading";
+    const field = `<div class="field">${reading
+      ? `<input type="text" disabled placeholder="…" aria-label="${esc(t.meter_reading)}">`
+      : `<input data-form="meter" class="${photo?.unsure ? "check" : ""}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}">`}<span>m³</span></div>`;
+    // Filled by _syncForm
+    const note = `<div class="formnote" role="status"></div>`;
+    if (photo) return `${this._photoPicture()}${field}<div class="slot">${note}${this._photoTools() || this._meterRows()}</div>${this._formButtons()}`;
     const log = this._state("water_meter")?.attributes?.adjustments || [];
-    const age = this._photoRows();
-    const rows = shown == null && !age ? "" : `<ul class="list plain">${age}${shown == null ? "" : `
-        <li><span>${esc(t.meter_shown)}</span><span>${esc(`${this._number(shown, 3)} m³`)}</span></li>
-        <li><span>${esc(t.meter_diff)}</span><b class="diff"></b></li>`}</ul>`;
-    const old = log.length && !this._photo ? `<div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
+    const old = log.length ? `<div class="log"><div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
       const dev = typeof a.deviation_m3 === "number" ? ` <span class="dim">${esc(this._signed(a.deviation_m3, 3))}</span>` : "";
       return `<li><span>${esc(this._formatDate(a.time))}</span><span>${esc(`${this._number(a.entered_m3, 3)} m³`)}${dev}</span></li>`;
-    }).join("")}</ul>` : "";
-    return `${photo}<div class="field"><input data-form="meter" class="${this._photo?.unsure ? "check" : ""}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}"><span>m³</span></div>
-      ${this._photoNote() || (this._photo ? "" : `<div class="todonote center">${esc(t.meter_help)}</div>`)}
-      ${this._photoAgeWarning()}${rows}<div class="ask warn form-warn" hidden>${esc(t.meter_warn)}</div>${this._formButtons()}${old}`;
+    }).join("")}</ul></div>` : "";
+    return `${this._meterType() ? this._photoButtons(t.photo_take) + `<div class="todonote center">${esc(t.photo_or_type)}</div>` : ""}${field}${note}${this._meterRows()}${old}${this._formButtons()}`;
+  },
+
+  // Two rows: what the card shows and the difference; for an older photo the
+  // water used since then and the reading now
+  _meterRows() {
+    const t = this._t;
+    const { shown } = this._panel;
+    const p = this._photo;
+    const old = p?.state === "done" && p.time;
+    const row = (label, value) => `<li><span>${esc(label)}</span>${value}</li>`;
+    const rows = [];
+    if (old) rows.push(p.since == null ? row(t.photo_time, `<span>${esc(this._formatDate(p.time))}</span>`) : row(t.photo_since.replace("{d}", this._formatDate(p.time)), `<span>${esc(`+${this._number(p.since, 3)} m³`)}</span>`));
+    else if (shown != null) rows.push(row(t.meter_shown, `<span>${esc(`${this._number(shown, 3)} m³`)}</span>`));
+    if (old && p.since != null) rows.push(row(t.photo_now, `<span><span class="now"></span>${shown == null ? "" : ` <b class="diff short"></b>`}</span>`));
+    else if (shown != null) rows.push(row(t.meter_diff, `<b class="diff"></b>`));
+    return rows.length ? `<ul class="list plain">${rows.join("")}</ul>` : "";
+  },
+
+  // The one note below the input: { text, warn }, the most important first
+  _meterNote(far) {
+    const t = this._t;
+    if (this._photo?.chosen != null) return { text: t.photo_correct };
+    if (far) return { text: t.meter_warn, warn: true };
+    return this._photoNote() || { text: t.meter_help };
   },
 
   // Reading to save: as entered, plus the water used since the photo
   _meterNow() {
+    if (this._photo?.state === "reading") return null;
     const value = this._parseNumber(this._form.meter);
     const since = this._sincePhoto();
     return value == null || !since ? value : Math.round((value + since) * 1000) / 1000;
@@ -158,25 +184,41 @@ export const formMethods = {
 
   // What the form says: ISO day and amount, null while it is not valid
   _refillEntry() {
-    const { day, amount } = this._panel;
+    const { day, amount } = this._form;
     const iso = day === "today" ? this._today : day === "yesterday" ? this._daysAgo(1) : this._form.date;
     const kg = amount === "other" ? this._parseNumber(this._form.kg) : amount;
     const valid = /^\d{4}-\d{2}-\d{2}$/.test(iso || "") && iso <= this._today && kg != null && kg >= 0.1 && kg <= 100;
     return valid ? { iso, kg } : null;
   },
 
+  // The date and any other amount are entered right in their button. What is
+  // chosen is only shown by _syncChips: drawing the window again would close
+  // the calendar of the phone
   _refillForm() {
     const t = this._t;
-    const { day, amount } = this._panel;
-    const chips = (name, list, value) => `<div class="chips" role="group">${list.map(([v, label]) => `<button data-${name}="${v}" class="${v === value ? "on" : ""}" aria-pressed="${v === value}">${esc(label)}</button>`).join("")}</div>`;
+    const button = (name, value, label) => `<button data-${name}="${value}">${esc(label)}</button>`;
     return `<div class="label">${esc(t.refill_when)}</div>
-      ${chips("day", [["today", t.today], ["yesterday", t.yesterday], ["date", t.refill_date]], day)}
-      ${day === "date" ? `<div class="field small"><input data-form="date" type="date" max="${this._today}" aria-label="${esc(t.refill_when)}"></div>` : ""}
+      <div class="chips" role="group">${button("day", "today", t.today)}${button("day", "yesterday", t.yesterday)}<label class="chip"><span class="date"></span><input data-day="date" data-form="date" type="date" max="${this._today}" aria-label="${esc(t.refill_date)}"></label></div>
       <div class="label">${esc(t.refill_amount)}</div>
-      ${chips("amount", [...BAGS.map((kg) => [kg, `${kg} kg`]), ["other", t.refill_other]], amount)}
-      ${amount === "other" ? `<div class="field small"><input data-form="kg" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.refill_amount)}"><span>kg</span></div>` : ""}
-      <div class="note center"><span>${esc(t.refill_note)}</span><br><span class="lasts"></span></div>
+      <div class="chips" role="group">${BAGS.map((kg) => button("amount", kg, `${kg} kg`)).join("")}<label class="chip"><input data-amount="other" data-form="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(t.refill_other)}" aria-label="${esc(t.refill_other)}"><span class="unit">kg</span></label></div>
+      <div class="note center"><div>${esc(t.refill_note)}</div><div class="lasts"></div></div>
       ${this._formButtons()}`;
+  },
+
+  _syncChips() {
+    const root = this.shadowRoot;
+    const { day, amount, date, kg } = this._form;
+    for (const [name, value] of [["day", day], ["amount", String(amount)]]) {
+      root.querySelectorAll(`[data-${name}]`).forEach((el) => {
+        const on = el.dataset[name] === value;
+        (el.closest(".chip") || el).classList.toggle("on", on);
+        if (el.localName === "button") el.setAttribute("aria-pressed", on);
+      });
+    }
+    const picked = day === "date" && /^\d{4}-\d{2}-\d{2}$/.test(date || "");
+    root.querySelector(".chip .date").textContent = picked
+      ? `${new Intl.DateTimeFormat(this._locale, { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(date))} ▾` : this._t.refill_date;
+    root.querySelector(".chip .unit").hidden = !kg;
   },
 
   // Stock after the refill in the form
@@ -197,7 +239,7 @@ export const formMethods = {
   // --- both -------------------------------------------------------------
   _formValid() {
     if (this._panel.kind === "refill") return !!this._refillEntry();
-    const value = this._parseNumber(this._form.meter);
+    const value = this._meterNow();
     return value != null && value <= 99999999;
   },
 
@@ -209,6 +251,7 @@ export const formMethods = {
     if (!save) return;
     save.disabled = !!this._saving || !this._formValid();
     if (this._panel.kind === "refill") {
+      this._syncChips();
       const entry = this._refillEntry();
       const lasts = entry ? this._saltLasts(this._refillPreview(entry)) : "";
       root.querySelector(".lasts").textContent = lasts ? t.refill_lasts.replace("{v}", lasts) : "";
@@ -218,14 +261,19 @@ export const formMethods = {
     const now = root.querySelector(".now");
     if (now) now.textContent = value == null ? "–" : `${this._number(value, 3)} m³`;
     const far = this._meterFar(value);
-    const input = root.querySelector('[data-form="meter"]');
-    input.classList.toggle("far", far);
-    root.querySelector(".form-warn").hidden = !far;
+    root.querySelector('[data-form="meter"]')?.classList.toggle("far", far);
+    const note = this._meterNote(far);
+    const line = root.querySelector(".formnote");
+    if (line.textContent !== note.text) line.textContent = note.text;
+    line.classList.toggle("warn", !!note.warn);
     const diff = root.querySelector(".diff");
     if (!diff) return;
     const delta = value == null ? null : value - this._panel.shown;
-    const liters = delta != null && Math.abs(delta) < 10 ? ` (${this._number(Math.abs(delta) * 1000, 0)} L)` : "";
+    const near = delta != null && Math.abs(delta) < 10;
+    const liters = near ? ` (${this._number(Math.abs(delta) * 1000, 0)} L)` : "";
     diff.textContent = delta == null ? "–" : `${this._signed(delta, 3)} m³${liters}`;
+    // Next to the reading there is less room
+    if (diff.classList.contains("short")) diff.textContent = delta == null ? "" : near ? `(${this._signed(delta * 1000, 0)} L)` : `(${this._signed(delta, 1)} m³)`;
     diff.classList.toggle("far", far);
   },
 
@@ -252,6 +300,8 @@ export const formMethods = {
       el.value = this._form[el.dataset.form] || "";
       el.addEventListener("input", () => {
         this._form[el.dataset.form] = el.value;
+        if (el.dataset.day) this._form.day = el.dataset.day;
+        if (el.dataset.amount) this._form.amount = el.dataset.amount;
         this._syncForm();
       });
       el.addEventListener("focus", () => el.type === "text" && el.select());
@@ -263,9 +313,16 @@ export const formMethods = {
       root.querySelectorAll(`[data-${name}]`).forEach((el) => {
         el.addEventListener("click", () => {
           const value = el.dataset[name];
-          this._panel = { ...this._panel, [name]: BAGS.includes(Number(value)) ? Number(value) : value };
-          this._update();
-          if (value === "other") root.querySelector('[data-form="kg"]')?.focus();
+          this._form[name] = BAGS.includes(Number(value)) ? Number(value) : value;
+          // On a phone the tap opens the calendar by itself
+          if (el.type === "date" && window.matchMedia("(pointer: fine)").matches) {
+            try {
+              el.showPicker();
+            } catch {
+              // Then the date is typed
+            }
+          }
+          this._syncForm();
         });
       });
     }

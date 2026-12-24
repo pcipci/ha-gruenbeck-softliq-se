@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0
+
+The windows of the card are calm: nothing moves any more when a tab, a question or a choice changes. No entities change.
+
+### Added
+* The *Total* tab of the water window draws your water meter with the current reading, once its type is chosen in the card editor, so it can be compared with the real one at a glance. The drawing comes from the file of the meter type; `label` and `star` are new optional fields there. Next to it only the last adjustment and the deviation to the cloud are listed. Without a meter type the tab shows all figures as before.
+
+### Changed
+* Water, salt and lime windows keep one height on all tabs, and the figures stay at the bottom.
+* Adjust water meter with a photo: picture, input and buttons have fixed places from taking the photo to saving. The number keys for a correction, the comparison and the button for a new photo share one area. One short note replaces several texts.
+* Salt refilled: the date and any other amount are entered right in their button.
+* The questions for *Done* and for removing a refill appear in the place of the button or entry.
+* One style in all windows: lists, notes, round buttons, green check marks. Red is only used for removing.
+
 ## 0.5.1
 
 ### Added

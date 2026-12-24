@@ -11,7 +11,7 @@ export const CARD_VERSION = __CARD_VERSION__;
 
 export const DOMAIN = "gruenbeck_cloud_se";
 
-// Water meters that can be read from a photo: [{ id, name: { en, de } }], filled
+// Water meters that can be read from a photo: [{ id, name, dials, digits, star }], filled
 // by build.mjs from meter/types/*.json, and where the reader is served
 export const METER_TYPES = __METER_TYPES__;
 export const METER_URL = `/${DOMAIN}/meter`;

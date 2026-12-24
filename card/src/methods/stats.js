@@ -188,7 +188,7 @@ export const statsMethods = {
     const warn = this._on("salt_warning") ? `<div class="ask warn">${esc(t.refills_now)}</div>` : "";
     return `${warn}<div class="bigtotal">${esc(this._kg(kg))}</div>
       <div class="dim center">${esc(since)}</div>
-      <div class="chart"><svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg></div>
+      <div class="scale"><svg viewBox="0 0 ${W} ${H}">${out}</svg></div>
       ${prevLine}${this._refillButton()}`;
   },
 

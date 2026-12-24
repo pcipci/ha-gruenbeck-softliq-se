@@ -10,7 +10,7 @@
  */
 import { DOMAIN, METER_TYPES, METER_URL } from "../constants.js";
 import { esc } from "../util.js";
-import { CAMERA, CROSS, PICTURE, svgIcon } from "../icons.js";
+import { CAMERA, PICTURE, svgIcon } from "../icons.js";
 
 const DARK_GREEN = "#2e6b1f";
 // The time of a photo is at the start of the file
@@ -181,31 +181,25 @@ export const photoMethods = {
       <button class="round soft photo-choose" title="${esc(t.photo_choose)}" aria-label="${esc(t.photo_choose)}">${svgIcon(PICTURE, DARK_GREEN, 20)}</button></div>`;
   },
 
-  // Above the input field
-  _photoHead() {
+  // The picture above the input: the photo, straightened and marked once it
+  // was read
+  _photoPicture() {
     const t = this._t;
     const p = this._photo;
-    const or = `<div class="todonote center">${esc(t.photo_or_type)}</div>`;
-    if (!p) return this._photoButtons(t.photo_take) + or;
-    if (p.state === "reading") {
-      return `<div class="photo source busy"><img src="${p.source}" alt=""><div class="busytext" role="status">${esc(t.photo_reading)}</div></div>
-        <div class="buttons"><button class="round form-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button></div>`;
+    if (p.state !== "done") {
+      const picture = p.reason === "file" ? svgIcon(PICTURE, "#9aa7b3", 56) : `<img src="${p.source}" alt="">`;
+      return `<div class="photo source${p.state === "reading" ? " busy" : ""}">${picture}</div>`;
     }
-    if (p.state === "failed") {
-      const factor = p.dial ? `×${this._inputNumber(p.dial, 4)}` : "";
-      const why = { dial: factor ? t.photo_dial.replace("{d}", factor) : t.photo_dials, none: t.photo_none, file: t.photo_file, load: t.photo_load }[p.reason];
-      return `${p.reason === "file" ? "" : `<div class="photo source"><img src="${p.source}" alt=""></div>`}
-        <div class="ask warn">${esc(why)}</div>${this._photoButtons(t.photo_again)}${or}`;
-    }
-    return `<div class="photo" style="aspect-ratio:${p.ratio.toFixed(3)}"><img src="${p.picture}" alt="">${this._photoMarks()}
-      <button class="round photo-take" title="${esc(t.photo_again)}" aria-label="${esc(t.photo_again)}">${svgIcon(CAMERA, DARK_GREEN, 20)}</button></div>${this._digitKeys()}`;
+    return `<div class="photo"><div class="shot" style="aspect-ratio:${p.ratio.toFixed(3)}"><img src="${p.picture}" alt="">${this._photoMarks()}</div>
+      <button class="round photo-take" title="${esc(t.photo_again)}" aria-label="${esc(t.photo_again)}">${svgIcon(CAMERA, DARK_GREEN, 20)}</button></div>`;
   },
 
-  // 0-9 for the chosen mark
-  _digitKeys() {
-    const { marks, chosen } = this._photo;
-    if (chosen == null) return "";
-    return `<div class="todonote center">${esc(this._t.photo_correct)}</div><div class="chips keys" role="group">${Array.from({ length: 10 }, (_, d) => `<button data-digit="${d}" class="${marks[chosen].digit === d ? "on" : ""}">${d}</button>`).join("")}</div>`;
+  // Instead of the comparison: another photo, or 0-9 for the chosen mark
+  _photoTools() {
+    const { state, marks, chosen } = this._photo;
+    if (state === "failed") return this._photoButtons(this._t.photo_again);
+    if (state !== "done" || chosen == null) return "";
+    return `<div class="chips keys" role="group">${Array.from({ length: 10 }, (_, d) => `<button data-digit="${d}" class="${marks[chosen].digit === d ? "on" : ""}">${d}</button>`).join("")}</div>`;
   },
 
   // What was read, next to the digit or dial it belongs to
@@ -230,31 +224,20 @@ export const photoMethods = {
     return `<svg class="marks" viewBox="0 0 ${width} ${n(height)}">${shapes.join("")}</svg>`;
   },
 
-  // Below the input field, instead of the reading help
+  // Below the input: { text, warn }, null without a photo
   _photoNote() {
     const t = this._t;
     const p = this._photo;
-    if (p?.state !== "done") return "";
-    if (p.chosen != null) return "";
-    if (!p.unsure) return `<div class="todonote center">${esc(t.photo_done)}</div>`;
-    return `<div class="ask warn">${esc(p.filled ? t.photo_filled : t.photo_unsure)}</div>`;
-  },
-
-  // Rows for a photo that is not just taken: when, used since, reading now
-  _photoRows() {
-    const t = this._t;
-    const p = this._photo;
-    if (p?.state !== "done" || !p.time) return "";
-    const row = (label, value, cls = "") => `<li><span>${esc(label)}</span><span class="${cls}">${esc(value)}</span></li>`;
-    if (p.since == null) return row(t.photo_time, this._formatDate(p.time));
-    return row(t.photo_since.replace("{d}", this._formatDate(p.time)), `+${this._number(p.since, 3)} m³`) + row(t.photo_now, "", "now");
-  },
-
-  // The reading would be too low
-  _photoAgeWarning() {
-    const p = this._photo;
-    if (p?.state !== "done" || p.since != null) return "";
-    return `<div class="ask warn">${esc(p.time ? this._t.photo_since_unknown : this._t.photo_time_unknown)}</div>`;
+    if (!p) return null;
+    if (p.state === "reading") return { text: t.photo_reading };
+    if (p.state === "failed") {
+      const dial = p.dial ? t.photo_dial.replace("{d}", `×${this._inputNumber(p.dial, 4)}`) : t.photo_dials;
+      return { text: { dial, none: t.photo_none, file: t.photo_file, load: t.photo_load }[p.reason], warn: true };
+    }
+    // Without the use since then the reading would be too low
+    if (p.since == null) return { text: p.time ? t.photo_since_unknown : t.photo_time_unknown, warn: true };
+    if (p.unsure) return { text: p.filled ? t.photo_filled : t.photo_unsure, warn: true };
+    return { text: t.photo_done };
   },
 
   _bindPhoto() {

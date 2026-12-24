@@ -169,7 +169,7 @@ const draw = await page.evaluate(async () => {
 });
 await chosen[1].setFiles({ name: "meter.jpg", mimeType: "image/jpeg", buffer: Buffer.from(draw) });
 const done = await page.evaluate(async () => {
-  const busy = !!root.querySelector(".busy") && !root.querySelector(".form-save");
+  const busy = !!root.querySelector(".busy") && root.querySelector(".form-save").disabled;
   await until(() => root.querySelector(".marks"));
   const calls = [];
   hass.callService = async (...a) => calls.push(a);
@@ -208,11 +208,11 @@ const rest = await page.evaluate(async () => {
   card._openForm("meteradjust");
   card._readPhoto(await photo(412.4567, { cover: 0 }));
   await until(() => root.querySelector(".photo:not(.busy)"));
-  out.hidden = root.querySelector(".ask.warn").textContent;
+  out.hidden = root.querySelector(".formnote.warn").textContent;
   out.typing = !!shown() && !!root.querySelector(".form-save");
   card._readPhoto(new Blob(["no picture"]));
   await until(() => !root.querySelector(".busy"));
-  out.file = root.querySelector(".ask.warn").textContent;
+  out.file = root.querySelector(".formnote.warn").textContent;
   // Cancel while reading leads back to typing, closing gives the photo up
   card._readPhoto(await photo(412.4567));
   root.querySelector(".form-cancel").click();
@@ -247,7 +247,7 @@ const ages = await page.evaluate(async ([old, fresh, future]) => {
     hass.callService = async (...a) => calls.push(a);
     card._openForm("meteradjust");
     await card._readPhoto(blob, camera);
-    const r = { asked: asked.join(""), input: shown(), now: root.querySelector(".now")?.textContent, rows: root.querySelectorAll(".list.plain li").length, warn: root.querySelector(".ask.warn:not([hidden])")?.textContent || "" };
+    const r = { asked: asked.join(""), input: shown(), now: root.querySelector(".now")?.textContent, rows: root.querySelectorAll(".list.plain li").length, warn: root.querySelector(".formnote.warn")?.textContent || "" };
     root.querySelector(".form-save").click();
     await until(() => !card._panel);
     out[name] = { ...r, saved: calls[0]?.[2].value };
@@ -262,7 +262,7 @@ const ages = await page.evaluate(async ([old, fresh, future]) => {
   hass.callWS = callWS;
   return out;
 }, [header(3 * 3600000), header(20000), header(-3600000)]);
-check("older photo: use since then from the history", ages.history.asked === "h" && ages.history.input === "412,357" && ages.history.now === "412,409 m³" && ages.history.rows === 4 && ages.history.saved === 412.409 && !ages.history.warn, ages.history);
+check("older photo: use since then from the history", ages.history.asked === "h" && ages.history.input === "412,357" && ages.history.now === "412,409 m³" && ages.history.rows === 2 && ages.history.saved === 412.409 && !ages.history.warn, ages.history);
 check("older photo: from the statistics", ages.statistics.asked === "hs" && ages.statistics.saved === 412.397, ages.statistics);
 check("older photo: use not known, warning", ages.missing.warn.includes("Verbrauch seit dem Foto unbekannt") && ages.missing.saved === 412.357, ages.missing);
 check("fresh photo or camera: nothing to add", [ages.fresh, ages.camera].every((a) => !a.asked && !a.warn && !a.now && a.saved === 412.357), ages);
@@ -272,8 +272,11 @@ for (const width of [280, 320, 500]) {
   const bad = await page.evaluate(async (width) => {
     document.getElementById("stage").style.width = `${width}px`;
     const out = [];
+    const seen = new Set();
     const look = (name) => {
       const panel = root.querySelector(".panel");
+      // Window, input and buttons stay where they are once there is a photo
+      if (name !== "start") seen.add([".panel", ".field", ".form-save"].map((s) => Math.round(root.querySelector(s).getBoundingClientRect().top)).join());
       panel.scrollTop = 9999;
       const outer = root.querySelector("ha-card").getBoundingClientRect();
       const box = panel.getBoundingClientRect();
@@ -296,6 +299,7 @@ for (const width of [280, 320, 500]) {
       card._setPhoto({ ...card._photo, chosen: null, time: new Date(Date.now() - 1e7).toISOString(), since: 0.05, unsure: true });
       look("older");
     }
+    if (seen.size !== 1) out.push(`moves: ${[...seen].join(" ")}`);
     card._closePanel();
     return out;
   }, width);
@@ -314,8 +318,8 @@ const load = await page.evaluate(async () => {
   card._openForm("meteradjust");
   const c = document.createElement("canvas");
   card._readPhoto(await new Promise((r) => c.toBlob(r)));
-  for (let i = 0; i < 80 && !card.shadowRoot.querySelector(".ask.warn:not([hidden])"); i++) await new Promise((r) => setTimeout(r, 25));
-  return card.shadowRoot.querySelector(".ask.warn").textContent;
+  for (let i = 0; i < 80 && !card.shadowRoot.querySelector(".formnote.warn"); i++) await new Promise((r) => setTimeout(r, 25));
+  return card.shadowRoot.querySelector(".formnote.warn").textContent;
 });
 check("reader not reachable: message", load.includes("could not be loaded"), load);
 

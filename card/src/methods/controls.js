@@ -151,7 +151,7 @@ export const controlsMethods = {
       <div class="name">${esc(this._confirm.label)}</div>
       <div class="buttons">
         <button class="cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${icon(CROSS, "#5b6478")}</button>
-        <button class="yes" style="background:${accent}" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${icon(CHECK, "#fff")}</button>
+        <button class="yes" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${icon(CHECK, "#fff")}</button>
       </div>
     </div></div>`;
   },

@@ -36,7 +36,7 @@ The integration monitors the softener at a cloud-safe interval and adds what the
 * **Salt refill detection**: remembers when the salt warning went away, i.e. when salt was refilled. Refills can also be entered with day and amount, in the card or with an [action](#salt-refills); the card then estimates how much salt is left.
 * **Frozen data detection**: a timestamp of the last change in the telemetry and a binary sensor that turns on when nothing has changed for a long time.
 * **Setting change log**: records which cloud parameter changed, e.g. after changing an option in the app.
-* **Water meter by photo**: the card reads your real water meter from a photo, in the browser and without a cloud service. So far for one meter type, more can be [added as a file](docs/water-meter-types.md).
+* **Water meter by photo**: the card reads your real water meter from a photo, in the browser and without a cloud service, and draws the meter with its current reading. So far for one meter type, more can be [added as a file](docs/water-meter-types.md).
 * **Dashboard card** `custom:gruenbeck-card`: a picture of the softener with live state, statistics, charts and the controls. Registered automatically, no configuration needed. See [Dashboard card](#dashboard-card).
 * **Notifications**: an automation blueprint for errors, salt, maintenance, frozen data and more, installed with the integration. See [Notifications](#notifications).
 * **Descriptions**: every entity has a `description` attribute explaining what it shows, in the language of Home Assistant.

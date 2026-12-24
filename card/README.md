@@ -38,6 +38,7 @@ Start with `src/card.js`, it is the card itself and only a few lines per step. E
 | `src/methods/forms.js` | Windows with input: adjust the water meter, salt refilled |
 | `src/methods/photo.js` | Photo of the water meter: buttons, picture with marks, corrections |
 | `src/methods/interaction.js` | Taps, long presses, tooltips |
+| `src/meter-face.js` | Draws the chosen water meter with a reading |
 | `src/meter/index.js` | Photo reader, built separately: photo in, reading out |
 | `src/meter/dials.js` | Finds the meter by its pointers and reads them |
 | `src/meter/digits.js`, `glyphs.js` | Reads the number rolls, shapes of the digits |

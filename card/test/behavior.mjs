@@ -61,9 +61,9 @@ const tests = [
       const out = { start: input().value, focus: root.activeElement === input() };
       type("412,45");
       change("mflow1", 6); // a new value must not touch the input
-      out.diff = [input().value, text(".diff"), root.querySelector(".form-warn").hidden, root.querySelector(".form-save").disabled];
+      out.diff = [input().value, text(".diff"), !root.querySelector(".formnote.warn"), root.querySelector(".form-save").disabled];
       type("12,450");
-      out.far = [text(".diff"), root.querySelector(".form-warn").hidden, root.querySelector(".form-save").disabled];
+      out.far = [text(".diff"), !root.querySelector(".formnote.warn"), root.querySelector(".form-save").disabled];
       type("12x");
       out.bad = root.querySelector(".form-save").disabled;
       out.log = root.querySelectorAll(".subhead + .list li").length;
@@ -300,23 +300,54 @@ const tests = [
     check("keyboard: Enter opens, Escape closes, focus returns", opened[0] && opened[1].includes("close") && !closed[0] && closed[1] === "service:inspection", { opened, closed });
   },
   async () => {
+    // Nothing may move when a tab, a question or a choice changes
+    const page = await open({ width: 350 });
+    const r = await page.evaluate(async () => {
+      card.setConfig({ language: "de", meter_type: "pipersberg-5-4" });
+      const size = () => { const b = root.querySelector(".panel").getBoundingClientRect(); return `${Math.round(b.top)}/${Math.round(b.height)}`; };
+      const out = {};
+      for (const what of ["water", "salt", "lime"]) {
+        card._openPanel(`chart:${what}:days`);
+        const seen = new Set();
+        for (let i = 0; i < root.querySelectorAll(".period").length; i++) { root.querySelectorAll(".period")[i].click(); seen.add(size()); await wait(30); seen.add(size()); }
+        out[what] = seen.size;
+      }
+      const same = (name, open, ...selectors) => {
+        open();
+        const seen = new Set([size()]);
+        for (const s of selectors) { root.querySelector(s).click(); seen.add(size()); }
+        out[name] = seen.size;
+      };
+      same("inspection", () => card._openPanel("service:inspection"), ".done", ".cancel-done");
+      same("remove", () => card._openPanel("refills"), "[data-remove]", ".remove-cancel");
+      same("refill", () => card._openForm("refill"), '[data-day="yesterday"]', '[data-day="date"]', '[data-amount="other"]', '[data-amount="10"]');
+      card._openPanel("chart:water:total");
+      out.face = [root.querySelectorAll(".face text").length, text(".bigtotal")];
+      return out;
+    });
+    check("windows keep place and size", Object.entries(r).every(([k, v]) => k === "face" || v === 1), r);
+    check("total tab draws the chosen meter", r.face[0] === 10 && r.face[1] === "412,388 m³", r.face);
+  },
+  async () => {
     for (const width of [280, 320, 360, 500]) {
       const page = await open({ width });
       const bad = await page.evaluate(async () => {
-        card.setConfig({ language: "de" });
         const out = [];
-        const panels = new Set([...root.querySelectorAll("[data-panel]")].map((el) => el.dataset.panel));
-        for (const p of [...panels, "form:meteradjust", "form:refill"]) {
-          if (p.startsWith("form:")) card._openForm(p.slice(5));
-          else card._openPanel(p);
-          await wait(20);
-          const outer = root.querySelector("ha-card").getBoundingClientRect();
-          const panel = root.querySelector(".panel");
-          panel.scrollTop = 9999;
-          const close = root.querySelector(".close").getBoundingClientRect();
-          const box = panel.getBoundingClientRect();
-          if (box.top < outer.top || box.bottom > outer.bottom || close.top < box.top || panel.scrollWidth > panel.clientWidth) out.push(p);
-          card._closePanel();
+        for (const meter_type of ["", "pipersberg-5-4"]) {
+          card.setConfig({ language: "de", meter_type });
+          const panels = new Set([...root.querySelectorAll("[data-panel]")].map((el) => el.dataset.panel));
+          for (const p of [...panels, "form:meteradjust", "form:refill"]) {
+            if (p.startsWith("form:")) card._openForm(p.slice(5));
+            else card._openPanel(p);
+            await wait(20);
+            const outer = root.querySelector("ha-card").getBoundingClientRect();
+            const panel = root.querySelector(".panel");
+            panel.scrollTop = 9999;
+            const close = root.querySelector(".close").getBoundingClientRect();
+            const box = panel.getBoundingClientRect();
+            if (box.top < outer.top || box.bottom > outer.bottom || close.top < box.top || panel.scrollWidth > panel.clientWidth) out.push(p);
+            card._closePanel();
+          }
         }
         return out;
       });

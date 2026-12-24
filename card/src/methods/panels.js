@@ -3,9 +3,16 @@
  * maintenance/inspection with the "done" button, bar charts per period for
  * water, salt and lime (data from the recorder statistics).
  */
-import { FONT, GREEN } from "../constants.js";
+import { GREEN, METER_TYPES } from "../constants.js";
 import { esc, isoDay, zonedParts, zonedTime } from "../util.js";
 import { CHECK, CROSS, ICONS, svgIcon } from "../icons.js";
+import { meterFace } from "../meter-face.js";
+
+// Fixed heights in px, so nothing moves when the tab or the state changes.
+// The chart, the figure or the photo takes the space the rest leaves
+const HEIGHTS = { water: 440, salt: 390, lime: 390, flow: 330, photo: 530 };
+const row = (name, value) => `<li><span>${esc(name)}</span><span>${esc(value)}</span></li>`;
+const list = (rows) => (rows.length ? `<ul class="list">${rows.join("")}</ul>` : "");
 
 export const panelsMethods = {
   // --- panels -----------------------------------------------------------
@@ -33,6 +40,7 @@ export const panelsMethods = {
     let title = "";
     let body = "";
     let more = "";
+    let height = 0;
     if (p.kind === "regen") {
       title = `${t.regenerations}: ${this._fmt("mcountreg")}`;
       more = "last_regeneration";
@@ -78,7 +86,7 @@ export const panelsMethods = {
       const lines = [];
       lines.push(`<li><span>${esc(t.last_poll)}</span><span>${esc(this._formatDate(this._state("last_poll")?.state))}</span></li>`);
       if (this._entityId("data_last_changed")) lines.push(`<li><span>${esc(t.data_changed)}</span><span>${esc(this._formatDate(this._state("data_last_changed")?.state))}</span></li>`);
-      body = `<div class="statushead">${head}</div><ul class="list statuslist">${lines.join("")}</ul>`;
+      body = `<div class="statushead">${head}</div><ul class="list">${lines.join("")}</ul>`;
       const notes = this._dev?.notifications;
       if (Array.isArray(notes)) {
         body += notes.length
@@ -92,22 +100,25 @@ export const panelsMethods = {
     } else if (p.kind === "refills") {
       title = t.refills;
       more = "salt_warning";
-      const list = this._refillInfo().reverse();
+      const refills = this._refillInfo().reverse();
       // Only what was entered by hand can be removed
-      const ask = `<div class="ask">${esc(t.refill_remove_q)}</div><div class="buttons"><button class="round remove-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
-        <button class="round remove-yes" style="background:#d32f2f" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${svgIcon(CHECK, "#fff")}</button></div>`;
-      const row = (r) => {
+      const ask = `<li class="refill"><span>${esc(t.refill_remove_q)}</span><button class="icon remove-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478", 20)}</button>
+        <button class="icon remove-yes" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${svgIcon(CHECK, "#fff", 20)}</button></li>`;
+      const line = (r) => {
+        // The question takes the place of the entry
+        if (p.removing === r.time) return ask;
         const what = r.amount != null ? `${this._number(r.amount, Number.isInteger(r.amount) ? 0 : 1)} kg` : r.detected ? t.refill_detected : t.refill_entered;
         const own = r.amount != null || !r.detected;
         const cross = own ? `<button class="icon" data-remove="${esc(r.time)}" title="${esc(t.refill_remove)}" aria-label="${esc(t.refill_remove)}">${svgIcon(CROSS, "#8a96a3", 16)}</button>` : "";
-        return `<li class="refill"><span>${esc(this._formatDate(r.time))} <span class="dim">· ${esc(what)}</span></span><span class="dim">${esc(t.before_short.replace("{v}", r.kg == null ? "–" : this._kg(r.kg)))}</span>${cross}</li>${p.removing === r.time ? `<li class="asking"><div>${ask}</div></li>` : ""}`;
+        return `<li class="refill"><span>${esc(this._formatDate(r.time))} <span class="dim">· ${esc(what)}</span></span><span class="dim">${esc(t.before_short.replace("{v}", r.kg == null ? "–" : this._kg(r.kg)))}</span>${cross}</li>`;
       };
       const now = this._on("salt_warning") ? `<div class="ask warn">${esc(t.refills_now)}</div>` : "";
-      body = now + (list.length
-        ? `<ul class="list">${list.map(row).join("")}</ul>`
+      body = now + (refills.length
+        ? list(refills.map(line))
         : `<div class="note"><b>${esc(t.refills_none)}</b><br>${esc(t.refills_none_hint)}</div>`) + this._refillButton();
     } else if (p.kind === "meteradjust") {
       title = t.meter_adjust;
+      if (this._meterType()) height = HEIGHTS.photo;
       body = this._meterForm();
     } else if (p.kind === "refill") {
       title = t.refills;
@@ -125,8 +136,7 @@ export const panelsMethods = {
         </ul>`;
       if (this._entityId(`${kind}_done`)) {
         body += p.confirm
-          ? `<div class="ask">${esc(t.mark_done_q.replace("{name}", t[kind]))}${kind === "maintenance" && this._entityId("next_inspection") ? `<div class="hint">${esc(t.resets_inspection)}</div>` : ""}</div>
-             <div class="buttons"><button class="round cancel-done" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
+          ? `<div class="buttons question"><span>${esc(t.mark_done_q.replace("{name}", kind === "maintenance" && this._entityId("next_inspection") ? `${t.maintenance} + ${t.inspection}` : t[kind]))}</span><button class="round cancel-done" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
              <button class="round yes-done" style="background:${GREEN}" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${svgIcon(CHECK, "#fff")}</button></div>`
           : this._doneButton(kind, days);
       }
@@ -149,18 +159,20 @@ export const panelsMethods = {
       const names = { water: t.water, salt: t.salt_usage, lime: t.lime, flow: t.flow_chart };
       title = names[p.what];
       more = p.info || { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what];
+      height = HEIGHTS[p.what];
       const periods = p.what === "flow" ? ["day", "days"] : p.what === "water" ? ["day", "days", "month", "year", "total"] : ["days", "month", "year", "total"];
       const label = { day: t.today, days: t.days, month: t.month, year: t.year, total: t.total };
       body = `<div class="seg">${periods.map((x) => `<button class="period${x === p.period ? " on" : ""}" data-period="${x}">${esc(label[x])}</button>`).join("")}</div>`;
       // The total is one number, a single bar would say nothing: figures instead
-      if (p.period === "total" && p.what !== "flow") body += this._totalHead() + this._totalList();
-      else body += this._chartSvg();
+      const total = p.period === "total";
+      const rows = total ? this._totalRows() : this._chartRows();
+      if (p.what !== "water" && p.what !== "flow" && p.data?.range) rows.push(...this._ratioRows(p.data.range, total));
+      body += (total ? this._totalHead() : this._chart()) + list(rows);
       if (p.what === "water" && ["days", "month", "year"].includes(p.period)) body += `<div class="todonote">${esc(t.water_source)}</div>`;
-      if (p.what !== "water" && p.what !== "flow" && p.data?.range) body += this._ratioList(p.data.range, p.period === "total");
     }
     const info = more && this._entityId(more)
       ? `<button class="icon info" title="${esc(t.details)}" aria-label="${esc(t.details)}">${svgIcon(ICONS.info, "#5b6478", 20)}</button>` : "";
-    return `<div class="dialog-bg panel-bg"><div class="dialog panel" role="dialog" aria-label="${esc(title)}">
+    return `<div class="dialog-bg panel-bg"><div class="dialog panel${height ? " fixed" : ""}"${height ? ` style="height:${height}px"` : ""} role="dialog" aria-label="${esc(title)}">
       <div class="head"><span class="title">${esc(title)}</span>${info}<button class="icon close" title="${esc(t.close)}" aria-label="${esc(t.close)}">${svgIcon(CROSS, "#5b6478", 20)}</button></div>
       ${body}
     </div></div>`;
@@ -336,14 +348,21 @@ export const panelsMethods = {
     }
   },
 
-  // The number of the total tab: the water meter once it was adjusted
+  // The total: the water meter once it was adjusted, drawn if its type is known
   _totalHead() {
     const t = this._t;
     const { what } = this._panel;
     const meter = what === "water" ? this._num("water_meter") : null;
+    const type = this._shownMeter();
     const button = what === "water" && this._entityId("water_meter_adjust")
       ? `<div class="buttons"><button class="pill soft open-meter">${esc(t.meter_adjust)}</button></div>` : "";
-    return `<div class="bigtotal">${esc(meter == null ? this._totalText(what) : `${this._number(meter, 3)} m³`)}</div>${meter == null ? "" : `<div class="dim center">${esc(t.water_meter)}</div>`}${button}`;
+    const text = meter == null ? this._totalText(what) : `${this._number(meter, 3)} m³`;
+    return `<div class="hero">${type ? meterFace(type, meter, `${t.water_meter}: ${text}`, (v) => this._inputNumber(v, 4)) : ""}<div class="bigtotal">${esc(text)}</div>${meter == null || type ? "" : `<div class="dim center">${esc(t.water_meter)}</div>`}${button}</div>`;
+  },
+
+  // Type to draw in the total tab
+  _shownMeter() {
+    return this._panel.what === "water" && this._num("water_meter") != null ? METER_TYPES.find((type) => type.id === this._meterType()) : null;
   },
 
   _refillButton() {
@@ -351,31 +370,34 @@ export const panelsMethods = {
   },
 
   // Figures of the total tab: water meter, calculated and cloud totals with
-  // their deviation, average per day
-  _totalList() {
+  // their deviation, average per day. Next to the drawn meter only the two
+  // that say how good the reading is
+  _totalRows() {
     const t = this._t;
-    const what = this._panel.what;
+    const { what, data } = this._panel;
     const rows = [];
-    const sign = (v, digits) => `${v > 0 ? "+" : ""}${this._number(v, digits)}`;
+    const short = !!this._shownMeter();
     if (what === "water") {
       const meter = this._state("water_meter");
-      if (meter && !["unknown", "unavailable"].includes(meter.state) && Number.isFinite(Number(meter.state))) {
-        rows.push([t.calc_total, this._totalText("water")]);
-        const at = meter.attributes?.last_adjustment;
-        if (at) rows.push([t.meter_adjusted, this._formatDate(at)]);
-        const dev = meter.attributes?.last_deviation;
-        if (typeof dev === "number") rows.push([t.meter_deviation, `${sign(dev, 3)} m³`]);
+      if (this._num("water_meter") != null) {
+        if (!short) rows.push(row(t.calc_total, this._totalText("water")));
+        const { last_adjustment: at, last_deviation: dev } = meter.attributes || {};
+        if (at) rows.push(row(t.meter_adjusted, this._formatDate(at)));
+        if (!short && typeof dev === "number") rows.push(row(t.meter_deviation, `${this._signed(dev, 3)} m³`));
       }
-      const cmp = this._panel.data?.compare;
+      // While loading the rows are there already
+      const cmp = data ? data.compare : { n: 30 };
       if (cmp) {
-        rows.push([t.compare_calc.replace("{n}", cmp.n), this._liters(cmp.calc)]);
-        rows.push([t.compare_cloud.replace("{n}", cmp.n), this._liters(cmp.cloud)]);
-        rows.push([t.deviation_cloud, `${sign(cmp.pct, 1)} %`]);
+        if (!short) {
+          rows.push(row(t.compare_calc.replace("{n}", cmp.n), data ? this._liters(cmp.calc) : "…"));
+          rows.push(row(t.compare_cloud.replace("{n}", cmp.n), data ? this._liters(cmp.cloud) : "…"));
+        }
+        rows.push(row(t.deviation_cloud, data ? `${this._signed(cmp.pct, 1)} %` : "…"));
       }
     }
-    const avg = this._avg30(what);
-    if (avg != null) rows.push([t.avg_day, what === "water" ? this._liters(avg) : this._kg(avg / 1000)]);
-    return rows.length ? `<ul class="ratios">${rows.map(([n, v]) => `<li><span>${esc(n)}</span><span>${esc(v)}</span></li>`).join("")}</ul>` : "";
+    const avg = short ? null : this._avg30(what);
+    if (avg != null) rows.push(row(t.avg_day, what === "water" ? this._liters(avg) : this._kg(avg / 1000)));
+    return rows;
   },
 
   // Bars of salt or lime (kg) for a period; "days" are the last 14 days up
@@ -413,7 +435,7 @@ export const panelsMethods = {
     return out;
   },
 
-  _ratioList(range, noTotal = false) {
+  _ratioRows(range, noTotal = false) {
     const t = this._t;
     const r = this._ratios(range.start, range.end);
     const g = (v) => (v == null ? "–" : `${this._number(v, 0)} g/m³`);
@@ -431,8 +453,7 @@ export const panelsMethods = {
           [t.lime_per_m3, r.lime == null ? null : g(r.lime)],
           [t.lime_per_salt, limePerSalt == null ? null : `${this._number(limePerSalt, 2)} kg`],
         ];
-    const shown = rows.filter(([, v]) => v != null);
-    return shown.length ? `<ul class="ratios">${shown.map(([n, v]) => `<li><span>${esc(n)}</span><span>${esc(v)}</span></li>`).join("")}</ul>` : "";
+    return rows.filter(([, v]) => v != null).map(([n, v]) => row(n, v));
   },
 
   // "Done" only shortly before the due date (option service_done_days,
@@ -450,52 +471,65 @@ export const panelsMethods = {
         label = t.done_from.replace("{d}", new Intl.DateTimeFormat(this._locale, { day: "2-digit", month: "2-digit" }).format(from));
       }
     }
-    return `<div class="buttons"><button class="pill done" style="background:${GREEN}"${locked ? " disabled" : ""}>${svgIcon(CHECK, locked ? "#5b6478" : "#fff", 18)}<span>${esc(label)}</span></button></div>`;
+    return `<div class="buttons question"><button class="pill done" style="background:${GREEN}"${locked ? " disabled" : ""}>${svgIcon(CHECK, locked ? "#5b6478" : "#fff", 18)}<span>${esc(label)}</span></button></div>`;
   },
 
   // Average per day of the water chart over the completed days; today has
-  // only begun and would pull it down
-  _avgRow(nums, buckets, values, fmt) {
-    const p = this._panel;
-    if (p.period === "day") return "";
+  // only begun and would pull it down. null without a completed day
+  _avgPerDay(nums) {
+    const { data } = this._panel;
+    const { buckets, values, end } = data;
     const n = zonedParts(new Date(), this._tz);
-    const until = Math.min(zonedTime(this._tz, n.y, n.m, n.d).getTime(), p.data.end);
+    const until = Math.min(zonedTime(this._tz, n.y, n.m, n.d).getTime(), end);
     const first = values.findIndex((v) => v != null);
     const days = first < 0 ? 0 : Math.round((until - buckets[first]) / 864e5);
-    if (days < 1) return "";
-    const total = nums.reduce((a, b, i) => (buckets[i] < until ? a + b : a), 0) - (p.data.today || 0);
-    return `<div class="sum"><span>${esc(this._t.avg_per_day)}</span><b>${esc(fmt(Math.max(0, total) / days))}</b></div>`;
+    if (days < 1) return null;
+    const total = nums.reduce((a, b, i) => (buckets[i] < until ? a + b : a), 0) - (data.today || 0);
+    return Math.max(0, total) / days;
   },
 
-  _chartSvg() {
-    const p = this._panel;
+  _chartValue(v) {
+    const { what } = this._panel;
+    return what === "flow" ? `${this._number(v, 1)} L/min` : what === "water" ? this._liters(v) : this._kg(v);
+  },
+
+  _chartNumbers() {
+    return (this._panel.data?.values || []).map((v) => (typeof v === "number" && v > 0 ? v : 0));
+  },
+
+  // Sum and average below the chart
+  _chartRows() {
     const t = this._t;
-    if (!p.data) return `<div class="chart empty">…</div>`;
-    const { values, labels, buckets } = p.data;
-    const nums = (values || []).map((v) => (typeof v === "number" && v > 0 ? v : 0));
-    const total = nums.reduce((a, b) => a + b, 0);
-    if (!values || !values.some((v) => v != null)) return `<div class="chart empty">${esc(t.no_data)}</div>`;
-    const fmt = (v) => (p.what === "flow" ? `${this._number(v, 1)} L/min` : p.what === "water" ? this._liters(v) : this._kg(v));
-    const W = 300;
-    const H = 150;
-    const top = 18;
-    const base = H - 20;
+    const { what, period, data } = this._panel;
+    if (what === "flow" || (data && !data.values?.some((v) => v != null))) return [];
+    const nums = this._chartNumbers();
+    const rows = [`<li class="sum"><span>${esc(t.sum)}</span><b>${data ? esc(this._chartValue(nums.reduce((a, b) => a + b, 0))) : "…"}</b></li>`];
+    if (what !== "water" || period === "day") return rows;
+    const avg = data ? this._avgPerDay(nums) : 0;
+    if (avg != null) rows.push(`<li class="sum"><span>${esc(t.avg_per_day)}</span><b>${data ? esc(this._chartValue(avg)) : "…"}</b></li>`);
+    return rows;
+  },
+
+  // Bars in a drawing that is stretched to the free space, with the texts
+  // outside of it so they keep their shape
+  _chart() {
+    const t = this._t;
+    const { data } = this._panel;
+    if (!data) return `<div class="chart empty">…</div>`;
+    const { values, labels, buckets, end } = data;
+    if (!values?.some((v) => v != null)) return `<div class="chart empty">${esc(t.no_data)}</div>`;
+    const nums = this._chartNumbers();
     const n = nums.length;
-    const step = W / n;
-    const bw = Math.max(2, step * 0.7);
+    const step = 300 / n;
+    const width = Math.max(2, step * 0.7);
     const max = Math.max(...nums, 0) || 1;
     const now = Date.now();
-    let out = `<line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#d5dde4"/>`;
-    nums.forEach((v, i) => {
-      const h = ((base - top) * v) / max;
-      const x = i * step + (step - bw) / 2;
-      const current = now >= buckets[i] && (i === n - 1 ? now < (p.data.end ?? Infinity) : now < buckets[i + 1]);
-      out += `<rect x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, values[i] != null ? 0.5 : 0).toFixed(1)}" rx="1.5" fill="${GREEN}" opacity="${current ? 1 : 0.7}"><title>${esc(`${labels[i] || i + 1}: ${values[i] == null ? "–" : fmt(values[i])}`)}</title></rect>`;
-      if (labels[i]) out += `<text x="${(i * step + step / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#8a96a3" font-family="${FONT}">${esc(labels[i])}</text>`;
+    const bars = nums.map((v, i) => {
+      const h = Math.max((v / max) * 100, values[i] != null ? 0.5 : 0);
+      const current = now >= buckets[i] && now < (i === n - 1 ? end ?? Infinity : buckets[i + 1]);
+      return `<rect x="${(i * step + (step - width) / 2).toFixed(1)}" y="${(100 - h).toFixed(1)}" width="${width.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" ry="1" fill="${GREEN}" opacity="${current ? 1 : 0.7}"><title>${esc(`${labels[i] || i + 1}: ${values[i] == null ? "–" : this._chartValue(values[i])}`)}</title></rect>`;
     });
-    out += `<text x="0" y="11" font-size="10" fill="#8a96a3" font-family="${FONT}">${esc(t.max_flow)} ${esc(fmt(max))}</text>`;
-    return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg></div>
-      ${p.what === "flow" ? "" : `<div class="sum"><span>${esc(t.sum)}</span><b>${esc(fmt(total))}</b></div>`}
-      ${p.what === "water" ? this._avgRow(nums, buckets, values, fmt) : ""}`;
+    const axis = labels.map((label, i) => (label ? `<span style="left:${(((i + 0.5) / n) * 100).toFixed(1)}%">${esc(label)}</span>` : ""));
+    return `<div class="chart"><div class="max">${esc(t.max_flow)} ${esc(this._chartValue(max))}</div><svg viewBox="0 0 300 100" preserveAspectRatio="none">${bars.join("")}</svg><div class="axis">${axis.join("")}</div></div>`;
   },
 };

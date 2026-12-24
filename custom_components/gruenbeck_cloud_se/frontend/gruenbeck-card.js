@@ -1,10 +1,10 @@
 /* Gruenbeck card - built file. Edit the sources in card/src/, then run card/build.mjs. */
 (() => {
   // <define:__METER_TYPES__>
-  var define_METER_TYPES_default = [{ id: "pipersberg-5-4", name: { en: "PIPERSBERG, 5 digits + 4 dials", de: "PIPERSBERG, 5 Ziffern + 4 Zeiger" } }];
+  var define_METER_TYPES_default = [{ id: "pipersberg-5-4", name: { en: "PIPERSBERG, 5 digits + 4 dials", de: "PIPERSBERG, 5 Ziffern + 4 Zeiger" }, dials: [{ factor: 0.1, x: -0.01, y: -0.01, label: [1.75, 0.2] }, { factor: 0.01, x: -1.18, y: 2.31, label: [0.6, 1.7] }, { factor: 1e-3, x: -3.3, y: 3.18 }, { factor: 1e-4, x: -6.13, y: 2.06, label: [0.5, 1.7] }], digits: { count: 5, x: -6.13, y: -3.62, pitch: 1.13, slope: 0.06, height: 0.87, reach: [0.55, 0.45] }, star: [-5.15, 0.05] }];
 
   // src/constants.js
-  var CARD_VERSION = "0.5.1";
+  var CARD_VERSION = "0.6.0";
   var DOMAIN = "gruenbeck_cloud_se";
   var METER_TYPES = define_METER_TYPES_default;
   var METER_URL = `/${DOMAIN}/meter`;
@@ -105,7 +105,6 @@
     last_done: "Zuletzt",
     mark_done: "Erledigt",
     mark_done_q: "{name} als erledigt markieren?",
-    resets_inspection: "Die Inspektion wird dabei ebenfalls zurückgesetzt.",
     status: "Status",
     refills: "Salz nachgefüllt",
     refills_now: "Aktuell: Salz nachfüllen",
@@ -195,7 +194,7 @@
     refill_date: "Datum …",
     refill_other: "Andere …",
     refill_note: "Der Verbrauch wird ab dann neu gezählt.",
-    refill_lasts: "Das Salz reicht danach geschätzt {v}.",
+    refill_lasts: "Das Salz reicht dann etwa {v}.",
     refill_detected: "erkannt",
     refill_entered: "eingetragen",
     refill_remove: "Eintrag entfernen",
@@ -232,22 +231,22 @@
     photo_again: "Neues Foto",
     photo_or_type: "oder Stand eintippen",
     photo_reading: "Zähler wird gelesen …",
-    photo_done: "Bitte vergleichen. Zum Korrigieren eine Ziffer im Bild antippen.",
-    photo_filled: "Orange Ziffern stammen aus dem bekannten Stand. Bitte prüfen, zum Korrigieren antippen.",
-    photo_unsure: "Orange Ziffern waren schlecht lesbar. Bitte prüfen, zum Korrigieren antippen.",
+    photo_done: "Zum Korrigieren Ziffer im Bild antippen",
+    photo_filled: "Orange Ziffern aus dem bekannten Stand, bitte prüfen",
+    photo_unsure: "Orange Ziffern bitte prüfen",
     photo_dial: "Der Zeiger {d} ist verdeckt. Bitte gerade von vorn fotografieren.",
     photo_dials: "Ein Zeiger ist verdeckt. Bitte gerade von vorn fotografieren.",
     photo_none: "Wasseruhr nicht erkannt. Bitte näher, scharf und gerade von vorn fotografieren.",
     photo_file: "Dieses Bild lässt sich nicht öffnen.",
     photo_load: "Die Fotoerkennung konnte nicht geladen werden. Bitte noch einmal versuchen.",
     opt_no_meter: "Keiner (Stand eintippen)",
-    meter_type: "Zählertyp für die Fotoerkennung",
-    meter_type_help: "Ist dein Zähler ausgewählt, kann der Stand beim Abgleichen vom Foto gelesen werden. Das Foto bleibt auf deinem Gerät.",
+    meter_type: "Zählertyp",
+    meter_type_help: "Ist dein Zähler ausgewählt, zeichnet ihn die Karte im Reiter „Gesamt“, und der Stand kann beim Abgleichen vom Foto gelesen werden. Das Foto bleibt auf deinem Gerät.",
     group_meter: "Wasseruhr",
     photo_correct: "Welche Ziffer ist es?",
     photo_mark: "Gelesen: {n}. Korrigieren",
     photo_time: "Foto aufgenommen",
-    photo_since: "Seit dem Foto ({d})",
+    photo_since: "Seit Foto {d}",
     photo_now: "Stand jetzt",
     photo_time_unknown: "Aufnahmezeit unbekannt, das Foto zählt als gerade aufgenommen.",
     photo_since_unknown: "Verbrauch seit dem Foto unbekannt. Bitte ein neues machen."
@@ -319,7 +318,6 @@
     last_done: "Last",
     mark_done: "Done",
     mark_done_q: "Mark {name} as done?",
-    resets_inspection: "This also resets the inspection.",
     status: "Status",
     refills: "Salt refilled",
     refills_now: "Now: salt needs refilling",
@@ -409,7 +407,7 @@
     refill_date: "Date …",
     refill_other: "Other …",
     refill_note: "The usage is counted anew from then on.",
-    refill_lasts: "The salt then lasts for about {v}.",
+    refill_lasts: "The salt then lasts about {v}.",
     refill_detected: "detected",
     refill_entered: "entered",
     refill_remove: "Remove entry",
@@ -446,22 +444,22 @@
     photo_again: "New photo",
     photo_or_type: "or type the reading",
     photo_reading: "Reading the meter …",
-    photo_done: "Compare please. Tap a digit in the picture to correct it.",
-    photo_filled: "Orange digits come from the known reading. Please check, tap to correct.",
-    photo_unsure: "Orange digits were hard to read. Please check, tap to correct.",
+    photo_done: "Tap a digit in the picture to correct it",
+    photo_filled: "Orange digits from the known reading, please check",
+    photo_unsure: "Please check the orange digits",
     photo_dial: "The dial {d} is hidden. Please take the photo straight from the front.",
     photo_dials: "A dial is hidden. Please take the photo straight from the front.",
     photo_none: "Water meter not recognized. Please take the photo closer, sharp and straight from the front.",
     photo_file: "This picture cannot be opened.",
     photo_load: "The photo reader could not be loaded. Please try again.",
     opt_no_meter: "None (type the reading)",
-    meter_type: "Meter type for reading by photo",
-    meter_type_help: "With your meter chosen, the reading can be taken from a photo when adjusting the water meter. The photo stays on your device.",
+    meter_type: "Meter type",
+    meter_type_help: 'With your meter chosen, the card draws it in the "Total" tab, and the reading can be taken from a photo when adjusting the water meter. The photo stays on your device.',
     group_meter: "Water meter",
     photo_correct: "Which digit is it?",
     photo_mark: "Read: {n}. Correct",
     photo_time: "Photo taken",
-    photo_since: "Used since the photo ({d})",
+    photo_since: "Since photo {d}",
     photo_now: "Reading now",
     photo_time_unknown: "Time of the photo unknown, it counts as just taken.",
     photo_since_unknown: "Consumption since the photo unknown. Please take a new one."
@@ -523,17 +521,34 @@
   @keyframes bubble { 0% { transform: translateY(0); } 50% { transform: translateY(-7px); opacity: .25; } 100% { transform: translateY(0); } }
   @keyframes pulse { 50% { opacity: .55; } }
   @media (prefers-reduced-motion: reduce) {
-    .flow .chevron, .regen, .bubble, .spin, .busytext { animation: none; }
+    .flow .chevron, .regen, .bubble, .spin, .panel .busy img { animation: none; }
     .flow .chevron { opacity: .8; }
   }
   .dialog-bg { position: absolute; inset: 0; background: rgba(20, 30, 40, .35); display: flex; align-items: center; justify-content: center; }
   .dialog { background: #fff; color: #263238; border-radius: 12px; padding: 14px 16px; max-width: 80%; box-shadow: 0 6px 24px rgba(0,0,0,.2); font-family: ${FONT}; }
   .dialog .change { display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .dialog .name { font-size: 12px; color: #8a96a3; text-align: center; margin: 6px 0 14px; }
+  .dialog .name { font-size: 13px; color: #6b7785; text-align: center; margin: 6px 0 14px; }
   .dialog .buttons { display: flex; justify-content: center; gap: 18px; }
   .dialog button { border: 0; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
   .dialog .cancel { background: #eef3f8; }
   .panel { width: 340px; max-width: 92%; max-height: calc(100% - 12px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
+  .panel.fixed { display: flex; flex-direction: column; }
+  .panel.fixed > * { flex: none; }
+  .panel.fixed > .chart, .panel.fixed > .hero { flex: 1 1 0; min-height: 100px; }
+  .panel.fixed > .photo { flex: 1 1 0; }
+  .panel.fixed > .log { flex: 1 1 0; min-height: 64px; overflow-y: auto; }
+  .panel.fixed .log .list { max-height: none; }
+  .panel.fixed > .form-end { margin-top: auto; padding-top: 12px; box-shadow: none; }
+  .panel .hero { display: flex; flex-direction: column; justify-content: center; }
+  .panel .hero .face { flex: 1 1 0; min-height: 90px; margin-bottom: 4px; }
+  .panel .hero .buttons { margin: 8px 0 10px; }
+  .panel .chart { display: flex; flex-direction: column; margin-bottom: 4px; font-size: 10.5px; line-height: 14px; color: #6b7785; }
+  .panel .chart svg { flex: 1 1 0; min-height: 0; border-bottom: 1px solid #d5dde4; }
+  .panel .chart .max { margin-bottom: 4px; }
+  .panel .chart .axis { position: relative; height: 16px; }
+  .panel .chart .axis span { position: absolute; top: 2px; transform: translateX(-50%); }
+  .panel .empty { color: #6b7785; font-size: 13px; padding: 18px 0; text-align: center; }
+  .panel .chart.empty { justify-content: center; }
   .panel .head { display: flex; align-items: center; gap: 4px; margin: -14px 0 4px; padding: 14px 0 6px; position: sticky; top: -14px; background: #fff; z-index: 1; }
   .panel .title { flex: 1; font-size: 15px; font-weight: 700; }
   .panel button.icon { width: 32px; height: 32px; background: transparent; border-radius: 50%; }
@@ -543,29 +558,28 @@
   .panel .dim { color: #6b7785; }
   .panel .list .wrap { text-align: right; max-width: 70%; overflow-wrap: anywhere; }
   .panel .saltlist { margin-top: 10px; }
-  .panel .note { color: #6b7785; font-size: 13px; line-height: 1.4; padding: 8px 2px 4px; text-align: left; }
+  .panel .note { color: #6b7785; font-size: 12.5px; line-height: 1.4; padding: 8px 2px 4px; text-align: left; }
   .panel .note b { color: #2b3136; font-weight: 700; }
-  .panel .empty { color: #8a96a3; font-size: 13px; padding: 18px 0; text-align: center; }
   .panel .ask { font-size: 13px; text-align: center; margin: 14px 0 10px; }
   .panel .buttons { margin-top: 14px; }
+  .panel .question { min-height: 40px; align-items: center; gap: 12px; font-size: 13px; }
+  .panel .question > span { min-width: 0; }
+  .panel .question button { flex: none; }
+  .panel button.remove-yes { background: #d32f2f; }
+  .panel .cancel-done, .panel .form-cancel, .panel button.icon.remove-cancel { background: #eef3f8; }
   .panel button.round { border-radius: 50%; width: 40px; height: 40px; }
-  .panel .bigtotal { font-size: 22px; font-weight: 700; text-align: center; margin: 4px 0 8px; color: #2b3136; }
+  .panel .bigtotal { font-size: 22px; font-weight: 700; text-align: center; margin: 4px 0; color: #2b3136; }
   .panel .dim.center { text-align: center; font-size: 13px; }
-  .panel .small { font-size: 11px; margin-top: 4px; }
   .panel .todo { margin: 4px 2px 6px; padding: 0 0 0 18px; font-size: 13px; color: #4a5561; line-height: 1.35; }
   .panel .todo li { margin: 4px 0; }
-  .panel .todonote { font-size: 11.5px; color: #8a96a3; margin: 8px 2px 0; }
+  .panel .todonote { font-size: 12.5px; line-height: 1.3; color: #6b7785; margin: 8px 2px 0; }
   .panel .statushead { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 10px; text-align: center; }
   .panel .statushead .dot { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  .panel .statushead .big { font-size: 18px; font-weight: 800; color: #2a3340; }
-  .panel .statuslist { font-size: 12px; color: #6b7785; }
-  .panel .statuslist li { padding: 4px 2px; }
-  .panel .navrow { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 12px; padding: 9px 12px; border-radius: 10px; background: #eef3f0; color: #2e6b1f; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .panel .navrow.on { color: #4a5561; background: #f3f5f4; font-weight: 500; }
+  .panel .statushead .big { font-size: 22px; font-weight: 700; color: #2b3136; }
+  .panel .navrow { width: fit-content; box-sizing: border-box; display: flex; align-items: center; height: 40px; margin: 14px auto 0; padding: 0 18px; border-radius: 20px; background: #eef3f0; color: #2e6b1f; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .panel .navrow.on { color: #4a5561; }
   .panel .subhead { font-size: 12px; font-weight: 700; color: #4a5561; margin: 12px 2px 2px; text-transform: uppercase; letter-spacing: .04em; }
-  .panel .ask.warn { color: #ef6c00; font-weight: 700; margin: 4px 0 8px; }
-  .panel .ask .hint { font-size: 12px; color: #8a96a3; margin-top: 4px; }
-  .panel .cancel-done { background: #eef3f8; }
+  .panel .ask.warn { color: #ef6c00; font-weight: 600; margin: 4px 0 8px; }
   .panel button.pill { width: auto; height: 40px; border-radius: 20px; padding: 0 18px; gap: 6px; color: #fff; font: 600 14px ${FONT}; }
   .panel .seg { display: flex; background: #eef3f0; border-radius: 10px; padding: 3px; gap: 2px; margin-bottom: 10px; }
   .panel .seg button { flex: 1; width: auto; height: 30px; border-radius: 8px; background: transparent; color: #4a5561; font: 600 12.5px ${FONT}; }
@@ -578,20 +592,23 @@
   .panel .list.plain { margin-top: 8px; }
   .panel .far { color: #ef6c00; }
   .panel .center { text-align: center; }
-  .panel .field { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; font-size: 16px; font-weight: 600; color: #5b6478; }
+  .panel .field { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0; font-size: 16px; font-weight: 600; color: #5b6478; }
   .panel .field input { width: 150px; box-sizing: border-box; border: 2px solid ${GREEN}; border-radius: 10px; padding: 8px 12px; background: #fff; color: #2b3136; color-scheme: light; font: 700 22px ${FONT}; text-align: right; outline: none; }
   .panel .field input:focus { box-shadow: 0 0 0 3px rgba(90,160,44,.2); }
-  .panel .field input.far, .panel .field input.check { border-color: #ef6c00; color: #2b3136; }
-  .panel .field.small input { font-size: 16px; padding: 6px 10px; }
-  .panel .field input[type="date"] { width: 170px; }
   .panel .photo-buttons { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
   .panel button.round.soft { background: #eef3f0; }
-  .panel .photo { position: relative; margin: 6px auto 8px; border-radius: 10px; overflow: hidden; background: #dfe4e8; max-width: 272px; }
-  .panel .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .panel .formnote { font-size: 12.5px; line-height: 17px; min-height: 51px; color: #6b7785; text-align: center; }
+  .panel .formnote.warn { color: #ef6c00; font-weight: 600; }
+  .panel .slot { height: 108px; display: flex; flex-direction: column; justify-content: space-between; }
+  .panel .slot .formnote { min-height: 34px; }
+  .panel .slot .list.plain, .panel .slot .photo-buttons { margin: 0; }
+  .panel .photo { position: relative; flex: 1 1 0; min-height: 110px; margin: 2px 0 4px; border-radius: 10px; overflow: hidden; background: #eef1f3; display: flex; align-items: center; justify-content: center; }
+  .panel .photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .panel .photo .shot { position: relative; height: 100%; max-width: 100%; }
+  .panel .photo .shot img { object-fit: cover; }
+  .panel .photo.busy img { animation: pulse 1.6s ease-in-out infinite; }
+  .panel .photo > svg { width: 56px; height: 56px; }
   .panel .photo-take svg, .panel .photo-choose svg { width: 20px; height: 20px; flex: none; }
-  .panel .photo.source img { height: 190px; object-fit: contain; }
-  .panel .photo.busy img { height: 260px; object-fit: cover; filter: brightness(.7); }
-  .panel .photo .busytext { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 1px 4px #000; animation: pulse 1.6s ease-in-out infinite; }
   .panel .photo .photo-take { position: absolute; right: 8px; bottom: 8px; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
   .panel .marks { position: absolute; inset: 0; height: 100%; }
   .panel .mark { cursor: pointer; outline: none; }
@@ -604,20 +621,28 @@
   .panel .marks .unsure circle { fill: #ef6c00; }
   .panel .marks .chosen rect:not(.area), .panel .marks .chosen ellipse { stroke: #1565c0; stroke-width: 1.1; }
   .panel .marks .chosen circle { fill: #1565c0; }
-  .panel .chips.keys { display: grid; grid-template-columns: repeat(5, 1fr); margin: 6px 0 8px; }
+  .panel .field input.check, .panel .field input.far { border-color: #ef6c00; }
+  .panel .field input:disabled { border-color: #d5dbe0; }
+  .panel .chips .chip { flex: 1; min-width: 0; position: relative; height: 38px; border-radius: 10px; background: #eef3f0; color: #4a5561; display: flex; align-items: center; justify-content: center; font: 600 13px ${FONT}; cursor: pointer; }
+  .panel .chips .chip.on { background: ${GREEN}; color: #fff; }
+  .panel .chip:focus-within { box-shadow: 0 0 0 3px rgba(90,160,44,.3); }
+  .panel .chip input { border: 0; padding: 0; margin: 0; background: transparent; color: inherit; outline: none; font: 600 16px ${FONT}; color-scheme: light; }
+  .panel .chip input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .panel .chip input[type="text"] { flex: 1; min-width: 0; width: 100%; height: 100%; text-align: center; }
+  .panel .chip input[type="text"]::placeholder { color: inherit; opacity: 1; font-size: 13px; transform: translateY(-1px); }
+  .panel .chip input:not(:placeholder-shown) { text-align: right; }
+  .panel .chip .unit { flex: 1; padding-left: 4px; }
+  .panel .chip .unit[hidden] { display: none; }
+  .panel .chips.keys { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; }
+  .panel .chips.keys button { height: 34px; }
+  .panel .lasts { min-height: 1.4em; }
   .panel .label { font-size: 12.5px; color: #6b7785; margin: 12px 2px 4px; }
   .panel .chips { display: flex; gap: 6px; }
   .panel .chips button { flex: 1; width: auto; height: 38px; border-radius: 10px; background: #eef3f0; color: #4a5561; font: 600 13px ${FONT}; }
   .panel .chips button.on { background: ${GREEN}; color: #fff; }
   .panel .list li.refill { align-items: center; gap: 6px; }
   .panel .refill > span:first-child { flex: 1; }
-  .panel .list li.asking { justify-content: center; }
-  .panel .asking .ask { margin: 2px 0 8px; }
-  .panel .asking .buttons { margin: 0 0 4px; }
-  .panel .ratios { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; color: #4a5561; }
-  .panel .ratios li { display: flex; justify-content: space-between; padding: 4px 2px; border-top: 1px solid #e3e8e2; }
-  .panel .sum { display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px; color: #4a5561; }
-  .dialog .yes { background: #3d8bd6; }
+  .dialog .yes { background: ${GREEN}; }
   .tip { position: absolute; max-width: 70%; background: #263238; color: #fff; font-family: ${FONT}; font-size: 13px; line-height: 1.35; padding: 8px 10px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.25); white-space: pre-line; z-index: 2; display: flex; gap: 8px; align-items: flex-start; }
   .tip button { flex: none; background: rgba(255,255,255,.15); border: 0; border-radius: 50%; width: 26px; height: 26px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   svg { -webkit-touch-callout: none; }
@@ -694,13 +719,13 @@
       return Object.values(devices);
     },
     _device() {
-      const list = this._info || [];
+      const list2 = this._info || [];
       const wanted = this._config.device;
       if (wanted) {
         const parent = this._hass.devices?.[wanted]?.via_device_id;
-        return list.find((d) => d.device_id === wanted || d.device_id === parent || d.name === wanted) || null;
+        return list2.find((d) => d.device_id === wanted || d.device_id === parent || d.name === wanted) || null;
       }
-      return list.length === 1 ? list[0] : null;
+      return list2.length === 1 ? list2[0] : null;
     },
     _entityId(key) {
       return this._config.entities?.[key] || this._dev?.entities?.[key];
@@ -823,8 +848,8 @@
           period: "5minute",
           types: ["state"]
         });
-        const list = res?.[id] || [];
-        this._statsState = list.length ? list[list.length - 1].state : null;
+        const list2 = res?.[id] || [];
+        this._statsState = list2.length ? list2[list2.length - 1].state : null;
       } catch {
         this._statsState = null;
       }
@@ -1240,9 +1265,9 @@
       const known = this._num("mflow1") != null;
       const fdigits = digits(known ? Math.min(9999, Math.round(flow * 10)) : null, 4);
       const cw = 11.4;
-      const counter = (x0, y0, list) => list.map((d, i) => {
+      const counter = (x0, y0, list2) => list2.map((d, i) => {
         const x = x0 + i * cw;
-        const red = i === list.length - 1;
+        const red = i === list2.length - 1;
         return `<rect x="${x}" y="${y0}" width="${cw - 0.8}" height="16" rx="1.4" fill="${red ? "#c0392b" : "#2b3136"}"/>${text(x + (cw - 0.8) / 2, y0 + 12, d, 'text-anchor="middle" font-size="12" font-weight="700" fill="#fff"')}`;
       }).join("");
       const moving = flow > 0;
@@ -1341,33 +1366,33 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       if (panel) out = `<g class="tap" data-panel="${panel}"><title>${esc(title)}</title>${out}</g>`;
       y += 32;
       const height = rows.length * rh;
-      rows.forEach((row, i) => {
+      rows.forEach((row2, i) => {
         const ry = y + i * rh;
-        const { cls, attrs } = this._rowAttrs(row);
+        const { cls, attrs } = this._rowAttrs(row2);
         out += `<g class="${cls}"${attrs}>`;
-        const tip = [row.label || row.title, row.value].filter(Boolean).join(": ") + (row.label && row.title ? ` (${row.title})` : "");
+        const tip = [row2.label || row2.title, row2.value].filter(Boolean).join(": ") + (row2.label && row2.title ? ` (${row2.title})` : "");
         out += `<title>${esc(tip)}</title>`;
         out += (i < rows.length - 1 ? `<line class="rl" x1="${VALUE_X - 4}" y1="${ry + rh}" x2="488" y2="${ry + rh}" stroke="#e3e8e2"/>` : "") + `<rect x="${332 + dx}" y="${ry}" width="164" height="${rh}" fill="transparent"/>`;
-        const kind = row.period ? row.period === "avg30" ? "avg30" : "cal" : row.glyph || row.ink;
+        const kind = row2.period ? row2.period === "avg30" ? "avg30" : "cal" : row2.glyph || row2.ink;
         const ink = ROW_INK[kind];
         const sx = ink ? HEAD_LEFT - (18 + dx + 329 + ink[0]) : 0;
         let pic = "";
-        if (row.period) pic = this._calendar(ry, row.period);
-        else if (row.glyph) pic = glyphPath(row.glyph, 329, ry + 10, GLYPH_SIZE[row.glyph]);
-        else pic = row.icon ? row.iscale ? `<g transform="translate(329 ${ry + 10}) scale(${row.iscale}) translate(-329 ${-(ry + 10)})">${row.icon(ry + 10)}</g>` : row.icon(ry + 10) : "";
+        if (row2.period) pic = this._calendar(ry, row2.period);
+        else if (row2.glyph) pic = glyphPath(row2.glyph, 329, ry + 10, GLYPH_SIZE[row2.glyph]);
+        else pic = row2.icon ? row2.iscale ? `<g transform="translate(329 ${ry + 10}) scale(${row2.iscale}) translate(-329 ${-(ry + 10)})">${row2.icon(ry + 10)}</g>` : row2.icon(ry + 10) : "";
         pic = pic.replace(/#3d8bd6/g, ROW_GREY);
         out += `<g class="ric" data-ink="${kind}" transform="translate(${18 + dx + sx} ${(rh - 20) / 2}) translate(329 ${ry + 10}) scale(${ROW_ICON_SCALE}) translate(-329 ${-(ry + 10)})">${pic}</g>`;
-        out += `<text x="${ink ? VALUE_X : 372 + dx}" y="${ry + rh / 2 + 4.5}" text-anchor="start" font-family="${FONT}" font-size="${VALUE_FS}" font-weight="${row.weight || 600}" fill="${row.color || "#1565c0"}"${!row.color || ["#333", "#555"].includes(row.color) ? ' class="rv"' : ""}>${esc(row.value)}</text>`;
+        out += `<text x="${ink ? VALUE_X : 372 + dx}" y="${ry + rh / 2 + 4.5}" text-anchor="start" font-family="${FONT}" font-size="${VALUE_FS}" font-weight="${row2.weight || 600}" fill="${row2.color || "#1565c0"}"${!row2.color || ["#333", "#555"].includes(row2.color) ? ' class="rv"' : ""}>${esc(row2.value)}</text>`;
         out += `</g>`;
       });
       return { svg: out, bottom: y + height };
     },
     // Data attributes of a row: own panel, tooltip with details button, or the
     // more-info dialog
-    _rowAttrs(row) {
-      if (row.panel) return { cls: "tap", attrs: ` data-panel="${row.panel}"${row.more ? ` data-info="${row.more}"` : ""}` };
-      if (row.info) return { cls: "", attrs: ` data-info="${row.info}"` };
-      if (row.more) return { cls: "tap", attrs: ` data-more="${row.more}"` };
+    _rowAttrs(row2) {
+      if (row2.panel) return { cls: "tap", attrs: ` data-panel="${row2.panel}"${row2.more ? ` data-info="${row2.more}"` : ""}` };
+      if (row2.info) return { cls: "", attrs: ` data-info="${row2.info}"` };
+      if (row2.more) return { cls: "tap", attrs: ` data-more="${row2.more}"` };
       return { cls: "", attrs: "" };
     },
     // Small calendar sheet as language neutral period label
@@ -1474,7 +1499,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       const warn = this._on("salt_warning") ? `<div class="ask warn">${esc(t.refills_now)}</div>` : "";
       return `${warn}<div class="bigtotal">${esc(this._kg(kg))}</div>
       <div class="dim center">${esc(since)}</div>
-      <div class="chart"><svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg></div>
+      <div class="scale"><svg viewBox="0 0 ${W} ${H}">${out}</svg></div>
       ${prevLine}${this._refillButton()}`;
     },
     // Salt or lime per m³ water: the large symbol, a slash and a small drop
@@ -1522,7 +1547,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     // Both groups on the lid: display in the middle between them
     get _lidSplit() {
       const groups = this._controlGroups();
-      return groups.length > 0 && groups.every(([, , list]) => list.length <= 4);
+      return groups.length > 0 && groups.every(([, , list2]) => list2.length <= 4);
     },
     get _displayX() {
       return this._lidSplit ? 125 : 236;
@@ -1549,7 +1574,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       return [
         [t.led_ring, "led", CONTROLS.filter((c) => c.key.startsWith("led_ring_") && this._entityId(c.key)), "#5a9e32"],
         [t.plant, "cog", CONTROLS.filter((c) => !c.key.startsWith("led_ring_") && this._entityId(c.key)), "#4a5561"]
-      ].filter(([, , list]) => list.length);
+      ].filter(([, , list2]) => list2.length);
     },
     // Inner space of the cabinet for resin and salt: x, width, top of the
     // resin, the plate between resin and salt, rows of salt
@@ -1565,19 +1590,19 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       let out = "";
       if (this._lidSplit) {
         const rows = [167, 205];
-        for (const [, icon, list, accent] of groups) {
+        for (const [, icon, list2, accent] of groups) {
           const cols = icon === "led" ? [230, 268] : [30, 68];
-          list.forEach((c, i) => {
+          list2.forEach((c, i) => {
             out += this._toggleSvg(c, accent, cols[i % 2], rows[Math.floor(i / 2) % 2]);
           });
         }
         return out;
       }
-      for (const [, icon, list, accent] of groups) {
+      for (const [, icon, list2, accent] of groups) {
         const led = icon === "led";
         const cy = this._stripLow ? led ? 205 : 167 : led ? 235 : 168;
         const step = (230 - 12) / 4;
-        list.forEach((c, i) => {
+        list2.forEach((c, i) => {
           out += this._toggleSvg(c, accent, 12 + step * (i + 0.5), cy);
         });
       }
@@ -1632,7 +1657,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       <div class="name">${esc(this._confirm.label)}</div>
       <div class="buttons">
         <button class="cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${icon(CROSS, "#5b6478")}</button>
-        <button class="yes" style="background:${accent}" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${icon(CHECK, "#fff")}</button>
+        <button class="yes" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${icon(CHECK, "#fff")}</button>
       </div>
     </div></div>`;
     },
@@ -1656,7 +1681,46 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     }
   };
 
+  // src/meter-face.js
+  var INK = "#1b2127";
+  var f = (n) => n.toFixed(2);
+  function meterFace(type, value, label, number) {
+    const { digits, dials, star } = type;
+    const boxes = dials.map((d) => [d.x - 1.1, d.y - 1.1, d.x + 1.1, d.y + 1.1]);
+    let out = "";
+    if (digits) {
+      const { count, x, y, pitch } = digits;
+      const [w, h] = [pitch * 0.88, 1.5];
+      const end = x + (count - 1) * pitch;
+      boxes.push([x - pitch * 0.7, y - 1, end + pitch * 0.7, y + 1]);
+      out += `<rect x="${f(x - pitch * 0.7)}" y="${f(y - 0.95)}" width="${f(end - x + pitch * 1.4)}" height="1.9" rx=".18" fill="#c4cbd1"/>`;
+      [...String(Math.floor(value + 1e-9) % 10 ** count).padStart(count, "0")].forEach((digit, i) => {
+        const at = x + i * pitch;
+        out += `<rect x="${f(at - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${h}" rx=".1" fill="#fff"/><text x="${f(at)}" y="${f(y + 0.47)}" font-size="1.35" font-weight="700" text-anchor="middle" fill="${INK}">${digit}</text>`;
+      });
+      out += `<text x="${f(end + pitch * 0.85)}" y="${f(y + 0.4)}" font-size="1" font-weight="700" fill="${INK}">m³</text>`;
+    }
+    if (star) out += `<g transform="translate(${star[0]} ${star[1]})" fill="${INK}">${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="-.16" y="-.8" width=".32" height=".8" transform="rotate(${i * 60 + 12})"/>`).join("")}</g>`;
+    for (const { factor, x, y, label: [dx, dy] = [0, 1.75] } of dials) {
+      const angle = value / factor / 10 % 1 * 360;
+      const ticks = Array.from({ length: 10 }, (_, i) => `<rect x="-.05" y="-1.03" width=".1" height=".24" fill="${INK}" transform="rotate(${i * 36})"/>`).join("");
+      out += `<g transform="translate(${x} ${y})"><circle r="1.08" fill="#fff" stroke="#c4cbd1" stroke-width=".06"/>${ticks}<path d="M0 -.92 L.32 -.15 L.32 .32 L0 .46 L-.32 .32 L-.32 -.15Z" fill="#d3252b" transform="rotate(${angle.toFixed(1)})"/><text x="${dx}" y="${f(dy)}" font-size=".6" text-anchor="middle" fill="#4a5561">×${esc(number(factor))}</text></g>`;
+    }
+    const [left, top] = [0, 1].map((i) => Math.min(...boxes.map((b) => b[i])));
+    const [right, bottom] = [2, 3].map((i) => Math.max(...boxes.map((b) => b[i])));
+    const [cx, cy] = [(left + right) / 2, (top + bottom) / 2];
+    const r = Math.max(...boxes.flatMap(([a, b, c, d]) => [[a, b], [c, b], [a, d], [c, d]]).map(([x, y]) => Math.hypot(x - cx, y - cy))) + 0.25;
+    const ring = (radius, fill) => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(radius)}" fill="${fill}"/>`;
+    const R = r + 0.95;
+    return `<svg class="face" viewBox="${f(cx - R)} ${f(cy - R)} ${f(2 * R)} ${f(2 * R)}" role="img" aria-label="${esc(label)}" font-family="${FONT}">
+    <defs><linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcbc78"/><stop offset="1" stop-color="#96733a"/></linearGradient></defs>
+    ${ring(R, "url(#brass)")}${ring(r + 0.5, "#fdfdfd")}${ring(r + 0.25, "#2f6db3")}${ring(r, "#eceff1")}${out}</svg>`;
+  }
+
   // src/methods/panels.js
+  var HEIGHTS = { water: 440, salt: 390, lime: 390, flow: 330, photo: 530 };
+  var row = (name, value) => `<li><span>${esc(name)}</span><span>${esc(value)}</span></li>`;
+  var list = (rows) => rows.length ? `<ul class="list">${rows.join("")}</ul>` : "";
   var panelsMethods = {
     // --- panels -----------------------------------------------------------
     // Own small windows instead of the history dialog where a history graph
@@ -1681,6 +1745,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       let title = "";
       let body = "";
       let more = "";
+      let height = 0;
       if (p.kind === "regen") {
         title = `${t.regenerations}: ${this._fmt("mcountreg")}`;
         more = "last_regeneration";
@@ -1720,7 +1785,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         const lines = [];
         lines.push(`<li><span>${esc(t.last_poll)}</span><span>${esc(this._formatDate(this._state("last_poll")?.state))}</span></li>`);
         if (this._entityId("data_last_changed")) lines.push(`<li><span>${esc(t.data_changed)}</span><span>${esc(this._formatDate(this._state("data_last_changed")?.state))}</span></li>`);
-        body = `<div class="statushead">${head}</div><ul class="list statuslist">${lines.join("")}</ul>`;
+        body = `<div class="statushead">${head}</div><ul class="list">${lines.join("")}</ul>`;
         const notes = this._dev?.notifications;
         if (Array.isArray(notes)) {
           body += notes.length ? `<div class="navrow on" data-nav="/config/automation/dashboard" tabindex="0" role="link">${esc(t.notify_active.replace("{n}", notes.length))}</div>` : `<div class="navrow" data-nav="/config/blueprint/dashboard" tabindex="0" role="link">${esc(t.notify_none)} ›</div>`;
@@ -1732,19 +1797,21 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       } else if (p.kind === "refills") {
         title = t.refills;
         more = "salt_warning";
-        const list = this._refillInfo().reverse();
-        const ask = `<div class="ask">${esc(t.refill_remove_q)}</div><div class="buttons"><button class="round remove-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
-        <button class="round remove-yes" style="background:#d32f2f" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${svgIcon(CHECK, "#fff")}</button></div>`;
-        const row = (r) => {
+        const refills = this._refillInfo().reverse();
+        const ask = `<li class="refill"><span>${esc(t.refill_remove_q)}</span><button class="icon remove-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478", 20)}</button>
+        <button class="icon remove-yes" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${svgIcon(CHECK, "#fff", 20)}</button></li>`;
+        const line = (r) => {
+          if (p.removing === r.time) return ask;
           const what = r.amount != null ? `${this._number(r.amount, Number.isInteger(r.amount) ? 0 : 1)} kg` : r.detected ? t.refill_detected : t.refill_entered;
           const own = r.amount != null || !r.detected;
           const cross = own ? `<button class="icon" data-remove="${esc(r.time)}" title="${esc(t.refill_remove)}" aria-label="${esc(t.refill_remove)}">${svgIcon(CROSS, "#8a96a3", 16)}</button>` : "";
-          return `<li class="refill"><span>${esc(this._formatDate(r.time))} <span class="dim">· ${esc(what)}</span></span><span class="dim">${esc(t.before_short.replace("{v}", r.kg == null ? "–" : this._kg(r.kg)))}</span>${cross}</li>${p.removing === r.time ? `<li class="asking"><div>${ask}</div></li>` : ""}`;
+          return `<li class="refill"><span>${esc(this._formatDate(r.time))} <span class="dim">· ${esc(what)}</span></span><span class="dim">${esc(t.before_short.replace("{v}", r.kg == null ? "–" : this._kg(r.kg)))}</span>${cross}</li>`;
         };
         const now = this._on("salt_warning") ? `<div class="ask warn">${esc(t.refills_now)}</div>` : "";
-        body = now + (list.length ? `<ul class="list">${list.map(row).join("")}</ul>` : `<div class="note"><b>${esc(t.refills_none)}</b><br>${esc(t.refills_none_hint)}</div>`) + this._refillButton();
+        body = now + (refills.length ? list(refills.map(line)) : `<div class="note"><b>${esc(t.refills_none)}</b><br>${esc(t.refills_none_hint)}</div>`) + this._refillButton();
       } else if (p.kind === "meteradjust") {
         title = t.meter_adjust;
+        if (this._meterType()) height = HEIGHTS.photo;
         body = this._meterForm();
       } else if (p.kind === "refill") {
         title = t.refills;
@@ -1761,8 +1828,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
           ${this._entityId(`last_${kind}`) ? `<li><span>${esc(t.last_done)}</span><span>${esc(this._formatDay(this._state(`last_${kind}`)?.state))}</span></li>` : ""}
         </ul>`;
         if (this._entityId(`${kind}_done`)) {
-          body += p.confirm ? `<div class="ask">${esc(t.mark_done_q.replace("{name}", t[kind]))}${kind === "maintenance" && this._entityId("next_inspection") ? `<div class="hint">${esc(t.resets_inspection)}</div>` : ""}</div>
-             <div class="buttons"><button class="round cancel-done" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
+          body += p.confirm ? `<div class="buttons question"><span>${esc(t.mark_done_q.replace("{name}", kind === "maintenance" && this._entityId("next_inspection") ? `${t.maintenance} + ${t.inspection}` : t[kind]))}</span><button class="round cancel-done" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
              <button class="round yes-done" style="background:${GREEN}" title="${esc(t.yes)}" aria-label="${esc(t.yes)}">${svgIcon(CHECK, "#fff")}</button></div>` : this._doneButton(kind, days);
         }
         const ul = (l) => `<ul class="todo">${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -1784,16 +1850,18 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         const names = { water: t.water, salt: t.salt_usage, lime: t.lime, flow: t.flow_chart };
         title = names[p.what];
         more = p.info || { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what];
+        height = HEIGHTS[p.what];
         const periods = p.what === "flow" ? ["day", "days"] : p.what === "water" ? ["day", "days", "month", "year", "total"] : ["days", "month", "year", "total"];
         const label = { day: t.today, days: t.days, month: t.month, year: t.year, total: t.total };
         body = `<div class="seg">${periods.map((x) => `<button class="period${x === p.period ? " on" : ""}" data-period="${x}">${esc(label[x])}</button>`).join("")}</div>`;
-        if (p.period === "total" && p.what !== "flow") body += this._totalHead() + this._totalList();
-        else body += this._chartSvg();
+        const total = p.period === "total";
+        const rows = total ? this._totalRows() : this._chartRows();
+        if (p.what !== "water" && p.what !== "flow" && p.data?.range) rows.push(...this._ratioRows(p.data.range, total));
+        body += (total ? this._totalHead() : this._chart()) + list(rows);
         if (p.what === "water" && ["days", "month", "year"].includes(p.period)) body += `<div class="todonote">${esc(t.water_source)}</div>`;
-        if (p.what !== "water" && p.what !== "flow" && p.data?.range) body += this._ratioList(p.data.range, p.period === "total");
       }
       const info = more && this._entityId(more) ? `<button class="icon info" title="${esc(t.details)}" aria-label="${esc(t.details)}">${svgIcon(ICONS.info, "#5b6478", 20)}</button>` : "";
-      return `<div class="dialog-bg panel-bg"><div class="dialog panel" role="dialog" aria-label="${esc(title)}">
+      return `<div class="dialog-bg panel-bg"><div class="dialog panel${height ? " fixed" : ""}"${height ? ` style="height:${height}px"` : ""} role="dialog" aria-label="${esc(title)}">
       <div class="head"><span class="title">${esc(title)}</span>${info}<button class="icon close" title="${esc(t.close)}" aria-label="${esc(t.close)}">${svgIcon(CROSS, "#5b6478", 20)}</button></div>
       ${body}
     </div></div>`;
@@ -1854,18 +1922,18 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         isoEnd: isoDay(...end),
         labels
       });
-      const list = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+      const list2 = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
       const name = (opts, x) => new Intl.DateTimeFormat(this._locale, { ...opts, timeZone: "UTC" }).format(new Date(Date.UTC(...x)));
-      if (period === "day") return make("hour", list(24, (h) => [y, m, now.d, h]), [y, m, now.d + 1], list(24, (h) => h % 6 === 0 ? String(h) : ""));
+      if (period === "day") return make("hour", list2(24, (h) => [y, m, now.d, h]), [y, m, now.d + 1], list2(24, (h) => h % 6 === 0 ? String(h) : ""));
       if (period === "days") {
-        const days = list(14, (i) => [y, m, now.d - 14 + i]);
+        const days = list2(14, (i) => [y, m, now.d - 14 + i]);
         return make("day", days, [y, m, now.d], days.map((x, i) => i % 2 === 1 ? name({ weekday: "short" }, x).replace(".", "").slice(0, 2) : ""));
       }
       if (period === "month") {
         const n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-        return make("day", list(n, (i) => [y, m, i + 1]), [y, m + 1, 1], list(n, (i) => i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : ""));
+        return make("day", list2(n, (i) => [y, m, i + 1]), [y, m + 1, 1], list2(n, (i) => i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : ""));
       }
-      const months = list(12, (i) => [y, i, 1]);
+      const months = list2(12, (i) => [y, i, 1]);
       return make("month", months, [y + 1, 0, 1], months.map((x) => name({ month: "narrow" }, x)));
     },
     // Recorder statistics between two times: list of { start, change, max }
@@ -1940,8 +2008,8 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
           const [y, m, d] = day.split("-").map(Number);
           return zonedTime(this._tz, y, m - 1, d + plus);
         };
-        const list = await this._statistics(id, at(days[0], 0), at(days[days.length - 1], 1), "day", "change");
-        const byDay = new Map(list.map((r) => [this._iso(new Date(r.start)), r.value]));
+        const list2 = await this._statistics(id, at(days[0], 0), at(days[days.length - 1], 1), "day", "change");
+        const byDay = new Map(list2.map((r) => [this._iso(new Date(r.start)), r.value]));
         let cloud = 0;
         let calc = 0;
         let n = 0;
@@ -1958,43 +2026,51 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         return null;
       }
     },
-    // The number of the total tab: the water meter once it was adjusted
+    // The total: the water meter once it was adjusted, drawn if its type is known
     _totalHead() {
       const t = this._t;
       const { what } = this._panel;
       const meter = what === "water" ? this._num("water_meter") : null;
+      const type = this._shownMeter();
       const button = what === "water" && this._entityId("water_meter_adjust") ? `<div class="buttons"><button class="pill soft open-meter">${esc(t.meter_adjust)}</button></div>` : "";
-      return `<div class="bigtotal">${esc(meter == null ? this._totalText(what) : `${this._number(meter, 3)} m³`)}</div>${meter == null ? "" : `<div class="dim center">${esc(t.water_meter)}</div>`}${button}`;
+      const text2 = meter == null ? this._totalText(what) : `${this._number(meter, 3)} m³`;
+      return `<div class="hero">${type ? meterFace(type, meter, `${t.water_meter}: ${text2}`, (v) => this._inputNumber(v, 4)) : ""}<div class="bigtotal">${esc(text2)}</div>${meter == null || type ? "" : `<div class="dim center">${esc(t.water_meter)}</div>`}${button}</div>`;
+    },
+    // Type to draw in the total tab
+    _shownMeter() {
+      return this._panel.what === "water" && this._num("water_meter") != null ? METER_TYPES.find((type) => type.id === this._meterType()) : null;
     },
     _refillButton() {
       return `<div class="buttons"><button class="pill open-refill" style="background:${GREEN}">${svgIcon(CHECK, "#fff", 18)}<span>${esc(this._t.refills)}</span></button></div>`;
     },
     // Figures of the total tab: water meter, calculated and cloud totals with
-    // their deviation, average per day
-    _totalList() {
+    // their deviation, average per day. Next to the drawn meter only the two
+    // that say how good the reading is
+    _totalRows() {
       const t = this._t;
-      const what = this._panel.what;
+      const { what, data } = this._panel;
       const rows = [];
-      const sign = (v, digits) => `${v > 0 ? "+" : ""}${this._number(v, digits)}`;
+      const short = !!this._shownMeter();
       if (what === "water") {
         const meter = this._state("water_meter");
-        if (meter && !["unknown", "unavailable"].includes(meter.state) && Number.isFinite(Number(meter.state))) {
-          rows.push([t.calc_total, this._totalText("water")]);
-          const at = meter.attributes?.last_adjustment;
-          if (at) rows.push([t.meter_adjusted, this._formatDate(at)]);
-          const dev = meter.attributes?.last_deviation;
-          if (typeof dev === "number") rows.push([t.meter_deviation, `${sign(dev, 3)} m³`]);
+        if (this._num("water_meter") != null) {
+          if (!short) rows.push(row(t.calc_total, this._totalText("water")));
+          const { last_adjustment: at, last_deviation: dev } = meter.attributes || {};
+          if (at) rows.push(row(t.meter_adjusted, this._formatDate(at)));
+          if (!short && typeof dev === "number") rows.push(row(t.meter_deviation, `${this._signed(dev, 3)} m³`));
         }
-        const cmp = this._panel.data?.compare;
+        const cmp = data ? data.compare : { n: 30 };
         if (cmp) {
-          rows.push([t.compare_calc.replace("{n}", cmp.n), this._liters(cmp.calc)]);
-          rows.push([t.compare_cloud.replace("{n}", cmp.n), this._liters(cmp.cloud)]);
-          rows.push([t.deviation_cloud, `${sign(cmp.pct, 1)} %`]);
+          if (!short) {
+            rows.push(row(t.compare_calc.replace("{n}", cmp.n), data ? this._liters(cmp.calc) : "…"));
+            rows.push(row(t.compare_cloud.replace("{n}", cmp.n), data ? this._liters(cmp.cloud) : "…"));
+          }
+          rows.push(row(t.deviation_cloud, data ? `${this._signed(cmp.pct, 1)} %` : "…"));
         }
       }
-      const avg = this._avg30(what);
-      if (avg != null) rows.push([t.avg_day, what === "water" ? this._liters(avg) : this._kg(avg / 1e3)]);
-      return rows.length ? `<ul class="ratios">${rows.map(([n, v]) => `<li><span>${esc(n)}</span><span>${esc(v)}</span></li>`).join("")}</ul>` : "";
+      const avg = short ? null : this._avg30(what);
+      if (avg != null) rows.push(row(t.avg_day, what === "water" ? this._liters(avg) : this._kg(avg / 1e3)));
+      return rows;
     },
     // Bars of salt or lime (kg) for a period; "days" are the last 14 days up
     // to yesterday
@@ -2029,7 +2105,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       out.saltPerLime = out.salt != null && out.lime ? out.salt / out.lime : null;
       return out;
     },
-    _ratioList(range, noTotal = false) {
+    _ratioRows(range, noTotal = false) {
       const t = this._t;
       const r = this._ratios(range.start, range.end);
       const g = (v) => v == null ? "–" : `${this._number(v, 0)} g/m³`;
@@ -2044,8 +2120,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         [t.lime_per_m3, r.lime == null ? null : g(r.lime)],
         [t.lime_per_salt, limePerSalt == null ? null : `${this._number(limePerSalt, 2)} kg`]
       ];
-      const shown = rows.filter(([, v]) => v != null);
-      return shown.length ? `<ul class="ratios">${shown.map(([n, v]) => `<li><span>${esc(n)}</span><span>${esc(v)}</span></li>`).join("")}</ul>` : "";
+      return rows.filter(([, v]) => v != null).map(([n, v]) => row(n, v));
     },
     // "Done" only shortly before the due date (option service_done_days,
     // default 30) or when overdue
@@ -2062,51 +2137,61 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
           label = t.done_from.replace("{d}", new Intl.DateTimeFormat(this._locale, { day: "2-digit", month: "2-digit" }).format(from));
         }
       }
-      return `<div class="buttons"><button class="pill done" style="background:${GREEN}"${locked ? " disabled" : ""}>${svgIcon(CHECK, locked ? "#5b6478" : "#fff", 18)}<span>${esc(label)}</span></button></div>`;
+      return `<div class="buttons question"><button class="pill done" style="background:${GREEN}"${locked ? " disabled" : ""}>${svgIcon(CHECK, locked ? "#5b6478" : "#fff", 18)}<span>${esc(label)}</span></button></div>`;
     },
     // Average per day of the water chart over the completed days; today has
-    // only begun and would pull it down
-    _avgRow(nums, buckets, values, fmt) {
-      const p = this._panel;
-      if (p.period === "day") return "";
+    // only begun and would pull it down. null without a completed day
+    _avgPerDay(nums) {
+      const { data } = this._panel;
+      const { buckets, values, end } = data;
       const n = zonedParts(/* @__PURE__ */ new Date(), this._tz);
-      const until = Math.min(zonedTime(this._tz, n.y, n.m, n.d).getTime(), p.data.end);
+      const until = Math.min(zonedTime(this._tz, n.y, n.m, n.d).getTime(), end);
       const first = values.findIndex((v) => v != null);
       const days = first < 0 ? 0 : Math.round((until - buckets[first]) / 864e5);
-      if (days < 1) return "";
-      const total = nums.reduce((a, b, i) => buckets[i] < until ? a + b : a, 0) - (p.data.today || 0);
-      return `<div class="sum"><span>${esc(this._t.avg_per_day)}</span><b>${esc(fmt(Math.max(0, total) / days))}</b></div>`;
+      if (days < 1) return null;
+      const total = nums.reduce((a, b, i) => buckets[i] < until ? a + b : a, 0) - (data.today || 0);
+      return Math.max(0, total) / days;
     },
-    _chartSvg() {
-      const p = this._panel;
+    _chartValue(v) {
+      const { what } = this._panel;
+      return what === "flow" ? `${this._number(v, 1)} L/min` : what === "water" ? this._liters(v) : this._kg(v);
+    },
+    _chartNumbers() {
+      return (this._panel.data?.values || []).map((v) => typeof v === "number" && v > 0 ? v : 0);
+    },
+    // Sum and average below the chart
+    _chartRows() {
       const t = this._t;
-      if (!p.data) return `<div class="chart empty">…</div>`;
-      const { values, labels, buckets } = p.data;
-      const nums = (values || []).map((v) => typeof v === "number" && v > 0 ? v : 0);
-      const total = nums.reduce((a, b) => a + b, 0);
-      if (!values || !values.some((v) => v != null)) return `<div class="chart empty">${esc(t.no_data)}</div>`;
-      const fmt = (v) => p.what === "flow" ? `${this._number(v, 1)} L/min` : p.what === "water" ? this._liters(v) : this._kg(v);
-      const W = 300;
-      const H = 150;
-      const top = 18;
-      const base = H - 20;
+      const { what, period, data } = this._panel;
+      if (what === "flow" || data && !data.values?.some((v) => v != null)) return [];
+      const nums = this._chartNumbers();
+      const rows = [`<li class="sum"><span>${esc(t.sum)}</span><b>${data ? esc(this._chartValue(nums.reduce((a, b) => a + b, 0))) : "…"}</b></li>`];
+      if (what !== "water" || period === "day") return rows;
+      const avg = data ? this._avgPerDay(nums) : 0;
+      if (avg != null) rows.push(`<li class="sum"><span>${esc(t.avg_per_day)}</span><b>${data ? esc(this._chartValue(avg)) : "…"}</b></li>`);
+      return rows;
+    },
+    // Bars in a drawing that is stretched to the free space, with the texts
+    // outside of it so they keep their shape
+    _chart() {
+      const t = this._t;
+      const { data } = this._panel;
+      if (!data) return `<div class="chart empty">…</div>`;
+      const { values, labels, buckets, end } = data;
+      if (!values?.some((v) => v != null)) return `<div class="chart empty">${esc(t.no_data)}</div>`;
+      const nums = this._chartNumbers();
       const n = nums.length;
-      const step = W / n;
-      const bw = Math.max(2, step * 0.7);
+      const step = 300 / n;
+      const width = Math.max(2, step * 0.7);
       const max = Math.max(...nums, 0) || 1;
       const now = Date.now();
-      let out = `<line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#d5dde4"/>`;
-      nums.forEach((v, i) => {
-        const h = (base - top) * v / max;
-        const x = i * step + (step - bw) / 2;
-        const current = now >= buckets[i] && (i === n - 1 ? now < (p.data.end ?? Infinity) : now < buckets[i + 1]);
-        out += `<rect x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, values[i] != null ? 0.5 : 0).toFixed(1)}" rx="1.5" fill="${GREEN}" opacity="${current ? 1 : 0.7}"><title>${esc(`${labels[i] || i + 1}: ${values[i] == null ? "–" : fmt(values[i])}`)}</title></rect>`;
-        if (labels[i]) out += `<text x="${(i * step + step / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#8a96a3" font-family="${FONT}">${esc(labels[i])}</text>`;
+      const bars = nums.map((v, i) => {
+        const h = Math.max(v / max * 100, values[i] != null ? 0.5 : 0);
+        const current = now >= buckets[i] && now < (i === n - 1 ? end ?? Infinity : buckets[i + 1]);
+        return `<rect x="${(i * step + (step - width) / 2).toFixed(1)}" y="${(100 - h).toFixed(1)}" width="${width.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" ry="1" fill="${GREEN}" opacity="${current ? 1 : 0.7}"><title>${esc(`${labels[i] || i + 1}: ${values[i] == null ? "–" : this._chartValue(values[i])}`)}</title></rect>`;
       });
-      out += `<text x="0" y="11" font-size="10" fill="#8a96a3" font-family="${FONT}">${esc(t.max_flow)} ${esc(fmt(max))}</text>`;
-      return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg></div>
-      ${p.what === "flow" ? "" : `<div class="sum"><span>${esc(t.sum)}</span><b>${esc(fmt(total))}</b></div>`}
-      ${p.what === "water" ? this._avgRow(nums, buckets, values, fmt) : ""}`;
+      const axis = labels.map((label, i) => label ? `<span style="left:${((i + 0.5) / n * 100).toFixed(1)}%">${esc(label)}</span>` : "");
+      return `<div class="chart"><div class="max">${esc(t.max_flow)} ${esc(this._chartValue(max))}</div><svg viewBox="0 0 300 100" preserveAspectRatio="none">${bars.join("")}</svg><div class="axis">${axis.join("")}</div></div>`;
     }
   };
 
@@ -2137,8 +2222,8 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       } else {
         const last = this._refills().map((r) => r.kg).filter((kg) => kg != null).pop();
         const other = last != null && !BAGS.includes(last);
-        this._panel.day = "today";
-        this._panel.amount = other ? "other" : last ?? 25;
+        this._form.day = "today";
+        this._form.amount = other ? "other" : last ?? 25;
         this._form.kg = other ? this._inputNumber(last, 2) : "";
         this._form.date = this._daysAgo(2);
       }
@@ -2164,26 +2249,47 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       <button class="round form-save" style="background:${GREEN}" title="${esc(t.save)}" aria-label="${esc(t.save)}">${svgIcon(CHECK, "#fff")}</button></div>`;
     },
     // --- water meter ------------------------------------------------------
+    // Every part has its place: picture, input, then the slot with a note and
+    // either the comparison, the number keys or the buttons for a new photo
     _meterForm() {
       const t = this._t;
-      const { shown } = this._panel;
-      const photo = this._meterType() ? this._photoHead() : "";
-      if (photo && this._photo?.state === "reading") return photo;
+      const photo = this._photo;
+      const reading = photo?.state === "reading";
+      const field = `<div class="field">${reading ? `<input type="text" disabled placeholder="…" aria-label="${esc(t.meter_reading)}">` : `<input data-form="meter" class="${photo?.unsure ? "check" : ""}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}">`}<span>m³</span></div>`;
+      const note = `<div class="formnote" role="status"></div>`;
+      if (photo) return `${this._photoPicture()}${field}<div class="slot">${note}${this._photoTools() || this._meterRows()}</div>${this._formButtons()}`;
       const log = this._state("water_meter")?.attributes?.adjustments || [];
-      const age = this._photoRows();
-      const rows = shown == null && !age ? "" : `<ul class="list plain">${age}${shown == null ? "" : `
-        <li><span>${esc(t.meter_shown)}</span><span>${esc(`${this._number(shown, 3)} m³`)}</span></li>
-        <li><span>${esc(t.meter_diff)}</span><b class="diff"></b></li>`}</ul>`;
-      const old = log.length && !this._photo ? `<div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
+      const old = log.length ? `<div class="log"><div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
         const dev = typeof a.deviation_m3 === "number" ? ` <span class="dim">${esc(this._signed(a.deviation_m3, 3))}</span>` : "";
         return `<li><span>${esc(this._formatDate(a.time))}</span><span>${esc(`${this._number(a.entered_m3, 3)} m³`)}${dev}</span></li>`;
-      }).join("")}</ul>` : "";
-      return `${photo}<div class="field"><input data-form="meter" class="${this._photo?.unsure ? "check" : ""}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}"><span>m³</span></div>
-      ${this._photoNote() || (this._photo ? "" : `<div class="todonote center">${esc(t.meter_help)}</div>`)}
-      ${this._photoAgeWarning()}${rows}<div class="ask warn form-warn" hidden>${esc(t.meter_warn)}</div>${this._formButtons()}${old}`;
+      }).join("")}</ul></div>` : "";
+      return `${this._meterType() ? this._photoButtons(t.photo_take) + `<div class="todonote center">${esc(t.photo_or_type)}</div>` : ""}${field}${note}${this._meterRows()}${old}${this._formButtons()}`;
+    },
+    // Two rows: what the card shows and the difference; for an older photo the
+    // water used since then and the reading now
+    _meterRows() {
+      const t = this._t;
+      const { shown } = this._panel;
+      const p = this._photo;
+      const old = p?.state === "done" && p.time;
+      const row2 = (label, value) => `<li><span>${esc(label)}</span>${value}</li>`;
+      const rows = [];
+      if (old) rows.push(p.since == null ? row2(t.photo_time, `<span>${esc(this._formatDate(p.time))}</span>`) : row2(t.photo_since.replace("{d}", this._formatDate(p.time)), `<span>${esc(`+${this._number(p.since, 3)} m³`)}</span>`));
+      else if (shown != null) rows.push(row2(t.meter_shown, `<span>${esc(`${this._number(shown, 3)} m³`)}</span>`));
+      if (old && p.since != null) rows.push(row2(t.photo_now, `<span><span class="now"></span>${shown == null ? "" : ` <b class="diff short"></b>`}</span>`));
+      else if (shown != null) rows.push(row2(t.meter_diff, `<b class="diff"></b>`));
+      return rows.length ? `<ul class="list plain">${rows.join("")}</ul>` : "";
+    },
+    // The one note below the input: { text, warn }, the most important first
+    _meterNote(far) {
+      const t = this._t;
+      if (this._photo?.chosen != null) return { text: t.photo_correct };
+      if (far) return { text: t.meter_warn, warn: true };
+      return this._photoNote() || { text: t.meter_help };
     },
     // Reading to save: as entered, plus the water used since the photo
     _meterNow() {
+      if (this._photo?.state === "reading") return null;
       const value = this._parseNumber(this._form.meter);
       const since = this._sincePhoto();
       return value == null || !since ? value : Math.round((value + since) * 1e3) / 1e3;
@@ -2243,42 +2349,56 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     },
     // What the form says: ISO day and amount, null while it is not valid
     _refillEntry() {
-      const { day, amount } = this._panel;
+      const { day, amount } = this._form;
       const iso = day === "today" ? this._today : day === "yesterday" ? this._daysAgo(1) : this._form.date;
       const kg = amount === "other" ? this._parseNumber(this._form.kg) : amount;
       const valid = /^\d{4}-\d{2}-\d{2}$/.test(iso || "") && iso <= this._today && kg != null && kg >= 0.1 && kg <= 100;
       return valid ? { iso, kg } : null;
     },
+    // The date and any other amount are entered right in their button. What is
+    // chosen is only shown by _syncChips: drawing the window again would close
+    // the calendar of the phone
     _refillForm() {
       const t = this._t;
-      const { day, amount } = this._panel;
-      const chips = (name, list, value) => `<div class="chips" role="group">${list.map(([v, label]) => `<button data-${name}="${v}" class="${v === value ? "on" : ""}" aria-pressed="${v === value}">${esc(label)}</button>`).join("")}</div>`;
+      const button = (name, value, label) => `<button data-${name}="${value}">${esc(label)}</button>`;
       return `<div class="label">${esc(t.refill_when)}</div>
-      ${chips("day", [["today", t.today], ["yesterday", t.yesterday], ["date", t.refill_date]], day)}
-      ${day === "date" ? `<div class="field small"><input data-form="date" type="date" max="${this._today}" aria-label="${esc(t.refill_when)}"></div>` : ""}
+      <div class="chips" role="group">${button("day", "today", t.today)}${button("day", "yesterday", t.yesterday)}<label class="chip"><span class="date"></span><input data-day="date" data-form="date" type="date" max="${this._today}" aria-label="${esc(t.refill_date)}"></label></div>
       <div class="label">${esc(t.refill_amount)}</div>
-      ${chips("amount", [...BAGS.map((kg) => [kg, `${kg} kg`]), ["other", t.refill_other]], amount)}
-      ${amount === "other" ? `<div class="field small"><input data-form="kg" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.refill_amount)}"><span>kg</span></div>` : ""}
-      <div class="note center"><span>${esc(t.refill_note)}</span><br><span class="lasts"></span></div>
+      <div class="chips" role="group">${BAGS.map((kg) => button("amount", kg, `${kg} kg`)).join("")}<label class="chip"><input data-amount="other" data-form="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(t.refill_other)}" aria-label="${esc(t.refill_other)}"><span class="unit">kg</span></label></div>
+      <div class="note center"><div>${esc(t.refill_note)}</div><div class="lasts"></div></div>
       ${this._formButtons()}`;
+    },
+    _syncChips() {
+      const root = this.shadowRoot;
+      const { day, amount, date, kg } = this._form;
+      for (const [name, value] of [["day", day], ["amount", String(amount)]]) {
+        root.querySelectorAll(`[data-${name}]`).forEach((el) => {
+          const on = el.dataset[name] === value;
+          (el.closest(".chip") || el).classList.toggle("on", on);
+          if (el.localName === "button") el.setAttribute("aria-pressed", on);
+        });
+      }
+      const picked = day === "date" && /^\d{4}-\d{2}-\d{2}$/.test(date || "");
+      root.querySelector(".chip .date").textContent = picked ? `${new Intl.DateTimeFormat(this._locale, { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(date))} ▾` : this._t.refill_date;
+      root.querySelector(".chip .unit").hidden = !kg;
     },
     // Stock after the refill in the form
     _refillPreview(entry) {
       const [y, m, d] = entry.iso.split("-").map(Number);
       const time = entry.iso === this._today ? /* @__PURE__ */ new Date() : new Date(Date.UTC(y, m - 1, d, 11));
-      const list = this._refills().map((r) => ({ ...r }));
-      const same = [...list].reverse().find((r) => {
+      const list2 = this._refills().map((r) => ({ ...r }));
+      const same = [...list2].reverse().find((r) => {
         const day = this._iso(new Date(r.time));
         return r.detected && r.kg == null && day >= isoDay(y, m - 1, d - 1) && day <= isoDay(y, m - 1, d + 3);
       });
       if (same) same.kg = entry.kg;
-      else list.push({ time: time.toISOString(), kg: entry.kg });
-      return this._saltStock(list.sort((a, b) => new Date(a.time) - new Date(b.time)));
+      else list2.push({ time: time.toISOString(), kg: entry.kg });
+      return this._saltStock(list2.sort((a, b) => new Date(a.time) - new Date(b.time)));
     },
     // --- both -------------------------------------------------------------
     _formValid() {
       if (this._panel.kind === "refill") return !!this._refillEntry();
-      const value = this._parseNumber(this._form.meter);
+      const value = this._meterNow();
       return value != null && value <= 99999999;
     },
     // Results next to the input, updated while typing
@@ -2289,6 +2409,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       if (!save) return;
       save.disabled = !!this._saving || !this._formValid();
       if (this._panel.kind === "refill") {
+        this._syncChips();
         const entry = this._refillEntry();
         const lasts = entry ? this._saltLasts(this._refillPreview(entry)) : "";
         root.querySelector(".lasts").textContent = lasts ? t.refill_lasts.replace("{v}", lasts) : "";
@@ -2298,14 +2419,18 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       const now = root.querySelector(".now");
       if (now) now.textContent = value == null ? "–" : `${this._number(value, 3)} m³`;
       const far = this._meterFar(value);
-      const input = root.querySelector('[data-form="meter"]');
-      input.classList.toggle("far", far);
-      root.querySelector(".form-warn").hidden = !far;
+      root.querySelector('[data-form="meter"]')?.classList.toggle("far", far);
+      const note = this._meterNote(far);
+      const line = root.querySelector(".formnote");
+      if (line.textContent !== note.text) line.textContent = note.text;
+      line.classList.toggle("warn", !!note.warn);
       const diff = root.querySelector(".diff");
       if (!diff) return;
       const delta = value == null ? null : value - this._panel.shown;
-      const liters = delta != null && Math.abs(delta) < 10 ? ` (${this._number(Math.abs(delta) * 1e3, 0)} L)` : "";
+      const near = delta != null && Math.abs(delta) < 10;
+      const liters = near ? ` (${this._number(Math.abs(delta) * 1e3, 0)} L)` : "";
       diff.textContent = delta == null ? "–" : `${this._signed(delta, 3)} m³${liters}`;
+      if (diff.classList.contains("short")) diff.textContent = delta == null ? "" : near ? `(${this._signed(delta * 1e3, 0)} L)` : `(${this._signed(delta, 1)} m³)`;
       diff.classList.toggle("far", far);
     },
     _bindForm() {
@@ -2331,6 +2456,8 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         el.value = this._form[el.dataset.form] || "";
         el.addEventListener("input", () => {
           this._form[el.dataset.form] = el.value;
+          if (el.dataset.day) this._form.day = el.dataset.day;
+          if (el.dataset.amount) this._form.amount = el.dataset.amount;
           this._syncForm();
         });
         el.addEventListener("focus", () => el.type === "text" && el.select());
@@ -2342,9 +2469,14 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         root.querySelectorAll(`[data-${name}]`).forEach((el) => {
           el.addEventListener("click", () => {
             const value = el.dataset[name];
-            this._panel = { ...this._panel, [name]: BAGS.includes(Number(value)) ? Number(value) : value };
-            this._update();
-            if (value === "other") root.querySelector('[data-form="kg"]')?.focus();
+            this._form[name] = BAGS.includes(Number(value)) ? Number(value) : value;
+            if (el.type === "date" && window.matchMedia("(pointer: fine)").matches) {
+              try {
+                el.showPicker();
+              } catch {
+              }
+            }
+            this._syncForm();
           });
         });
       }
@@ -2437,7 +2569,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._update();
     },
     async _loadReader(id) {
-      const version = `?v=${"0.5.1"}`;
+      const version = `?v=${"0.6.0"}`;
       const [reader, answer] = await Promise.all([import(`${METER_URL}/reader.js${version}`), fetch(`${METER_URL}/types/${id}.json${version}`)]);
       if (!answer.ok) throw new Error(`meter type ${id}: ${answer.status}`);
       return { reader, type: await answer.json() };
@@ -2546,30 +2678,24 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       return `<div class="photo-buttons"><button class="pill soft photo-take">${svgIcon(CAMERA, DARK_GREEN, 20)}<span>${esc(label)}</span></button>
       <button class="round soft photo-choose" title="${esc(t.photo_choose)}" aria-label="${esc(t.photo_choose)}">${svgIcon(PICTURE, DARK_GREEN, 20)}</button></div>`;
     },
-    // Above the input field
-    _photoHead() {
+    // The picture above the input: the photo, straightened and marked once it
+    // was read
+    _photoPicture() {
       const t = this._t;
       const p = this._photo;
-      const or = `<div class="todonote center">${esc(t.photo_or_type)}</div>`;
-      if (!p) return this._photoButtons(t.photo_take) + or;
-      if (p.state === "reading") {
-        return `<div class="photo source busy"><img src="${p.source}" alt=""><div class="busytext" role="status">${esc(t.photo_reading)}</div></div>
-        <div class="buttons"><button class="round form-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button></div>`;
+      if (p.state !== "done") {
+        const picture = p.reason === "file" ? svgIcon(PICTURE, "#9aa7b3", 56) : `<img src="${p.source}" alt="">`;
+        return `<div class="photo source${p.state === "reading" ? " busy" : ""}">${picture}</div>`;
       }
-      if (p.state === "failed") {
-        const factor = p.dial ? `×${this._inputNumber(p.dial, 4)}` : "";
-        const why = { dial: factor ? t.photo_dial.replace("{d}", factor) : t.photo_dials, none: t.photo_none, file: t.photo_file, load: t.photo_load }[p.reason];
-        return `${p.reason === "file" ? "" : `<div class="photo source"><img src="${p.source}" alt=""></div>`}
-        <div class="ask warn">${esc(why)}</div>${this._photoButtons(t.photo_again)}${or}`;
-      }
-      return `<div class="photo" style="aspect-ratio:${p.ratio.toFixed(3)}"><img src="${p.picture}" alt="">${this._photoMarks()}
-      <button class="round photo-take" title="${esc(t.photo_again)}" aria-label="${esc(t.photo_again)}">${svgIcon(CAMERA, DARK_GREEN, 20)}</button></div>${this._digitKeys()}`;
+      return `<div class="photo"><div class="shot" style="aspect-ratio:${p.ratio.toFixed(3)}"><img src="${p.picture}" alt="">${this._photoMarks()}</div>
+      <button class="round photo-take" title="${esc(t.photo_again)}" aria-label="${esc(t.photo_again)}">${svgIcon(CAMERA, DARK_GREEN, 20)}</button></div>`;
     },
-    // 0-9 for the chosen mark
-    _digitKeys() {
-      const { marks, chosen } = this._photo;
-      if (chosen == null) return "";
-      return `<div class="todonote center">${esc(this._t.photo_correct)}</div><div class="chips keys" role="group">${Array.from({ length: 10 }, (_, d) => `<button data-digit="${d}" class="${marks[chosen].digit === d ? "on" : ""}">${d}</button>`).join("")}</div>`;
+    // Instead of the comparison: another photo, or 0-9 for the chosen mark
+    _photoTools() {
+      const { state, marks, chosen } = this._photo;
+      if (state === "failed") return this._photoButtons(this._t.photo_again);
+      if (state !== "done" || chosen == null) return "";
+      return `<div class="chips keys" role="group">${Array.from({ length: 10 }, (_, d) => `<button data-digit="${d}" class="${marks[chosen].digit === d ? "on" : ""}">${d}</button>`).join("")}</div>`;
     },
     // What was read, next to the digit or dial it belongs to
     _photoMarks() {
@@ -2588,29 +2714,19 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       });
       return `<svg class="marks" viewBox="0 0 ${width} ${n(height)}">${shapes.join("")}</svg>`;
     },
-    // Below the input field, instead of the reading help
+    // Below the input: { text, warn }, null without a photo
     _photoNote() {
       const t = this._t;
       const p = this._photo;
-      if (p?.state !== "done") return "";
-      if (p.chosen != null) return "";
-      if (!p.unsure) return `<div class="todonote center">${esc(t.photo_done)}</div>`;
-      return `<div class="ask warn">${esc(p.filled ? t.photo_filled : t.photo_unsure)}</div>`;
-    },
-    // Rows for a photo that is not just taken: when, used since, reading now
-    _photoRows() {
-      const t = this._t;
-      const p = this._photo;
-      if (p?.state !== "done" || !p.time) return "";
-      const row = (label, value, cls = "") => `<li><span>${esc(label)}</span><span class="${cls}">${esc(value)}</span></li>`;
-      if (p.since == null) return row(t.photo_time, this._formatDate(p.time));
-      return row(t.photo_since.replace("{d}", this._formatDate(p.time)), `+${this._number(p.since, 3)} m³`) + row(t.photo_now, "", "now");
-    },
-    // The reading would be too low
-    _photoAgeWarning() {
-      const p = this._photo;
-      if (p?.state !== "done" || p.since != null) return "";
-      return `<div class="ask warn">${esc(p.time ? this._t.photo_since_unknown : this._t.photo_time_unknown)}</div>`;
+      if (!p) return null;
+      if (p.state === "reading") return { text: t.photo_reading };
+      if (p.state === "failed") {
+        const dial = p.dial ? t.photo_dial.replace("{d}", `×${this._inputNumber(p.dial, 4)}`) : t.photo_dials;
+        return { text: { dial, none: t.photo_none, file: t.photo_file, load: t.photo_load }[p.reason], warn: true };
+      }
+      if (p.since == null) return { text: p.time ? t.photo_since_unknown : t.photo_time_unknown, warn: true };
+      if (p.unsure) return { text: p.filled ? t.photo_filled : t.photo_unsure, warn: true };
+      return { text: t.photo_done };
     },
     _bindPhoto() {
       const root = this.shadowRoot;
