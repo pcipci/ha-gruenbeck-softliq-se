@@ -13,6 +13,10 @@ import { esc } from "../util.js";
 import { CAMERA, CROSS, PICTURE, svgIcon } from "../icons.js";
 
 const DARK_GREEN = "#2e6b1f";
+// The time of a photo is at the start of the file
+const HEADER = 256 * 1024;
+// Younger photos count as taken now
+const FRESH = 2 * 60000;
 const EXAMPLES = `${DOMAIN}_meter_digits`;
 
 export const photoMethods = {
@@ -35,7 +39,7 @@ export const photoMethods = {
     input.addEventListener("change", () => {
       const [file] = input.files;
       input.remove();
-      if (file && this._panel?.kind === "meteradjust") this._readPhoto(file);
+      if (file && this._panel?.kind === "meteradjust") this._readPhoto(file, camera);
     });
     this.shadowRoot.appendChild(input);
     input.click();
@@ -95,7 +99,47 @@ export const photoMethods = {
     this._setPhoto({ ...this._photo, marks, chosen: null, unsure: marks.some((m) => !m.sure), corrected: true });
   },
 
-  async _readPhoto(file) {
+  // Age of a photo: { time, since }. since: water in m³ used after it was
+  // taken, null if that is not known. time: null if the photo is just taken or
+  // does not say when
+  async _photoAge(file, reader, camera) {
+    const time = reader.photoTime(await file.slice(0, HEADER).arrayBuffer());
+    const age = time ? Date.now() - time.getTime() : null;
+    // Some apps open their pictures although the camera was asked for
+    if (age == null) return { time: null, since: camera && Date.now() - file.lastModified < FRESH ? 0 : null };
+    if (Math.abs(age) < FRESH) return { time: null, since: 0 };
+    return { time: time.toISOString(), since: age < 0 ? null : await this._waterSince(time) };
+  },
+
+  // From the recorded calculated consumption: details of the last days, for
+  // older photos the hourly statistics
+  async _waterSince(time) {
+    const id = this._entityId("calculated_water_consumption");
+    const now = this._num("calculated_water_consumption");
+    if (!id || now == null) return null;
+    const iso = (ms) => new Date(time.getTime() + ms).toISOString();
+    const hour = 3600000;
+    let then = null;
+    try {
+      const history = await this._hass.callWS({ type: "history/history_during_period", start_time: iso(0), end_time: iso(hour), entity_ids: [id], include_start_time_state: true, significant_changes_only: false, minimal_response: true, no_attributes: true });
+      then = (history?.[id] || []).map((h) => parseFloat(h.s)).find((v) => Number.isFinite(v)) ?? null;
+      if (then == null) {
+        const res = await this._hass.callWS({ type: "recorder/statistics_during_period", start_time: iso(-hour), end_time: iso(hour), statistic_ids: [id], period: "hour", types: ["state"] });
+        then = (res?.[id] || []).map((s) => s.state).find((v) => typeof v === "number") ?? null;
+      }
+    } catch (error) {
+      console.warn("Grünbeck card: consumption since the photo not known", error);
+    }
+    if (then == null || then > now) return null;
+    return (now - then) / (this._state("calculated_water_consumption").attributes.unit_of_measurement === "m³" ? 1 : 1000);
+  },
+
+  // Water to add to the reading of the photo in the window
+  _sincePhoto() {
+    return (this._photo?.state === "done" && this._photo.since) || 0;
+  },
+
+  async _readPhoto(file, camera = false) {
     this._dropPhoto();
     const source = URL.createObjectURL(file);
     const photo = { state: "reading", source };
@@ -107,10 +151,14 @@ export const photoMethods = {
       image.src = source;
       const id = this._meterType();
       const [{ reader, type }, examples] = await Promise.all([this._loadReader(id), this._loadExamples(), image.decode().catch(() => { throw new Error("photo"); })]);
+      const age = await this._photoAge(file, reader, camera);
       // Let the browser show the photo before the calculation starts
       await new Promise((resolve) => setTimeout(resolve, 60));
       if (gone()) return;
-      const result = reader.read(image, type, this._panel.shown, examples[id]);
+      // What the meter should have shown at that time
+      const { shown } = this._panel;
+      const known = shown == null ? null : Math.max(0, shown - (age.since || 0));
+      const result = reader.read(image, type, known, examples[id]);
       if (!result.ok) {
         this._setPhoto({ ...photo, state: "failed", reason: result.reason, dial: result.dial });
         return;
@@ -119,7 +167,7 @@ export const photoMethods = {
       if (gone()) return;
       this._form.meter = this._inputNumber(result.value, 3);
       const { marks, unsure, filled, picture } = result;
-      this._setPhoto({ ...photo, state: "done", picture: URL.createObjectURL(blob), ratio: picture.width / picture.height, marks, unsure, filled, reader, id, chosen: null });
+      this._setPhoto({ ...photo, state: "done", picture: URL.createObjectURL(blob), ratio: picture.width / picture.height, marks, unsure, filled, reader, id, chosen: null, ...age });
     } catch (error) {
       console.warn("Grünbeck card: photo not read", error);
       if (!gone()) this._setPhoto({ ...photo, state: "failed", reason: error.message === "photo" ? "file" : "load" });
@@ -190,6 +238,23 @@ export const photoMethods = {
     if (p.chosen != null) return "";
     if (!p.unsure) return `<div class="todonote center">${esc(t.photo_done)}</div>`;
     return `<div class="ask warn">${esc(p.filled ? t.photo_filled : t.photo_unsure)}</div>`;
+  },
+
+  // Rows for a photo that is not just taken: when, used since, reading now
+  _photoRows() {
+    const t = this._t;
+    const p = this._photo;
+    if (p?.state !== "done" || !p.time) return "";
+    const row = (label, value, cls = "") => `<li><span>${esc(label)}</span><span class="${cls}">${esc(value)}</span></li>`;
+    if (p.since == null) return row(t.photo_time, this._formatDate(p.time));
+    return row(t.photo_since.replace("{d}", this._formatDate(p.time)), `+${this._number(p.since, 3)} m³`) + row(t.photo_now, "", "now");
+  },
+
+  // The reading would be too low
+  _photoAgeWarning() {
+    const p = this._photo;
+    if (p?.state !== "done" || p.since != null) return "";
+    return `<div class="ask warn">${esc(p.time ? this._t.photo_since_unknown : this._t.photo_time_unknown)}</div>`;
   },
 
   _bindPhoto() {

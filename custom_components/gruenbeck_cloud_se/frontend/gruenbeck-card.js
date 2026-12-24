@@ -4,7 +4,7 @@
   var define_METER_TYPES_default = [{ id: "pipersberg-5-4", name: { en: "PIPERSBERG, 5 digits + 4 dials", de: "PIPERSBERG, 5 Ziffern + 4 Zeiger" } }];
 
   // src/constants.js
-  var CARD_VERSION = "0.5.0";
+  var CARD_VERSION = "0.5.1";
   var DOMAIN = "gruenbeck_cloud_se";
   var METER_TYPES = define_METER_TYPES_default;
   var METER_URL = `/${DOMAIN}/meter`;
@@ -232,9 +232,9 @@
     photo_again: "Neues Foto",
     photo_or_type: "oder Stand eintippen",
     photo_reading: "Zähler wird gelesen …",
-    photo_done: "Vom Foto gelesen. Bitte vergleichen. Zum Korrigieren eine Ziffer im Bild antippen.",
-    photo_filled: "Orange Ziffern waren nicht sicher lesbar und wurden aus dem bekannten Stand ergänzt. Bitte prüfen, Antippen korrigiert.",
-    photo_unsure: "Orange Ziffern waren nicht sicher lesbar. Bitte prüfen, Antippen korrigiert.",
+    photo_done: "Bitte vergleichen. Zum Korrigieren eine Ziffer im Bild antippen.",
+    photo_filled: "Orange Ziffern stammen aus dem bekannten Stand. Bitte prüfen, zum Korrigieren antippen.",
+    photo_unsure: "Orange Ziffern waren schlecht lesbar. Bitte prüfen, zum Korrigieren antippen.",
     photo_dial: "Der Zeiger {d} ist verdeckt. Bitte gerade von vorn fotografieren.",
     photo_dials: "Ein Zeiger ist verdeckt. Bitte gerade von vorn fotografieren.",
     photo_none: "Wasseruhr nicht erkannt. Bitte näher, scharf und gerade von vorn fotografieren.",
@@ -245,7 +245,12 @@
     meter_type_help: "Ist dein Zähler ausgewählt, kann der Stand beim Abgleichen vom Foto gelesen werden. Das Foto bleibt auf deinem Gerät.",
     group_meter: "Wasseruhr",
     photo_correct: "Welche Ziffer ist es?",
-    photo_mark: "Gelesen: {n}. Korrigieren"
+    photo_mark: "Gelesen: {n}. Korrigieren",
+    photo_time: "Foto aufgenommen",
+    photo_since: "Seit dem Foto ({d})",
+    photo_now: "Stand jetzt",
+    photo_time_unknown: "Aufnahmezeit unbekannt, das Foto zählt als gerade aufgenommen.",
+    photo_since_unknown: "Verbrauch seit dem Foto unbekannt. Bitte ein neues machen."
   };
 
   // src/i18n/en.json
@@ -441,9 +446,9 @@
     photo_again: "New photo",
     photo_or_type: "or type the reading",
     photo_reading: "Reading the meter …",
-    photo_done: "Read from the photo. Please compare. Tap a digit in the picture to correct it.",
-    photo_filled: "Orange digits were not clearly readable and were taken from the known reading. Please check, tap to correct.",
-    photo_unsure: "Orange digits were not clearly readable. Please check, tap to correct.",
+    photo_done: "Compare please. Tap a digit in the picture to correct it.",
+    photo_filled: "Orange digits come from the known reading. Please check, tap to correct.",
+    photo_unsure: "Orange digits were hard to read. Please check, tap to correct.",
     photo_dial: "The dial {d} is hidden. Please take the photo straight from the front.",
     photo_dials: "A dial is hidden. Please take the photo straight from the front.",
     photo_none: "Water meter not recognized. Please take the photo closer, sharp and straight from the front.",
@@ -454,7 +459,12 @@
     meter_type_help: "With your meter chosen, the reading can be taken from a photo when adjusting the water meter. The photo stays on your device.",
     group_meter: "Water meter",
     photo_correct: "Which digit is it?",
-    photo_mark: "Read: {n}. Correct"
+    photo_mark: "Read: {n}. Correct",
+    photo_time: "Photo taken",
+    photo_since: "Used since the photo ({d})",
+    photo_now: "Reading now",
+    photo_time_unknown: "Time of the photo unknown, it counts as just taken.",
+    photo_since_unknown: "Consumption since the photo unknown. Please take a new one."
   };
 
   // src/i18n/index.js
@@ -563,6 +573,7 @@
   .panel button.pill span { white-space: nowrap; }
   .panel button.pill:disabled { background: #c9d1d9 !important; color: #5b6478; cursor: default; }
   .panel button.pill.soft { background: #eef3f0; color: #2e6b1f; }
+  .panel .form-end { position: sticky; bottom: -14px; margin: 6px 0 -4px; padding: 8px 0 10px; background: #fff; box-shadow: 0 -6px 8px #fff; z-index: 1; }
   .panel .form-save:disabled { background: #c9d1d9 !important; cursor: default; }
   .panel .list.plain { margin-top: 8px; }
   .panel .far { color: #ef6c00; }
@@ -575,7 +586,7 @@
   .panel .field input[type="date"] { width: 170px; }
   .panel .photo-buttons { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
   .panel button.round.soft { background: #eef3f0; }
-  .panel .photo { position: relative; margin: 6px auto 8px; border-radius: 10px; overflow: hidden; background: #dfe4e8; max-width: 300px; }
+  .panel .photo { position: relative; margin: 6px auto 8px; border-radius: 10px; overflow: hidden; background: #dfe4e8; max-width: 272px; }
   .panel .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .panel .photo-take svg, .panel .photo-choose svg { width: 20px; height: 20px; flex: none; }
   .panel .photo.source img { height: 190px; object-fit: contain; }
@@ -2149,7 +2160,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     },
     _formButtons() {
       const t = this._t;
-      return `<div class="buttons"><button class="round form-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
+      return `<div class="buttons form-end"><button class="round form-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
       <button class="round form-save" style="background:${GREEN}" title="${esc(t.save)}" aria-label="${esc(t.save)}">${svgIcon(CHECK, "#fff")}</button></div>`;
     },
     // --- water meter ------------------------------------------------------
@@ -2159,16 +2170,23 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       const photo = this._meterType() ? this._photoHead() : "";
       if (photo && this._photo?.state === "reading") return photo;
       const log = this._state("water_meter")?.attributes?.adjustments || [];
-      const rows = shown == null ? "" : `<ul class="list plain">
+      const age = this._photoRows();
+      const rows = shown == null && !age ? "" : `<ul class="list plain">${age}${shown == null ? "" : `
         <li><span>${esc(t.meter_shown)}</span><span>${esc(`${this._number(shown, 3)} m³`)}</span></li>
-        <li><span>${esc(t.meter_diff)}</span><b class="diff"></b></li></ul>`;
+        <li><span>${esc(t.meter_diff)}</span><b class="diff"></b></li>`}</ul>`;
       const old = log.length && !this._photo ? `<div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
         const dev = typeof a.deviation_m3 === "number" ? ` <span class="dim">${esc(this._signed(a.deviation_m3, 3))}</span>` : "";
         return `<li><span>${esc(this._formatDate(a.time))}</span><span>${esc(`${this._number(a.entered_m3, 3)} m³`)}${dev}</span></li>`;
       }).join("")}</ul>` : "";
       return `${photo}<div class="field"><input data-form="meter" class="${this._photo?.unsure ? "check" : ""}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}"><span>m³</span></div>
       ${this._photoNote() || (this._photo ? "" : `<div class="todonote center">${esc(t.meter_help)}</div>`)}
-      ${rows}<div class="ask warn form-warn" hidden>${esc(t.meter_warn)}</div>${this._formButtons()}${old}`;
+      ${this._photoAgeWarning()}${rows}<div class="ask warn form-warn" hidden>${esc(t.meter_warn)}</div>${this._formButtons()}${old}`;
+    },
+    // Reading to save: as entered, plus the water used since the photo
+    _meterNow() {
+      const value = this._parseNumber(this._form.meter);
+      const since = this._sincePhoto();
+      return value == null || !since ? value : Math.round((value + since) * 1e3) / 1e3;
     },
     _signed(value, digits) {
       return `${value > 0 ? "+" : ""}${this._number(value, digits)}`;
@@ -2276,7 +2294,9 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         root.querySelector(".lasts").textContent = lasts ? t.refill_lasts.replace("{v}", lasts) : "";
         return;
       }
-      const value = this._parseNumber(this._form.meter);
+      const value = this._meterNow();
+      const now = root.querySelector(".now");
+      if (now) now.textContent = value == null ? "–" : `${this._number(value, 3)} m³`;
       const far = this._meterFar(value);
       const input = root.querySelector('[data-form="meter"]');
       input.classList.toggle("far", far);
@@ -2352,7 +2372,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       if (!this._formValid()) return;
       const panel = this._panel;
       if (panel.kind === "meteradjust") {
-        const value = this._parseNumber(this._form.meter);
+        const value = this._meterNow();
         const done = await this._run(() => this._hass.callService("number", "set_value", { entity_id: this._entityId("water_meter_adjust"), value }));
         if (!done) return;
         this._learnDigits();
@@ -2377,6 +2397,8 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
 
   // src/methods/photo.js
   var DARK_GREEN = "#2e6b1f";
+  var HEADER = 256 * 1024;
+  var FRESH = 2 * 6e4;
   var EXAMPLES = `${DOMAIN}_meter_digits`;
   var photoMethods = {
     // Id of the chosen meter type, null for typing only
@@ -2397,7 +2419,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       input.addEventListener("change", () => {
         const [file] = input.files;
         input.remove();
-        if (file && this._panel?.kind === "meteradjust") this._readPhoto(file);
+        if (file && this._panel?.kind === "meteradjust") this._readPhoto(file, camera);
       });
       this.shadowRoot.appendChild(input);
       input.click();
@@ -2415,7 +2437,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._update();
     },
     async _loadReader(id) {
-      const version = `?v=${"0.5.0"}`;
+      const version = `?v=${"0.5.1"}`;
       const [reader, answer] = await Promise.all([import(`${METER_URL}/reader.js${version}`), fetch(`${METER_URL}/types/${id}.json${version}`)]);
       if (!answer.ok) throw new Error(`meter type ${id}: ${answer.status}`);
       return { reader, type: await answer.json() };
@@ -2449,7 +2471,43 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._form.meter = this._inputNumber(reader.valueOf(marks), 3);
       this._setPhoto({ ...this._photo, marks, chosen: null, unsure: marks.some((m) => !m.sure), corrected: true });
     },
-    async _readPhoto(file) {
+    // Age of a photo: { time, since }. since: water in m³ used after it was
+    // taken, null if that is not known. time: null if the photo is just taken or
+    // does not say when
+    async _photoAge(file, reader, camera) {
+      const time = reader.photoTime(await file.slice(0, HEADER).arrayBuffer());
+      const age = time ? Date.now() - time.getTime() : null;
+      if (age == null) return { time: null, since: camera && Date.now() - file.lastModified < FRESH ? 0 : null };
+      if (Math.abs(age) < FRESH) return { time: null, since: 0 };
+      return { time: time.toISOString(), since: age < 0 ? null : await this._waterSince(time) };
+    },
+    // From the recorded calculated consumption: details of the last days, for
+    // older photos the hourly statistics
+    async _waterSince(time) {
+      const id = this._entityId("calculated_water_consumption");
+      const now = this._num("calculated_water_consumption");
+      if (!id || now == null) return null;
+      const iso = (ms) => new Date(time.getTime() + ms).toISOString();
+      const hour = 36e5;
+      let then = null;
+      try {
+        const history2 = await this._hass.callWS({ type: "history/history_during_period", start_time: iso(0), end_time: iso(hour), entity_ids: [id], include_start_time_state: true, significant_changes_only: false, minimal_response: true, no_attributes: true });
+        then = (history2?.[id] || []).map((h) => parseFloat(h.s)).find((v) => Number.isFinite(v)) ?? null;
+        if (then == null) {
+          const res = await this._hass.callWS({ type: "recorder/statistics_during_period", start_time: iso(-hour), end_time: iso(hour), statistic_ids: [id], period: "hour", types: ["state"] });
+          then = (res?.[id] || []).map((s) => s.state).find((v) => typeof v === "number") ?? null;
+        }
+      } catch (error) {
+        console.warn("Grünbeck card: consumption since the photo not known", error);
+      }
+      if (then == null || then > now) return null;
+      return (now - then) / (this._state("calculated_water_consumption").attributes.unit_of_measurement === "m³" ? 1 : 1e3);
+    },
+    // Water to add to the reading of the photo in the window
+    _sincePhoto() {
+      return this._photo?.state === "done" && this._photo.since || 0;
+    },
+    async _readPhoto(file, camera = false) {
       this._dropPhoto();
       const source = URL.createObjectURL(file);
       const photo = { state: "reading", source };
@@ -2462,9 +2520,12 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         const [{ reader, type }, examples] = await Promise.all([this._loadReader(id), this._loadExamples(), image.decode().catch(() => {
           throw new Error("photo");
         })]);
+        const age = await this._photoAge(file, reader, camera);
         await new Promise((resolve) => setTimeout(resolve, 60));
         if (gone()) return;
-        const result = reader.read(image, type, this._panel.shown, examples[id]);
+        const { shown } = this._panel;
+        const known = shown == null ? null : Math.max(0, shown - (age.since || 0));
+        const result = reader.read(image, type, known, examples[id]);
         if (!result.ok) {
           this._setPhoto({ ...photo, state: "failed", reason: result.reason, dial: result.dial });
           return;
@@ -2473,7 +2534,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         if (gone()) return;
         this._form.meter = this._inputNumber(result.value, 3);
         const { marks, unsure, filled, picture } = result;
-        this._setPhoto({ ...photo, state: "done", picture: URL.createObjectURL(blob), ratio: picture.width / picture.height, marks, unsure, filled, reader, id, chosen: null });
+        this._setPhoto({ ...photo, state: "done", picture: URL.createObjectURL(blob), ratio: picture.width / picture.height, marks, unsure, filled, reader, id, chosen: null, ...age });
       } catch (error) {
         console.warn("Grünbeck card: photo not read", error);
         if (!gone()) this._setPhoto({ ...photo, state: "failed", reason: error.message === "photo" ? "file" : "load" });
@@ -2535,6 +2596,21 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       if (p.chosen != null) return "";
       if (!p.unsure) return `<div class="todonote center">${esc(t.photo_done)}</div>`;
       return `<div class="ask warn">${esc(p.filled ? t.photo_filled : t.photo_unsure)}</div>`;
+    },
+    // Rows for a photo that is not just taken: when, used since, reading now
+    _photoRows() {
+      const t = this._t;
+      const p = this._photo;
+      if (p?.state !== "done" || !p.time) return "";
+      const row = (label, value, cls = "") => `<li><span>${esc(label)}</span><span class="${cls}">${esc(value)}</span></li>`;
+      if (p.since == null) return row(t.photo_time, this._formatDate(p.time));
+      return row(t.photo_since.replace("{d}", this._formatDate(p.time)), `+${this._number(p.since, 3)} m³`) + row(t.photo_now, "", "now");
+    },
+    // The reading would be too low
+    _photoAgeWarning() {
+      const p = this._photo;
+      if (p?.state !== "done" || p.since != null) return "";
+      return `<div class="ask warn">${esc(p.time ? this._t.photo_since_unknown : this._t.photo_time_unknown)}</div>`;
     },
     _bindPhoto() {
       const root = this.shadowRoot;

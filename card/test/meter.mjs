@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 import { existsSync, readFileSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
 import path from "path";
+import { photoTime } from "../src/meter/exif.js";
 import { learn } from "../src/meter/learn.js";
 import { combine, dialDigits } from "../src/meter/value.js";
 
@@ -38,6 +39,31 @@ const old = [{ digit: 1, shape: "a" }, { digit: 2, shape: "b" }, { digit: 2, sha
 check("learning: keeps three per digit", learn(old, [mark(7, 2)]).map((e) => e.shape).join() === "a,c,d,new72", learn(old, [mark(7, 2)]));
 check("learning: drops the example that was wrong", learn(old, [mark(1, 7, { example: "a" })]).map((e) => e.shape).join() === "b,c,d,new17");
 check("learning: nothing from hidden digits, dials and unchanged digits", learn(old, [mark(7, 2, { likeness: Array(10).fill(0.2) }), mark(7, 2, { kind: "dial" }), mark(7, 2, { corrected: false })]).length === 4);
+
+// JPEG header with an EXIF date like a camera writes it
+const exif = (date, zone, le = true) => {
+  const b = new DataView(new ArrayBuffer(140));
+  const text = (at, s) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
+  const tag = (at, id, type, size, value) => { b.setUint16(at, id, le); b.setUint16(at + 2, type, le); b.setUint32(at + 4, size, le); b.setUint32(at + 8, value, le); };
+  b.setUint32(0, 0xffd8ffe1);
+  b.setUint16(4, 134);
+  text(6, "Exif");
+  const T = 12;
+  b.setUint16(T, le ? 0x4949 : 0x4d4d);
+  b.setUint16(T + 2, 42, le);
+  b.setUint32(T + 4, 8, le);
+  b.setUint16(T + 8, 1, le);
+  tag(T + 10, 0x8769, 4, 1, 30);
+  b.setUint16(T + 30, 2, le);
+  tag(T + 32, 0x9003, 2, 20, 60);
+  tag(T + 44, 0x9011, 2, 7, 82);
+  text(T + 60, date);
+  text(T + 82, zone);
+  return b.buffer;
+};
+check("photo time with time zone", ["2026:12:24 12:07:33"].every((d) => [true, false].every((le) => photoTime(exif(d, "+01:00", le))?.toISOString() === "2026-12-24T11:07:33.000Z")));
+check("photo time without time zone: that of the device", photoTime(exif("2026:12:24 12:07:33", ""))?.getTime() === new Date(2026, 11, 24, 12, 7, 33).getTime());
+check("no photo time: none, empty, cut off", [new ArrayBuffer(0), new ArrayBuffer(50), exif("2026:12:24 12:07:33", "").slice(0, 60), exif("0000:00:00 00:00:00", "")].every((b) => photoTime(b) === null));
 
 // --- pictures -----------------------------------------------------------
 const browser = await chromium.launch();
@@ -200,6 +226,48 @@ const rest = await page.evaluate(async () => {
 });
 check("photo: hidden dial, broken file, cancel, close", rest.hidden.includes("×0,1 ") && rest.typing && rest.file.includes("nicht öffnen") && rest.cancelled && rest.closed, rest);
 
+// Older photos: the water used since then is added
+const utc = (ms) => new Date(Date.now() - ms).toISOString().slice(0, 19).replace("T", " ").replaceAll("-", ":");
+const header = (ms) => [...new Uint8Array(exif(utc(ms), "+00:00"))].slice(0, 138);
+const ages = await page.evaluate(async ([old, fresh, future]) => {
+  const bytes = new Uint8Array(await (await photo(412.3567)).arrayBuffer());
+  const file = (head, more) => new File([new Uint8Array(head), bytes.slice(2)], "a.jpg", { type: "image/jpeg", ...more });
+  const callWS = hass.callWS;
+  const id = card._entityId("calculated_water_consumption");
+  const now = card._num("calculated_water_consumption");
+  const out = {};
+  const look = async (name, blob, camera, history, statistics) => {
+    const asked = [];
+    hass.callWS = async (msg) => {
+      if (msg.type.startsWith("history/")) { asked.push("h"); return history ? { [id]: history } : {}; }
+      if (msg.type === "recorder/statistics_during_period" && msg.types[0] === "state" && msg.period === "hour") { asked.push("s"); return statistics ? { [id]: statistics } : {}; }
+      return callWS(msg);
+    };
+    const calls = [];
+    hass.callService = async (...a) => calls.push(a);
+    card._openForm("meteradjust");
+    await card._readPhoto(blob, camera);
+    const r = { asked: asked.join(""), input: shown(), now: root.querySelector(".now")?.textContent, rows: root.querySelectorAll(".list.plain li").length, warn: root.querySelector(".ask.warn:not([hidden])")?.textContent || "" };
+    root.querySelector(".form-save").click();
+    await until(() => !card._panel);
+    out[name] = { ...r, saved: calls[0]?.[2].value };
+  };
+  await look("history", file(old), false, [{ s: "unavailable" }, { s: String(now - 52) }, { s: String(now - 10) }]);
+  await look("statistics", file(old), false, null, [{ state: now - 40 }]);
+  await look("missing", file(old), false);
+  await look("fresh", file(fresh), false);
+  await look("future", file(future), false);
+  await look("camera", new File([bytes], "a.jpg", { type: "image/jpeg" }), true);
+  await look("chosen", new File([bytes], "a.jpg", { type: "image/jpeg" }), false);
+  hass.callWS = callWS;
+  return out;
+}, [header(3 * 3600000), header(20000), header(-3600000)]);
+check("older photo: use since then from the history", ages.history.asked === "h" && ages.history.input === "412,357" && ages.history.now === "412,409 m³" && ages.history.rows === 4 && ages.history.saved === 412.409 && !ages.history.warn, ages.history);
+check("older photo: from the statistics", ages.statistics.asked === "hs" && ages.statistics.saved === 412.397, ages.statistics);
+check("older photo: use not known, warning", ages.missing.warn.includes("Verbrauch seit dem Foto unbekannt") && ages.missing.saved === 412.357, ages.missing);
+check("fresh photo or camera: nothing to add", [ages.fresh, ages.camera].every((a) => !a.asked && !a.warn && !a.now && a.saved === 412.357), ages);
+check("time in the future or missing: warning", ages.future.warn.includes("Verbrauch seit dem Foto unbekannt") && ages.chosen.warn.includes("Aufnahmezeit unbekannt"), ages);
+
 for (const width of [280, 320, 500]) {
   const bad = await page.evaluate(async (width) => {
     document.getElementById("stage").style.width = `${width}px`;
@@ -210,6 +278,10 @@ for (const width of [280, 320, 500]) {
       const outer = root.querySelector("ha-card").getBoundingClientRect();
       const box = panel.getBoundingClientRect();
       if (box.top < outer.top || box.bottom > outer.bottom || panel.scrollWidth > panel.clientWidth) out.push(name);
+      // Save and cancel stay in sight without scrolling
+      panel.scrollTop = 0;
+      const end = root.querySelector(".form-cancel").getBoundingClientRect();
+      if (end.bottom > box.bottom || end.top < box.top) out.push(`${name}: buttons`);
     };
     card._openForm("meteradjust");
     look("start");
@@ -221,6 +293,8 @@ for (const width of [280, 320, 500]) {
       if (cover !== null) continue;
       card._chooseMark(1);
       look("keys");
+      card._setPhoto({ ...card._photo, chosen: null, time: new Date(Date.now() - 1e7).toISOString(), since: 0.05, unsure: true });
+      look("older");
     }
     card._closePanel();
     return out;

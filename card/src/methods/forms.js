@@ -65,7 +65,7 @@ export const formMethods = {
 
   _formButtons() {
     const t = this._t;
-    return `<div class="buttons"><button class="round form-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
+    return `<div class="buttons form-end"><button class="round form-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button>
       <button class="round form-save" style="background:${GREEN}" title="${esc(t.save)}" aria-label="${esc(t.save)}">${svgIcon(CHECK, "#fff")}</button></div>`;
   },
 
@@ -76,16 +76,24 @@ export const formMethods = {
     const photo = this._meterType() ? this._photoHead() : "";
     if (photo && this._photo?.state === "reading") return photo;
     const log = this._state("water_meter")?.attributes?.adjustments || [];
-    const rows = shown == null ? "" : `<ul class="list plain">
+    const age = this._photoRows();
+    const rows = shown == null && !age ? "" : `<ul class="list plain">${age}${shown == null ? "" : `
         <li><span>${esc(t.meter_shown)}</span><span>${esc(`${this._number(shown, 3)} m³`)}</span></li>
-        <li><span>${esc(t.meter_diff)}</span><b class="diff"></b></li></ul>`;
+        <li><span>${esc(t.meter_diff)}</span><b class="diff"></b></li>`}</ul>`;
     const old = log.length && !this._photo ? `<div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
       const dev = typeof a.deviation_m3 === "number" ? ` <span class="dim">${esc(this._signed(a.deviation_m3, 3))}</span>` : "";
       return `<li><span>${esc(this._formatDate(a.time))}</span><span>${esc(`${this._number(a.entered_m3, 3)} m³`)}${dev}</span></li>`;
     }).join("")}</ul>` : "";
     return `${photo}<div class="field"><input data-form="meter" class="${this._photo?.unsure ? "check" : ""}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}"><span>m³</span></div>
       ${this._photoNote() || (this._photo ? "" : `<div class="todonote center">${esc(t.meter_help)}</div>`)}
-      ${rows}<div class="ask warn form-warn" hidden>${esc(t.meter_warn)}</div>${this._formButtons()}${old}`;
+      ${this._photoAgeWarning()}${rows}<div class="ask warn form-warn" hidden>${esc(t.meter_warn)}</div>${this._formButtons()}${old}`;
+  },
+
+  // Reading to save: as entered, plus the water used since the photo
+  _meterNow() {
+    const value = this._parseNumber(this._form.meter);
+    const since = this._sincePhoto();
+    return value == null || !since ? value : Math.round((value + since) * 1000) / 1000;
   },
 
   _signed(value, digits) {
@@ -206,7 +214,9 @@ export const formMethods = {
       root.querySelector(".lasts").textContent = lasts ? t.refill_lasts.replace("{v}", lasts) : "";
       return;
     }
-    const value = this._parseNumber(this._form.meter);
+    const value = this._meterNow();
+    const now = root.querySelector(".now");
+    if (now) now.textContent = value == null ? "–" : `${this._number(value, 3)} m³`;
     const far = this._meterFar(value);
     const input = root.querySelector('[data-form="meter"]');
     input.classList.toggle("far", far);
@@ -286,7 +296,7 @@ export const formMethods = {
     if (!this._formValid()) return;
     const panel = this._panel;
     if (panel.kind === "meteradjust") {
-      const value = this._parseNumber(this._form.meter);
+      const value = this._meterNow();
       const done = await this._run(() => this._hass.callService("number", "set_value", { entity_id: this._entityId("water_meter_adjust"), value }));
       if (!done) return;
       this._learnDigits();

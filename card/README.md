@@ -41,6 +41,7 @@ Start with `src/card.js`, it is the card itself and only a few lines per step. E
 | `src/meter/index.js` | Photo reader, built separately: photo in, reading out |
 | `src/meter/dials.js` | Finds the meter by its pointers and reads them |
 | `src/meter/digits.js`, `glyphs.js` | Reads the number rolls, shapes of the digits |
+| `src/meter/exif.js` | When the photo was taken |
 | `src/meter/value.js`, `learn.js` | From digits to the reading, examples from corrections |
 | `src/meter/types/*.json` | One file per water meter |
 

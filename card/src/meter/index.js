@@ -14,6 +14,7 @@ import { readDigits } from "./digits.js";
 import { searchImage, straighten } from "./image.js";
 import { combine, dialDigits, toValue } from "./value.js";
 
+export { photoTime } from "./exif.js";
 export { learn } from "./learn.js";
 
 const PICTURE_WIDTH = 720;

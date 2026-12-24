@@ -60,6 +60,7 @@ The water charts show the calculated consumption. The average over 30 days on th
 
 * **Orange** digits were not clearly readable. If the rest agrees with the known reading, they are filled from it.
 * **Tap a digit or dial** in the picture and choose the right number to correct it. The reading below follows.
+* **Older photos** work as well: the card reads from the photo when it was taken, adds the water used since then (from the history of *Calculated water consumption*) and shows it as *Used since the photo*. If the photo contains no time, it counts as just taken and the card says so.
 * **Best photo**: straight from the front, sharp, the whole dial visible. Rotation does not matter. Seen from the side, the ring of the meter hides a dial; the card then asks for a new photo.
 
 **What is stored.** The photo is processed in your browser, it is neither uploaded nor stored. When you correct a digit and save, a tiny grey cut-out of that digit (17 × 30 pixels, at most three per number) is kept as an example for the next photo. It is in the internal storage of your Home Assistant (user data of your user), not in a public folder, stays there over updates and is part of the backup.

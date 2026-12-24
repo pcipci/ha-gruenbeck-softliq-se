@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1
+
+### Added
+* Card: the time a photo of the water meter was taken is read from the photo. For an older photo the water used since then is added to the reading, taken from the recorded consumption, and shown before saving. If the time or the consumption is not known, the card says so.
+
+### Changed
+* The buttons to save and cancel stay in sight in the windows for the water meter and salt, also on narrow cards. Shorter notes and a slightly smaller photo.
+
 ## 0.5.0
 
 ### Added

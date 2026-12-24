@@ -190,9 +190,9 @@
   "photo_again": "Neues Foto",
   "photo_or_type": "oder Stand eintippen",
   "photo_reading": "Zähler wird gelesen …",
-  "photo_done": "Vom Foto gelesen. Bitte vergleichen. Zum Korrigieren eine Ziffer im Bild antippen.",
-  "photo_filled": "Orange Ziffern waren nicht sicher lesbar und wurden aus dem bekannten Stand ergänzt. Bitte prüfen, Antippen korrigiert.",
-  "photo_unsure": "Orange Ziffern waren nicht sicher lesbar. Bitte prüfen, Antippen korrigiert.",
+  "photo_done": "Bitte vergleichen. Zum Korrigieren eine Ziffer im Bild antippen.",
+  "photo_filled": "Orange Ziffern stammen aus dem bekannten Stand. Bitte prüfen, zum Korrigieren antippen.",
+  "photo_unsure": "Orange Ziffern waren schlecht lesbar. Bitte prüfen, zum Korrigieren antippen.",
   "photo_dial": "Der Zeiger {d} ist verdeckt. Bitte gerade von vorn fotografieren.",
   "photo_dials": "Ein Zeiger ist verdeckt. Bitte gerade von vorn fotografieren.",
   "photo_none": "Wasseruhr nicht erkannt. Bitte näher, scharf und gerade von vorn fotografieren.",
@@ -203,5 +203,10 @@
   "meter_type_help": "Ist dein Zähler ausgewählt, kann der Stand beim Abgleichen vom Foto gelesen werden. Das Foto bleibt auf deinem Gerät.",
   "group_meter": "Wasseruhr",
   "photo_correct": "Welche Ziffer ist es?",
-  "photo_mark": "Gelesen: {n}. Korrigieren"
+  "photo_mark": "Gelesen: {n}. Korrigieren",
+  "photo_time": "Foto aufgenommen",
+  "photo_since": "Seit dem Foto ({d})",
+  "photo_now": "Stand jetzt",
+  "photo_time_unknown": "Aufnahmezeit unbekannt, das Foto zählt als gerade aufgenommen.",
+  "photo_since_unknown": "Verbrauch seit dem Foto unbekannt. Bitte ein neues machen."
 }

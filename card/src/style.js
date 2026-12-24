@@ -81,6 +81,7 @@ export const STYLE = `
   .panel button.pill span { white-space: nowrap; }
   .panel button.pill:disabled { background: #c9d1d9 !important; color: #5b6478; cursor: default; }
   .panel button.pill.soft { background: #eef3f0; color: #2e6b1f; }
+  .panel .form-end { position: sticky; bottom: -14px; margin: 6px 0 -4px; padding: 8px 0 10px; background: #fff; box-shadow: 0 -6px 8px #fff; z-index: 1; }
   .panel .form-save:disabled { background: #c9d1d9 !important; cursor: default; }
   .panel .list.plain { margin-top: 8px; }
   .panel .far { color: #ef6c00; }
@@ -93,7 +94,7 @@ export const STYLE = `
   .panel .field input[type="date"] { width: 170px; }
   .panel .photo-buttons { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
   .panel button.round.soft { background: #eef3f0; }
-  .panel .photo { position: relative; margin: 6px auto 8px; border-radius: 10px; overflow: hidden; background: #dfe4e8; max-width: 300px; }
+  .panel .photo { position: relative; margin: 6px auto 8px; border-radius: 10px; overflow: hidden; background: #dfe4e8; max-width: 272px; }
   .panel .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .panel .photo-take svg, .panel .photo-choose svg { width: 20px; height: 20px; flex: none; }
   .panel .photo.source img { height: 190px; object-fit: contain; }
