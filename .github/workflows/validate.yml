@@ -48,4 +48,6 @@ jobs:
       - run: npm run check
       - run: node build.mjs
       - name: The committed card must match the sources
-        run: git diff --exit-code -- ../custom_components/gruenbeck_cloud_se/frontend/gruenbeck-card.js
+        run: |
+          git add --intent-to-add ../custom_components/gruenbeck_cloud_se/frontend
+          git diff --exit-code -- ../custom_components/gruenbeck_cloud_se/frontend

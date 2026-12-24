@@ -18,6 +18,7 @@ import { statsMethods } from "./methods/stats.js";
 import { controlsMethods } from "./methods/controls.js";
 import { panelsMethods } from "./methods/panels.js";
 import { formMethods } from "./methods/forms.js";
+import { photoMethods } from "./methods/photo.js";
 import { interactionMethods } from "./methods/interaction.js";
 
 class GruenbeckCard extends HTMLElement {
@@ -45,7 +46,7 @@ class GruenbeckCard extends HTMLElement {
 
   setConfig(config) {
     const cleaned = { ...(config || {}) };
-    for (const key of ["language", "device"]) if (cleaned[key] === "") delete cleaned[key];
+    for (const key of ["language", "device", "meter_type"]) if (cleaned[key] === "") delete cleaned[key];
     this._config = { show_controls: true, confirm: true, ...cleaned };
     this._lastKey = "";
     if (this._hass) this._update();
@@ -136,7 +137,7 @@ class GruenbeckCard extends HTMLElement {
 }
 
 // Method groups (see the files in methods/) are added to the class here
-for (const methods of [dataMethods, pictureMethods, statsMethods, controlsMethods, panelsMethods, formMethods, interactionMethods]) {
+for (const methods of [dataMethods, pictureMethods, statsMethods, controlsMethods, panelsMethods, formMethods, photoMethods, interactionMethods]) {
   Object.defineProperties(GruenbeckCard.prototype, Object.getOwnPropertyDescriptors(methods));
 }
 

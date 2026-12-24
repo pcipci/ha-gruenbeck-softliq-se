@@ -33,6 +33,15 @@ async def test_card(hass, hass_client, hass_ws_client):
     assert resp.status == 200
     assert "gruenbeck-card" in await resp.text()
 
+    # The photo reader and the known water meters
+    resp = await client.get("/gruenbeck_cloud_se/meter/reader.js")
+    assert resp.status == 200 and "javascript" in resp.headers["Content-Type"]
+    types = list((card.METER_DIR / "types").glob("*.json"))
+    assert types
+    for file in types:
+        resp = await client.get(f"/gruenbeck_cloud_se/meter/types/{file.name}")
+        assert (await resp.json())["name"]["en"]
+
     entry = MockConfigEntry(
         domain=DOMAIN, data={"device_id": "SN1", "username": "u", "password": "p"}
     )

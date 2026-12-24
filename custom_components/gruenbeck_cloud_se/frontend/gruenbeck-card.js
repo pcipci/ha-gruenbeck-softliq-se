@@ -1,8 +1,13 @@
 /* Gruenbeck card - built file. Edit the sources in card/src/, then run card/build.mjs. */
 (() => {
+  // <define:__METER_TYPES__>
+  var define_METER_TYPES_default = [{ id: "pipersberg-5-4", name: { en: "PIPERSBERG, 5 digits + 4 dials", de: "PIPERSBERG, 5 Ziffern + 4 Zeiger" } }];
+
   // src/constants.js
-  var CARD_VERSION = "0.4.0";
+  var CARD_VERSION = "0.5.0";
   var DOMAIN = "gruenbeck_cloud_se";
+  var METER_TYPES = define_METER_TYPES_default;
+  var METER_URL = `/${DOMAIN}/meter`;
   var FONT = "Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
   var VIEW_W = 504;
   var PAD_L = 15;
@@ -221,7 +226,26 @@
     confirm_help: "Zeigt vor jedem Schalten eine Rückfrage. Schützt vor versehentlichem Antippen. Standard: an.",
     group_general: "Allgemein",
     group_display: "Darstellung",
-    group_behavior: "Verhalten"
+    group_behavior: "Verhalten",
+    photo_take: "Foto aufnehmen",
+    photo_choose: "Bild auswählen",
+    photo_again: "Neues Foto",
+    photo_or_type: "oder Stand eintippen",
+    photo_reading: "Zähler wird gelesen …",
+    photo_done: "Vom Foto gelesen. Bitte vergleichen. Zum Korrigieren eine Ziffer im Bild antippen.",
+    photo_filled: "Orange Ziffern waren nicht sicher lesbar und wurden aus dem bekannten Stand ergänzt. Bitte prüfen, Antippen korrigiert.",
+    photo_unsure: "Orange Ziffern waren nicht sicher lesbar. Bitte prüfen, Antippen korrigiert.",
+    photo_dial: "Der Zeiger {d} ist verdeckt. Bitte gerade von vorn fotografieren.",
+    photo_dials: "Ein Zeiger ist verdeckt. Bitte gerade von vorn fotografieren.",
+    photo_none: "Wasseruhr nicht erkannt. Bitte näher, scharf und gerade von vorn fotografieren.",
+    photo_file: "Dieses Bild lässt sich nicht öffnen.",
+    photo_load: "Die Fotoerkennung konnte nicht geladen werden. Bitte noch einmal versuchen.",
+    opt_no_meter: "Keiner (Stand eintippen)",
+    meter_type: "Zählertyp für die Fotoerkennung",
+    meter_type_help: "Ist dein Zähler ausgewählt, kann der Stand beim Abgleichen vom Foto gelesen werden. Das Foto bleibt auf deinem Gerät.",
+    group_meter: "Wasseruhr",
+    photo_correct: "Welche Ziffer ist es?",
+    photo_mark: "Gelesen: {n}. Korrigieren"
   };
 
   // src/i18n/en.json
@@ -411,7 +435,26 @@
     confirm_help: "Asks for confirmation before every switch. Protects against accidental taps. Default: on.",
     group_general: "General",
     group_display: "Display",
-    group_behavior: "Behavior"
+    group_behavior: "Behavior",
+    photo_take: "Take a photo",
+    photo_choose: "Choose a picture",
+    photo_again: "New photo",
+    photo_or_type: "or type the reading",
+    photo_reading: "Reading the meter …",
+    photo_done: "Read from the photo. Please compare. Tap a digit in the picture to correct it.",
+    photo_filled: "Orange digits were not clearly readable and were taken from the known reading. Please check, tap to correct.",
+    photo_unsure: "Orange digits were not clearly readable. Please check, tap to correct.",
+    photo_dial: "The dial {d} is hidden. Please take the photo straight from the front.",
+    photo_dials: "A dial is hidden. Please take the photo straight from the front.",
+    photo_none: "Water meter not recognized. Please take the photo closer, sharp and straight from the front.",
+    photo_file: "This picture cannot be opened.",
+    photo_load: "The photo reader could not be loaded. Please try again.",
+    opt_no_meter: "None (type the reading)",
+    meter_type: "Meter type for reading by photo",
+    meter_type_help: "With your meter chosen, the reading can be taken from a photo when adjusting the water meter. The photo stays on your device.",
+    group_meter: "Water meter",
+    photo_correct: "Which digit is it?",
+    photo_mark: "Read: {n}. Correct"
   };
 
   // src/i18n/index.js
@@ -470,7 +513,7 @@
   @keyframes bubble { 0% { transform: translateY(0); } 50% { transform: translateY(-7px); opacity: .25; } 100% { transform: translateY(0); } }
   @keyframes pulse { 50% { opacity: .55; } }
   @media (prefers-reduced-motion: reduce) {
-    .flow .chevron, .regen, .bubble, .spin { animation: none; }
+    .flow .chevron, .regen, .bubble, .spin, .busytext { animation: none; }
     .flow .chevron { opacity: .8; }
   }
   .dialog-bg { position: absolute; inset: 0; background: rgba(20, 30, 40, .35); display: flex; align-items: center; justify-content: center; }
@@ -527,9 +570,30 @@
   .panel .field { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; font-size: 16px; font-weight: 600; color: #5b6478; }
   .panel .field input { width: 150px; box-sizing: border-box; border: 2px solid ${GREEN}; border-radius: 10px; padding: 8px 12px; background: #fff; color: #2b3136; color-scheme: light; font: 700 22px ${FONT}; text-align: right; outline: none; }
   .panel .field input:focus { box-shadow: 0 0 0 3px rgba(90,160,44,.2); }
-  .panel .field input.far { border-color: #ef6c00; color: #2b3136; }
+  .panel .field input.far, .panel .field input.check { border-color: #ef6c00; color: #2b3136; }
   .panel .field.small input { font-size: 16px; padding: 6px 10px; }
   .panel .field input[type="date"] { width: 170px; }
+  .panel .photo-buttons { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+  .panel button.round.soft { background: #eef3f0; }
+  .panel .photo { position: relative; margin: 6px auto 8px; border-radius: 10px; overflow: hidden; background: #dfe4e8; max-width: 300px; }
+  .panel .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .panel .photo-take svg, .panel .photo-choose svg { width: 20px; height: 20px; flex: none; }
+  .panel .photo.source img { height: 190px; object-fit: contain; }
+  .panel .photo.busy img { height: 260px; object-fit: cover; filter: brightness(.7); }
+  .panel .photo .busytext { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 1px 4px #000; animation: pulse 1.6s ease-in-out infinite; }
+  .panel .photo .photo-take { position: absolute; right: 8px; bottom: 8px; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
+  .panel .marks { position: absolute; inset: 0; height: 100%; }
+  .panel .mark { cursor: pointer; outline: none; }
+  .panel .mark:focus-visible .area { stroke: #1565c0; stroke-width: .8; }
+  .panel .marks rect, .panel .marks ellipse { fill: none; stroke: #2e9d32; stroke-width: .7; }
+  .panel .marks circle { fill: #2e9d32; }
+  .panel .marks text { fill: #fff; font: 700 4.8px ${FONT}; text-anchor: middle; }
+  .panel .marks .area { fill: transparent; stroke: none; }
+  .panel .marks .unsure rect:not(.area) { stroke: #ef6c00; }
+  .panel .marks .unsure circle { fill: #ef6c00; }
+  .panel .marks .chosen rect:not(.area), .panel .marks .chosen ellipse { stroke: #1565c0; stroke-width: 1.1; }
+  .panel .marks .chosen circle { fill: #1565c0; }
+  .panel .chips.keys { display: grid; grid-template-columns: repeat(5, 1fr); margin: 6px 0 8px; }
   .panel .label { font-size: 12.5px; color: #6b7785; margin: 12px 2px 4px; }
   .panel .chips { display: flex; gap: 6px; }
   .panel .chips button { flex: 1; width: auto; height: 38px; border-radius: 10px; background: #eef3f0; color: #4a5561; font: 600 13px ${FONT}; }
@@ -556,7 +620,7 @@
     const select = (options) => ({ select: { mode: "dropdown", options: opt(options) } });
     const group = (name, expanded, schema) => ({ type: "expandable", name: `group_${name}`, title: T[`group_${name}`], flatten: true, expanded, schema });
     return {
-      // Three groups, flattened: the saved YAML stays a flat list of options
+      // Groups, flattened: the saved YAML stays a flat list of options
       schema: [
         group("general", true, [
           { name: "device", selector: { device: { integration: DOMAIN } } },
@@ -565,6 +629,9 @@
         group("display", true, [
           { name: "background", default: "tint", selector: select(["tint", "light", "transparent"]) },
           { name: "show_controls", default: true, selector: { boolean: {} } }
+        ]),
+        group("meter", false, [
+          { name: "meter_type", selector: { select: { mode: "dropdown", options: [{ value: "", label: T.opt_no_meter }, ...METER_TYPES.map((type) => ({ value: type.id, label: type.name[lang] || type.name.en }))] } } }
         ]),
         group("behavior", false, [
           { name: "confirm", default: true, selector: { boolean: {} } },
@@ -929,6 +996,8 @@
     info: "M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"
   };
   var svgIcon = (path, color, size = 26) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path d="${path}" fill="${color}"/></svg>`;
+  var CAMERA = "M4,4H7L9,2H15L17,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z";
+  var PICTURE = "M8.5,13.5L11,16.5L14.5,12L19,18H5M21,19V5C21,3.89 20.1,3 19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19Z";
   var ARROW = "M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z";
   var CHECK = "M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z";
   var CROSS = "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";
@@ -1590,6 +1659,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._update();
     },
     _closePanel() {
+      this._dropPhoto();
       this._panel = null;
       this._update();
     },
@@ -2045,6 +2115,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     },
     _openForm(kind) {
       this._hideTip();
+      this._dropPhoto();
       const from = this._panel;
       this._form = {};
       this._panel = { kind, from };
@@ -2063,8 +2134,18 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._update();
     },
     _formBack() {
+      this._dropPhoto();
       this._panel = this._panel?.from || null;
       this._update();
+    },
+    // While a photo is being read only that is given up, the form stays
+    _cancelForm() {
+      if (this._photo?.state !== "reading") {
+        this._formBack();
+        return;
+      }
+      this._dropPhoto();
+      this._setPhoto(null);
     },
     _formButtons() {
       const t = this._t;
@@ -2075,16 +2156,18 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     _meterForm() {
       const t = this._t;
       const { shown } = this._panel;
+      const photo = this._meterType() ? this._photoHead() : "";
+      if (photo && this._photo?.state === "reading") return photo;
       const log = this._state("water_meter")?.attributes?.adjustments || [];
       const rows = shown == null ? "" : `<ul class="list plain">
         <li><span>${esc(t.meter_shown)}</span><span>${esc(`${this._number(shown, 3)} m³`)}</span></li>
         <li><span>${esc(t.meter_diff)}</span><b class="diff"></b></li></ul>`;
-      const old = log.length ? `<div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
+      const old = log.length && !this._photo ? `<div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
         const dev = typeof a.deviation_m3 === "number" ? ` <span class="dim">${esc(this._signed(a.deviation_m3, 3))}</span>` : "";
         return `<li><span>${esc(this._formatDate(a.time))}</span><span>${esc(`${this._number(a.entered_m3, 3)} m³`)}${dev}</span></li>`;
       }).join("")}</ul>` : "";
-      return `<div class="field"><input data-form="meter" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}"><span>m³</span></div>
-      <div class="todonote center">${esc(t.meter_help)}</div>
+      return `${photo}<div class="field"><input data-form="meter" class="${this._photo?.unsure ? "check" : ""}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}"><span>m³</span></div>
+      ${this._photoNote() || (this._photo ? "" : `<div class="todonote center">${esc(t.meter_help)}</div>`)}
       ${rows}<div class="ask warn form-warn" hidden>${esc(t.meter_warn)}</div>${this._formButtons()}${old}`;
     },
     _signed(value, digits) {
@@ -2220,6 +2303,8 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         this._update();
       });
       root.querySelector(".remove-yes")?.addEventListener("click", () => this._removeRefill());
+      this._bindPhoto();
+      root.querySelector(".form-cancel")?.addEventListener("click", () => this._cancelForm());
       const save = root.querySelector(".form-save");
       if (!save) return;
       root.querySelectorAll("[data-form]").forEach((el) => {
@@ -2243,10 +2328,9 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
           });
         });
       }
-      root.querySelector(".form-cancel").addEventListener("click", () => this._formBack());
       save.addEventListener("click", () => this._saveForm());
       this._syncForm();
-      if (this._panel.kind === "meteradjust") root.querySelector('[data-form="meter"]').focus();
+      if (this._panel.kind === "meteradjust" && !this._meterType()) root.querySelector('[data-form="meter"]').focus();
     },
     // Runs an action; Home Assistant itself shows an error message. The form
     // stays open then, so nothing has to be typed again
@@ -2270,7 +2354,9 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       if (panel.kind === "meteradjust") {
         const value = this._parseNumber(this._form.meter);
         const done = await this._run(() => this._hass.callService("number", "set_value", { entity_id: this._entityId("water_meter_adjust"), value }));
-        if (done && this._panel?.kind === panel.kind) this._formBack();
+        if (!done) return;
+        this._learnDigits();
+        if (this._panel?.kind === panel.kind) this._formBack();
         return;
       }
       const { iso, kg } = this._refillEntry();
@@ -2286,6 +2372,183 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       await this._loadInfo(true);
       if (this._panel?.kind === "refills") this._panel = { ...this._panel, removing: null };
       this._update();
+    }
+  };
+
+  // src/methods/photo.js
+  var DARK_GREEN = "#2e6b1f";
+  var EXAMPLES = `${DOMAIN}_meter_digits`;
+  var photoMethods = {
+    // Id of the chosen meter type, null for typing only
+    _meterType() {
+      const id = this._config.meter_type;
+      return METER_TYPES.some((type) => type.id === id) ? id : null;
+    },
+    // Opens the camera, or the pictures of the device. The input is outside of
+    // the window: that may be drawn again while the camera is open
+    _pickPhoto(camera) {
+      this.shadowRoot.querySelector(".photo-input")?.remove();
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*";
+      input.className = "photo-input";
+      input.hidden = true;
+      if (camera) input.setAttribute("capture", "environment");
+      input.addEventListener("change", () => {
+        const [file] = input.files;
+        input.remove();
+        if (file && this._panel?.kind === "meteradjust") this._readPhoto(file);
+      });
+      this.shadowRoot.appendChild(input);
+      input.click();
+    },
+    _dropPhoto() {
+      for (const url of [this._photo?.source, this._photo?.picture]) if (url) URL.revokeObjectURL(url);
+      this._photo = null;
+    },
+    // Shown in the window: { state, ... }. The panel only gets a counter, it is
+    // compared as text on every update
+    _setPhoto(photo) {
+      this._photo = photo;
+      this._photoCount = (this._photoCount || 0) + 1;
+      if (this._panel?.kind === "meteradjust") this._panel = { ...this._panel, photo: this._photoCount };
+      this._update();
+    },
+    async _loadReader(id) {
+      const version = `?v=${"0.5.0"}`;
+      const [reader, answer] = await Promise.all([import(`${METER_URL}/reader.js${version}`), fetch(`${METER_URL}/types/${id}.json${version}`)]);
+      if (!answer.ok) throw new Error(`meter type ${id}: ${answer.status}`);
+      return { reader, type: await answer.json() };
+    },
+    // { <type id>: [{ digit, shape }] }; reading works without them as well
+    async _loadExamples() {
+      try {
+        return (await this._hass.callWS({ type: "frontend/get_user_data", key: EXAMPLES }))?.value || {};
+      } catch {
+        return {};
+      }
+    },
+    // After saving: what was corrected helps next time
+    async _learnDigits() {
+      const { reader, id, marks } = this._photo || {};
+      if (!marks?.some((m) => m.kind === "digit" && m.corrected)) return;
+      try {
+        const all = await this._loadExamples();
+        await this._hass.callWS({ type: "frontend/set_user_data", key: EXAMPLES, value: { ...all, [id]: reader.learn(all[id] || [], marks) } });
+      } catch (error) {
+        console.warn("Grünbeck card: correction not kept", error);
+      }
+    },
+    // A tapped mark is chosen, then a digit is given to it
+    _chooseMark(index) {
+      this._setPhoto({ ...this._photo, chosen: this._photo.chosen === index ? null : index });
+    },
+    _correctMark(digit) {
+      const { reader, chosen } = this._photo;
+      const marks = this._photo.marks.map((m, i) => i === chosen ? { ...m, digit, sure: true, corrected: true } : m);
+      this._form.meter = this._inputNumber(reader.valueOf(marks), 3);
+      this._setPhoto({ ...this._photo, marks, chosen: null, unsure: marks.some((m) => !m.sure), corrected: true });
+    },
+    async _readPhoto(file) {
+      this._dropPhoto();
+      const source = URL.createObjectURL(file);
+      const photo = { state: "reading", source };
+      this._setPhoto(photo);
+      const gone = () => this._photo !== photo;
+      try {
+        const image = new Image();
+        image.src = source;
+        const id = this._meterType();
+        const [{ reader, type }, examples] = await Promise.all([this._loadReader(id), this._loadExamples(), image.decode().catch(() => {
+          throw new Error("photo");
+        })]);
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        if (gone()) return;
+        const result = reader.read(image, type, this._panel.shown, examples[id]);
+        if (!result.ok) {
+          this._setPhoto({ ...photo, state: "failed", reason: result.reason, dial: result.dial });
+          return;
+        }
+        const blob = await new Promise((resolve) => result.picture.toBlob(resolve, "image/jpeg", 0.9));
+        if (gone()) return;
+        this._form.meter = this._inputNumber(result.value, 3);
+        const { marks, unsure, filled, picture } = result;
+        this._setPhoto({ ...photo, state: "done", picture: URL.createObjectURL(blob), ratio: picture.width / picture.height, marks, unsure, filled, reader, id, chosen: null });
+      } catch (error) {
+        console.warn("Grünbeck card: photo not read", error);
+        if (!gone()) this._setPhoto({ ...photo, state: "failed", reason: error.message === "photo" ? "file" : "load" });
+      }
+    },
+    // --- drawing ----------------------------------------------------------
+    _photoButtons(label) {
+      const t = this._t;
+      return `<div class="photo-buttons"><button class="pill soft photo-take">${svgIcon(CAMERA, DARK_GREEN, 20)}<span>${esc(label)}</span></button>
+      <button class="round soft photo-choose" title="${esc(t.photo_choose)}" aria-label="${esc(t.photo_choose)}">${svgIcon(PICTURE, DARK_GREEN, 20)}</button></div>`;
+    },
+    // Above the input field
+    _photoHead() {
+      const t = this._t;
+      const p = this._photo;
+      const or = `<div class="todonote center">${esc(t.photo_or_type)}</div>`;
+      if (!p) return this._photoButtons(t.photo_take) + or;
+      if (p.state === "reading") {
+        return `<div class="photo source busy"><img src="${p.source}" alt=""><div class="busytext" role="status">${esc(t.photo_reading)}</div></div>
+        <div class="buttons"><button class="round form-cancel" title="${esc(t.cancel)}" aria-label="${esc(t.cancel)}">${svgIcon(CROSS, "#5b6478")}</button></div>`;
+      }
+      if (p.state === "failed") {
+        const factor = p.dial ? `×${this._inputNumber(p.dial, 4)}` : "";
+        const why = { dial: factor ? t.photo_dial.replace("{d}", factor) : t.photo_dials, none: t.photo_none, file: t.photo_file, load: t.photo_load }[p.reason];
+        return `${p.reason === "file" ? "" : `<div class="photo source"><img src="${p.source}" alt=""></div>`}
+        <div class="ask warn">${esc(why)}</div>${this._photoButtons(t.photo_again)}${or}`;
+      }
+      return `<div class="photo" style="aspect-ratio:${p.ratio.toFixed(3)}"><img src="${p.picture}" alt="">${this._photoMarks()}
+      <button class="round photo-take" title="${esc(t.photo_again)}" aria-label="${esc(t.photo_again)}">${svgIcon(CAMERA, DARK_GREEN, 20)}</button></div>${this._digitKeys()}`;
+    },
+    // 0-9 for the chosen mark
+    _digitKeys() {
+      const { marks, chosen } = this._photo;
+      if (chosen == null) return "";
+      return `<div class="todonote center">${esc(this._t.photo_correct)}</div><div class="chips keys" role="group">${Array.from({ length: 10 }, (_, d) => `<button data-digit="${d}" class="${marks[chosen].digit === d ? "on" : ""}">${d}</button>`).join("")}</div>`;
+    },
+    // What was read, next to the digit or dial it belongs to
+    _photoMarks() {
+      const width = 100;
+      const height = width / this._photo.ratio;
+      const n = (v) => v.toFixed(1);
+      const shapes = this._photo.marks.map((m, i) => {
+        const [x, y, w, h] = [m.x * width, m.y * height, m.w * width, m.h * height];
+        const digit = m.kind === "digit";
+        const shape = digit ? `<rect x="${n(x - w / 2)}" y="${n(y - h / 2)}" width="${n(w)}" height="${n(h)}" rx=".6"/>` : `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(w / 2)}" ry="${n(h / 2)}"/>`;
+        const [bx, by] = digit ? [x, y + h / 2 + 4] : [x - w * 0.42, y + h * 0.4];
+        const state = i === this._photo.chosen ? "chosen" : m.sure ? "" : "unsure";
+        const area = digit ? [x - w * 0.95, y - h / 2 - 2, w * 1.9, h + 11] : [x - w * 0.6, y - h * 0.5, w * 1.1, h * 1.08];
+        const label = this._t.photo_mark.replace("{n}", m.digit);
+        return `<g class="mark ${state}" data-mark="${i}" tabindex="0" role="button" aria-label="${esc(label)}"><rect class="area" x="${n(area[0])}" y="${n(area[1])}" width="${n(area[2])}" height="${n(area[3])}"/>${shape}<circle cx="${n(bx)}" cy="${n(by)}" r="3.3"/><text x="${n(bx)}" y="${n(by + 1.7)}">${m.digit}</text></g>`;
+      });
+      return `<svg class="marks" viewBox="0 0 ${width} ${n(height)}">${shapes.join("")}</svg>`;
+    },
+    // Below the input field, instead of the reading help
+    _photoNote() {
+      const t = this._t;
+      const p = this._photo;
+      if (p?.state !== "done") return "";
+      if (p.chosen != null) return "";
+      if (!p.unsure) return `<div class="todonote center">${esc(t.photo_done)}</div>`;
+      return `<div class="ask warn">${esc(p.filled ? t.photo_filled : t.photo_unsure)}</div>`;
+    },
+    _bindPhoto() {
+      const root = this.shadowRoot;
+      root.querySelectorAll(".photo-take").forEach((el) => el.addEventListener("click", () => this._pickPhoto(true)));
+      root.querySelector(".photo-choose")?.addEventListener("click", () => this._pickPhoto(false));
+      root.querySelectorAll("[data-mark]").forEach((el) => {
+        el.addEventListener("click", () => this._chooseMark(Number(el.dataset.mark)));
+        el.addEventListener("keydown", (ev) => {
+          if (ev.key !== "Enter" && ev.key !== " ") return;
+          ev.preventDefault();
+          this._chooseMark(Number(el.dataset.mark));
+        });
+      });
+      root.querySelectorAll("[data-digit]").forEach((el) => el.addEventListener("click", () => this._correctMark(Number(el.dataset.digit))));
     }
   };
 
@@ -2492,7 +2755,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     }
     setConfig(config) {
       const cleaned = { ...config || {} };
-      for (const key of ["language", "device"]) if (cleaned[key] === "") delete cleaned[key];
+      for (const key of ["language", "device", "meter_type"]) if (cleaned[key] === "") delete cleaned[key];
       this._config = { show_controls: true, confirm: true, ...cleaned };
       this._lastKey = "";
       if (this._hass) this._update();
@@ -2568,7 +2831,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       keep();
     }
   };
-  for (const methods of [dataMethods, pictureMethods, statsMethods, controlsMethods, panelsMethods, formMethods, interactionMethods]) {
+  for (const methods of [dataMethods, pictureMethods, statsMethods, controlsMethods, panelsMethods, formMethods, photoMethods, interactionMethods]) {
     Object.defineProperties(GruenbeckCard.prototype, Object.getOwnPropertyDescriptors(methods));
   }
 

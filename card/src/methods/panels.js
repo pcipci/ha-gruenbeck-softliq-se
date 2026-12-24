@@ -21,6 +21,7 @@ export const panelsMethods = {
   },
 
   _closePanel() {
+    this._dropPhoto();
     this._panel = null;
     this._update();
   },

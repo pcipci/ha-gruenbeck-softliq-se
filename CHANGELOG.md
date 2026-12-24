@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+### Added
+* Card: read the water meter from a photo. Choose your meter type in the card editor (*Water meter*), then *Adjust water meter* offers **Take a photo**. The card finds the meter in the photo, turns it upright, reads the digits and the dials and shows next to each what was read. You confirm or correct the reading before it is saved.
+* Digits that are not clearly readable are marked in orange and filled from the known reading where that fits. If a dial is hidden, the card says so.
+* Tap a digit or dial in the picture to correct it. Corrected digits are remembered as examples for the next photo.
+* The photo is processed in the browser and neither uploaded nor stored. Reader and meter description are loaded only when a photo is taken.
+* First meter type: PIPERSBERG with 5 digits and 4 red dials. A meter type is one JSON file, see `docs/water-meter-types.md`.
+* `card/test/meter.mjs` checks the reader with drawn meters.
+
 ## 0.4.0
 
 ### Added

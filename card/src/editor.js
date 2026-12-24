@@ -3,7 +3,7 @@
  * (getConfigForm); labels and help texts come from i18n/*.json by option name
  * (<name> and <name>_help). Add a new option here AND its two texts.
  */
-import { DOMAIN } from "./constants.js";
+import { DOMAIN, METER_TYPES } from "./constants.js";
 import { TEXT } from "./i18n/index.js";
 
 export function getConfigForm() {
@@ -13,7 +13,7 @@ export function getConfigForm() {
   const select = (options) => ({ select: { mode: "dropdown", options: opt(options) } });
   const group = (name, expanded, schema) => ({ type: "expandable", name: `group_${name}`, title: T[`group_${name}`], flatten: true, expanded, schema });
   return {
-    // Three groups, flattened: the saved YAML stays a flat list of options
+    // Groups, flattened: the saved YAML stays a flat list of options
     schema: [
       group("general", true, [
         { name: "device", selector: { device: { integration: DOMAIN } } },
@@ -22,6 +22,9 @@ export function getConfigForm() {
       group("display", true, [
         { name: "background", default: "tint", selector: select(["tint", "light", "transparent"]) },
         { name: "show_controls", default: true, selector: { boolean: {} } },
+      ]),
+      group("meter", false, [
+        { name: "meter_type", selector: { select: { mode: "dropdown", options: [{ value: "", label: T.opt_no_meter }, ...METER_TYPES.map((type) => ({ value: type.id, label: type.name[lang] || type.name.en }))] } } },
       ]),
       group("behavior", false, [
         { name: "confirm", default: true, selector: { boolean: {} } },

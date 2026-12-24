@@ -1,8 +1,9 @@
 # Grünbeck card – source code
 
 This folder holds the **source** of the card `custom:gruenbeck-card`. Home Assistant loads one built file,
-`custom_components/gruenbeck_cloud_se/frontend/gruenbeck-card.js`; `build.mjs` creates it from the files in `src/`.
-Do not edit the built file by hand, it is overwritten on every build. What the card does for a user is described in [docs/card.md](../docs/card.md).
+`custom_components/gruenbeck_cloud_se/frontend/gruenbeck-card.js`; `build.mjs` creates it from the files in `src/`. The photo reader for the water
+meter is built as a second file, `frontend/meter/reader.js`, with the known meters next to it in `frontend/meter/types/`.
+Do not edit the built files by hand, they are overwritten on every build. What the card does for a user is described in [docs/card.md](../docs/card.md).
 
 ## Build
 
@@ -22,7 +23,7 @@ Start with `src/card.js`, it is the card itself and only a few lines per step. E
 | --- | --- |
 | `src/index.js` | Registers the element and tells the card picker about it |
 | `src/card.js` | The card element: `setConfig`, `set hass`, redraw only on changes |
-| `src/editor.js` | Visual editor (three groups: General, Display, Behavior) |
+| `src/editor.js` | Visual editor (groups: General, Display, Water meter, Behavior) |
 | `src/i18n/*.json` | All texts, one file per language |
 | `src/constants.js` | Sizes of the drawing, colours, list of control switches |
 | `src/shapes.js` | Fixed parts of the picture (housing, valves, gradients) |
@@ -35,7 +36,15 @@ Start with `src/card.js`, it is the card itself and only a few lines per step. E
 | `src/methods/controls.js` | Control lid, switches, confirmation dialog |
 | `src/methods/panels.js` | Windows opened by tapping a block: lists, charts, "done" button |
 | `src/methods/forms.js` | Windows with input: adjust the water meter, salt refilled |
+| `src/methods/photo.js` | Photo of the water meter: buttons, picture with marks, corrections |
 | `src/methods/interaction.js` | Taps, long presses, tooltips |
+| `src/meter/index.js` | Photo reader, built separately: photo in, reading out |
+| `src/meter/dials.js` | Finds the meter by its pointers and reads them |
+| `src/meter/digits.js`, `glyphs.js` | Reads the number rolls, shapes of the digits |
+| `src/meter/value.js`, `learn.js` | From digits to the reading, examples from corrections |
+| `src/meter/types/*.json` | One file per water meter |
+
+The reader knows nothing about the card or Home Assistant, and no meter is built into its code.
 
 The files in `methods/` are groups of methods of the same class. They are attached to the class at the end of `card.js`, so `this` inside them is the card. A method that returns SVG is named after the part it draws (`_display`, `_resin`, `_salt` ...) and returns a string.
 
@@ -51,6 +60,7 @@ The files in `methods/` are groups of methods of the same class. They are attach
 * **A text:** add the key to every `src/i18n/<lang>.json`, then run `npm run check`.
 * **An option in the editor:** add it to `src/editor.js` (in the fitting group), plus `<name>` and `<name>_help` in the language files; read it in the code via `this._config.<name>`.
 * **A language:** copy `en.json`, translate the values, import it in `src/i18n/index.js`.
+* **A water meter:** add a file to `src/meter/types/`, see [docs/water-meter-types.md](../docs/water-meter-types.md).
 * **A row in the statistics:** `methods/stats.js`, method `_tables`; pictograms go to `icons.js`.
 
 ## Checking a change
@@ -59,5 +69,6 @@ The files in `methods/` are groups of methods of the same class. They are attach
 * `test/mock.html` is a page with a fake Home Assistant object and invented values. Serve this folder with any web server and open it to look at the card without a softener.
 * `test/compare.mjs` compares two builds of the card: it puts both into ten device states (normal, regenerating, error, salt low, no data, ...) with five sets of options, opens every window and compares what they draw. Use it for changes that must not alter the picture; the header of the file shows how. It needs Playwright, which is not installed by `npm install`.
 * `test/behavior.mjs` checks taps, keyboard, midnight, time zones, a lost connection and narrow cards in a browser. Same requirements as `compare.mjs`.
+* `test/meter.mjs` checks the photo reader with drawn meters of every type, and the window that uses it. Same requirements.
 
 A shift of a few pixels in the style sheet is not found by the comparison, so look at the card in the mock page after changing `style.js`.

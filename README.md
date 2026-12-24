@@ -36,6 +36,7 @@ The integration monitors the softener at a cloud-safe interval and adds what the
 * **Salt refill detection**: remembers when the salt warning went away, i.e. when salt was refilled. Refills can also be entered with day and amount, in the card or with an [action](#salt-refills); the card then estimates how much salt is left.
 * **Frozen data detection**: a timestamp of the last change in the telemetry and a binary sensor that turns on when nothing has changed for a long time.
 * **Setting change log**: records which cloud parameter changed, e.g. after changing an option in the app.
+* **Water meter by photo**: the card reads your real water meter from a photo, in the browser and without a cloud service. So far for one meter type, more can be [added as a file](docs/water-meter-types.md).
 * **Dashboard card** `custom:gruenbeck-card`: a picture of the softener with live state, statistics, charts and the controls. Registered automatically, no configuration needed. See [Dashboard card](#dashboard-card).
 * **Notifications**: an automation blueprint for errors, salt, maintenance, frozen data and more, installed with the integration. See [Notifications](#notifications).
 * **Descriptions**: every entity has a `description` attribute explaining what it shows, in the language of Home Assistant.
@@ -203,7 +204,7 @@ The sensor ignores the transient `0 L` capacity during regeneration, so capacity
 
 ### Water meter
 
-To compare the calculation with your real water meter, enter its reading in the dashboard card (tap the water meter, tab *Total*, **Adjust water meter**) or in the entity *Adjust water meter* (**Settings → Devices & services → your device → Consumption**). The sensor *Water meter* then shows that reading, counted on from the calculated consumption. It stays unknown until you adjust it once. It is deliberately no statistics sensor, so an adjustment or an exchanged meter (just enter the new reading) never counts as consumption. The attribute `adjustments` lists the last 20 adjustments with time, entered reading and the deviation from what the sensor showed. *Water usage total* adds up the daily cloud values (one day late) as a second cross-check; in a test period the calculation was about 7 % above the cloud values.
+To compare the calculation with your real water meter, enter its reading in the dashboard card (tap the water meter, tab *Total*, **Adjust water meter**), there also [from a photo](docs/card.md#read-the-water-meter-from-a-photo), or in the entity *Adjust water meter* (**Settings → Devices & services → your device → Consumption**). The sensor *Water meter* then shows that reading, counted on from the calculated consumption. It stays unknown until you adjust it once. It is deliberately no statistics sensor, so an adjustment or an exchanged meter (just enter the new reading) never counts as consumption. The attribute `adjustments` lists the last 20 adjustments with time, entered reading and the deviation from what the sensor showed. *Water usage total* adds up the daily cloud values (one day late) as a second cross-check; in a test period the calculation was about 7 % above the cloud values.
 
 ---
 

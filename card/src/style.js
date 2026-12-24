@@ -31,7 +31,7 @@ export const STYLE = `
   @keyframes bubble { 0% { transform: translateY(0); } 50% { transform: translateY(-7px); opacity: .25; } 100% { transform: translateY(0); } }
   @keyframes pulse { 50% { opacity: .55; } }
   @media (prefers-reduced-motion: reduce) {
-    .flow .chevron, .regen, .bubble, .spin { animation: none; }
+    .flow .chevron, .regen, .bubble, .spin, .busytext { animation: none; }
     .flow .chevron { opacity: .8; }
   }
   .dialog-bg { position: absolute; inset: 0; background: rgba(20, 30, 40, .35); display: flex; align-items: center; justify-content: center; }
@@ -88,9 +88,30 @@ export const STYLE = `
   .panel .field { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; font-size: 16px; font-weight: 600; color: #5b6478; }
   .panel .field input { width: 150px; box-sizing: border-box; border: 2px solid ${GREEN}; border-radius: 10px; padding: 8px 12px; background: #fff; color: #2b3136; color-scheme: light; font: 700 22px ${FONT}; text-align: right; outline: none; }
   .panel .field input:focus { box-shadow: 0 0 0 3px rgba(90,160,44,.2); }
-  .panel .field input.far { border-color: #ef6c00; color: #2b3136; }
+  .panel .field input.far, .panel .field input.check { border-color: #ef6c00; color: #2b3136; }
   .panel .field.small input { font-size: 16px; padding: 6px 10px; }
   .panel .field input[type="date"] { width: 170px; }
+  .panel .photo-buttons { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+  .panel button.round.soft { background: #eef3f0; }
+  .panel .photo { position: relative; margin: 6px auto 8px; border-radius: 10px; overflow: hidden; background: #dfe4e8; max-width: 300px; }
+  .panel .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .panel .photo-take svg, .panel .photo-choose svg { width: 20px; height: 20px; flex: none; }
+  .panel .photo.source img { height: 190px; object-fit: contain; }
+  .panel .photo.busy img { height: 260px; object-fit: cover; filter: brightness(.7); }
+  .panel .photo .busytext { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 1px 4px #000; animation: pulse 1.6s ease-in-out infinite; }
+  .panel .photo .photo-take { position: absolute; right: 8px; bottom: 8px; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
+  .panel .marks { position: absolute; inset: 0; height: 100%; }
+  .panel .mark { cursor: pointer; outline: none; }
+  .panel .mark:focus-visible .area { stroke: #1565c0; stroke-width: .8; }
+  .panel .marks rect, .panel .marks ellipse { fill: none; stroke: #2e9d32; stroke-width: .7; }
+  .panel .marks circle { fill: #2e9d32; }
+  .panel .marks text { fill: #fff; font: 700 4.8px ${FONT}; text-anchor: middle; }
+  .panel .marks .area { fill: transparent; stroke: none; }
+  .panel .marks .unsure rect:not(.area) { stroke: #ef6c00; }
+  .panel .marks .unsure circle { fill: #ef6c00; }
+  .panel .marks .chosen rect:not(.area), .panel .marks .chosen ellipse { stroke: #1565c0; stroke-width: 1.1; }
+  .panel .marks .chosen circle { fill: #1565c0; }
+  .panel .chips.keys { display: grid; grid-template-columns: repeat(5, 1fr); margin: 6px 0 8px; }
   .panel .label { font-size: 12.5px; color: #6b7785; margin: 12px 2px 4px; }
   .panel .chips { display: flex; gap: 6px; }
   .panel .chips button { flex: 1; width: auto; height: 38px; border-radius: 10px; background: #eef3f0; color: #4a5561; font: 600 13px ${FONT}; }

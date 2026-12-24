@@ -26,7 +26,7 @@ With one softener the card needs no configuration. It finds the entities of the 
 
 | Tap on | Opens |
 |---|---|
-| A statistics block or row | Bar charts per day, month and year; the *Total* tab shows figures instead of a single bar: total, average per day and, for water, the water meter, the calculated value against the cloud daily values and the deviation. **Adjust water meter** in this tab takes the reading of your real meter, shows the difference and lists the previous adjustments |
+| A statistics block or row | Bar charts per day, month and year; the *Total* tab shows figures instead of a single bar: total, average per day and, for water, the water meter, the calculated value against the cloud daily values and the deviation. **Adjust water meter** in this tab takes the reading of your real meter, shows the difference and lists the previous adjustments. It can also be [read from a photo](#read-the-water-meter-from-a-photo) |
 | Water meter, upper counter | Total water usage. Shows the reading of the *Water meter* sensor once you adjusted it (see the README), otherwise the calculated consumption |
 | Water meter, lower counter | Water usage of today (ⓘ shows the flow history) |
 | Salt in the tank | Salt used since the last refill on a scale up to 35 kg, last refill and, if you entered its amount, an estimate of what is left. **Salt refilled** enters a refill with day and amount |
@@ -48,6 +48,22 @@ The water charts show the calculated consumption. The average over 30 days on th
 |---|---|
 | <img src="../images/card-meter.png" alt="Adjust the water meter" width="320"> | <img src="../images/card-refill.png" alt="Salt refilled" width="320"> |
 
+## Read the water meter from a photo
+
+<img src="../images/card-meter-photo.png" alt="Reading taken from a photo" width="320">
+
+*(drawn example meter)*
+
+1. Choose your meter in the card editor under **Water meter**. So far there is *PIPERSBERG, 5 digits + 4 dials*; how to add another one is described in [water-meter-types.md](water-meter-types.md). Without a meter type the reading is typed.
+2. Tap the water meter in the card, tab **Total**, **Adjust water meter**, **Take a photo**. The button next to it takes a picture that already exists. Whether the camera opens directly depends on the app or browser; if not, take the photo with the camera app and choose it.
+3. The card turns the photo upright and shows next to each digit and dial what it read. Below is the reading, still editable. Nothing is saved before you tap the check mark.
+
+* **Orange** digits were not clearly readable. If the rest agrees with the known reading, they are filled from it.
+* **Tap a digit or dial** in the picture and choose the right number to correct it. The reading below follows.
+* **Best photo**: straight from the front, sharp, the whole dial visible. Rotation does not matter. Seen from the side, the ring of the meter hides a dial; the card then asks for a new photo.
+
+**What is stored.** The photo is processed in your browser, it is neither uploaded nor stored. When you correct a digit and save, a tiny grey cut-out of that digit (17 × 30 pixels, at most three per number) is kept as an example for the next photo. It is in the internal storage of your Home Assistant (user data of your user), not in a public folder, stays there over updates and is part of the backup.
+
 ## Options
 
 All options are in the visual editor, grouped as below. Every option has a help text.
@@ -58,6 +74,7 @@ All options are in the visual editor, grouped as below. Every option has a help 
 | General | Language of the card, also sets number and date format | `language: de` / `en` | language of the user profile |
 | Display | Background: blue-grey, light, or transparent (shows the dashboard background; adapts to a dark theme) | `background: tint` / `light` / `transparent` | `tint` |
 | Display | Show the control lid with the switches | `show_controls` | `true` |
+| Water meter | Meter type for reading by photo | `meter_type: pipersberg-5-4` | none (typing) |
 | Behavior | Ask before switching | `confirm` | `true` |
 | Behavior | "Done" for maintenance and inspection possible from this many days before the due date | `service_done_days` | `30` |
 
@@ -69,4 +86,4 @@ English and German. To add a language, see [card/README.md](../card/README.md).
 
 ## How it is built
 
-The card is one JavaScript file without dependencies, drawn as inline SVG. Its source is split into small modules in [`card/`](../card/); the integration only serves the built file `custom_components/gruenbeck_cloud_se/frontend/gruenbeck-card.js`. The card talks to the integration through one websocket command, `gruenbeck_cloud_se/card_info`, which returns per softener the entity ids, the automations made from the notification blueprint and the daily values for the charts.
+The card is one JavaScript file without dependencies, drawn as inline SVG. Its source is split into small modules in [`card/`](../card/); the integration only serves the built files in `custom_components/gruenbeck_cloud_se/frontend/`: the card, and the photo reader for the water meter, which the card loads only when it is used. The card talks to the integration through one websocket command, `gruenbeck_cloud_se/card_info`, which returns per softener the entity ids, the automations made from the notification blueprint and the daily values for the charts.

@@ -27,6 +27,7 @@ export const formMethods = {
 
   _openForm(kind) {
     this._hideTip();
+    this._dropPhoto();
     // Closing leads back to the window the form was opened from
     const from = this._panel;
     this._form = {};
@@ -47,8 +48,19 @@ export const formMethods = {
   },
 
   _formBack() {
+    this._dropPhoto();
     this._panel = this._panel?.from || null;
     this._update();
+  },
+
+  // While a photo is being read only that is given up, the form stays
+  _cancelForm() {
+    if (this._photo?.state !== "reading") {
+      this._formBack();
+      return;
+    }
+    this._dropPhoto();
+    this._setPhoto(null);
   },
 
   _formButtons() {
@@ -61,16 +73,18 @@ export const formMethods = {
   _meterForm() {
     const t = this._t;
     const { shown } = this._panel;
+    const photo = this._meterType() ? this._photoHead() : "";
+    if (photo && this._photo?.state === "reading") return photo;
     const log = this._state("water_meter")?.attributes?.adjustments || [];
     const rows = shown == null ? "" : `<ul class="list plain">
         <li><span>${esc(t.meter_shown)}</span><span>${esc(`${this._number(shown, 3)} m³`)}</span></li>
         <li><span>${esc(t.meter_diff)}</span><b class="diff"></b></li></ul>`;
-    const old = log.length ? `<div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
+    const old = log.length && !this._photo ? `<div class="subhead">${esc(t.meter_log)}</div><ul class="list">${log.map((a) => {
       const dev = typeof a.deviation_m3 === "number" ? ` <span class="dim">${esc(this._signed(a.deviation_m3, 3))}</span>` : "";
       return `<li><span>${esc(this._formatDate(a.time))}</span><span>${esc(`${this._number(a.entered_m3, 3)} m³`)}${dev}</span></li>`;
     }).join("")}</ul>` : "";
-    return `<div class="field"><input data-form="meter" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}"><span>m³</span></div>
-      <div class="todonote center">${esc(t.meter_help)}</div>
+    return `${photo}<div class="field"><input data-form="meter" class="${this._photo?.unsure ? "check" : ""}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(t.meter_reading)}"><span>m³</span></div>
+      ${this._photoNote() || (this._photo ? "" : `<div class="todonote center">${esc(t.meter_help)}</div>`)}
       ${rows}<div class="ask warn form-warn" hidden>${esc(t.meter_warn)}</div>${this._formButtons()}${old}`;
   },
 
@@ -220,6 +234,8 @@ export const formMethods = {
       this._update();
     });
     root.querySelector(".remove-yes")?.addEventListener("click", () => this._removeRefill());
+    this._bindPhoto();
+    root.querySelector(".form-cancel")?.addEventListener("click", () => this._cancelForm());
     const save = root.querySelector(".form-save");
     if (!save) return;
     root.querySelectorAll("[data-form]").forEach((el) => {
@@ -243,10 +259,10 @@ export const formMethods = {
         });
       });
     }
-    root.querySelector(".form-cancel").addEventListener("click", () => this._formBack());
     save.addEventListener("click", () => this._saveForm());
     this._syncForm();
-    if (this._panel.kind === "meteradjust") root.querySelector('[data-form="meter"]').focus();
+    // With a photo button the keyboard of a phone would only cover it
+    if (this._panel.kind === "meteradjust" && !this._meterType()) root.querySelector('[data-form="meter"]').focus();
   },
 
   // Runs an action; Home Assistant itself shows an error message. The form
@@ -272,7 +288,9 @@ export const formMethods = {
     if (panel.kind === "meteradjust") {
       const value = this._parseNumber(this._form.meter);
       const done = await this._run(() => this._hass.callService("number", "set_value", { entity_id: this._entityId("water_meter_adjust"), value }));
-      if (done && this._panel?.kind === panel.kind) this._formBack();
+      if (!done) return;
+      this._learnDigits();
+      if (this._panel?.kind === panel.kind) this._formBack();
       return;
     }
     const { iso, kg } = this._refillEntry();
