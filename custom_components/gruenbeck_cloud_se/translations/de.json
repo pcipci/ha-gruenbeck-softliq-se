@@ -15,6 +15,13 @@
         "data": {
           "device_id": "Enthärtungsanlage"
         }
+      },
+      "old_statistics": {
+        "title": "Alte Statistik gefunden",
+        "description": "Eine frühere Grünbeck-Integration hat Langzeitkurven hinterlassen. Deine neuen Sensoren können sie weiterführen:\n\n{curves}\n\nDas passiert nach der Einrichtung von selbst und dauert einige Minuten. Die alten Kurven bleiben dabei unverändert.",
+        "data": {
+          "take_over": "Alte Langzeitstatistik übernehmen"
+        }
       }
     },
     "error": {
@@ -29,18 +36,33 @@
   "options": {
     "step": {
       "init": {
+        "title": "Grünbeck softliQ SE",
+        "menu_options": {
+          "settings": "Einstellungen",
+          "old_statistics": "Alte Statistik übernehmen"
+        }
+      },
+      "settings": {
         "title": "Grünbeck Cloud SE Einstellungen",
         "description": "Konfigurieren Sie dynamische Einstellungen für Ihre Wasserenthärtungsanlage. Sie können Ihr Cloud-Passwort aktualisieren oder das Abfrageintervall anpassen.",
         "data": {
           "password": "Cloud-Passwort",
           "scan_interval": "Abfrageintervall (Minuten, Bereich 10-60)"
         }
+      },
+      "old_statistics": {
+        "title": "Alte Statistik übernehmen",
+        "description": "Diese Langzeitkurven einer früheren Grünbeck-Integration gehören zu keinem Sensor mehr oder reichen weiter zurück als die jetzigen:\n\n{curves}\n\nMit **OK** werden ihre Stunden vor die Kurven deiner jetzigen Sensoren gesetzt. Die alten Kurven bleiben unverändert. Lege vorher eine Sicherung von Home Assistant an."
       }
     },
     "error": {
       "invalid_auth": "Ungültiger Benutzername oder Passwort. Bitte überprüfen Sie Ihre neuen Zugangsdaten.",
       "cannot_connect": "Verbindung mit der Grünbeck Cloud API fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung.",
       "invalid_scan_interval": "Das Abfrageintervall muss zwischen 10 und 60 Minuten betragen, um die API-Stabilität zu gewährleisten."
+    },
+    "abort": {
+      "old_statistics_done": "Fertig. Weitergeführte alte Kurven: {count}.",
+      "old_statistics_partly": "Weitergeführte alte Kurven: {count} von {total}. Für die übrigen hat der jetzige Sensor noch keine Statistik, oder es ist ein Fehler aufgetreten (siehe Protokoll). Versuche es in einigen Minuten noch einmal."
     }
   },
   "entity": {

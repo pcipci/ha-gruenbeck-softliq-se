@@ -1,3 +1,5 @@
+**English** · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md)
+
 # Grünbeck softliQ SE for Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
@@ -18,7 +20,7 @@ The integration monitors the softener at a cloud-safe interval and adds what the
 > For the `softliQ.SC` series (local LAN access) or general-purpose cloud polling, see **[hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud)**.
 
 > [!IMPORTANT]
-> **Library conflict**: Home Assistant can load only one version of `pygruenbeck_cloud`. Uninstall `hagruenbeck_cloud` and restart Home Assistant before installing this integration, otherwise login fails (`Unable to login`).
+> **Library conflict**: Home Assistant can load only one version of `pygruenbeck_cloud`. Uninstall `hagruenbeck_cloud` and restart Home Assistant before installing this integration, otherwise login fails (`Unable to login`). Your long-term statistics can be [taken over](#switching-from-another-grünbeck-integration).
 
 ---
 
@@ -39,6 +41,7 @@ The integration monitors the softener at a cloud-safe interval and adds what the
 * **Water meter by photo**: the card reads your real water meter from a photo, in the browser and without a cloud service, and draws the meter with its current reading. So far for one meter type, more can be [added as a file](docs/water-meter-types.md).
 * **Dashboard card** `custom:gruenbeck-card`: a picture of the softener with live state, statistics, charts and the controls. Registered automatically, no configuration needed. See [Dashboard card](#dashboard-card).
 * **Notifications**: an automation blueprint for errors, salt, maintenance, frozen data and more, installed with the integration. See [Notifications](#notifications).
+* **Takes over old statistics**: long-term curves of a former Grünbeck integration are continued by the new sensors. See [Switching](#switching-from-another-grünbeck-integration).
 * **Descriptions**: every entity has a `description` attribute explaining what it shows, in the language of Home Assistant.
 * **Diagnostics download** with the raw cloud responses (credentials and serial numbers redacted).
 
@@ -171,6 +174,8 @@ Live mode and regeneration tracking poll faster than the normal interval for a l
 2. Add `https://github.com/pcipci/ha-gruenbeck-softliq-se` with category **Integration**.
 3. Download the integration and restart Home Assistant.
 
+You already use another Grünbeck integration? Read [Switching](#switching-from-another-grünbeck-integration) first.
+
 ### Manual
 
 Copy `custom_components/gruenbeck_cloud_se/` into `config/custom_components/` and restart Home Assistant.
@@ -182,6 +187,15 @@ Copy `custom_components/gruenbeck_cloud_se/` into `config/custom_components/` an
 3. Select your softener.
 
 Via **Configure** on the integration card you can change the password and the polling interval at any time.
+
+### Switching from another Grünbeck integration
+
+Make a backup of Home Assistant first.
+
+* **From [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud)**: delete the integration, uninstall it in HACS and restart. Then install and add this one. The setup lists the old long-term curves and offers to take them over.
+* **From [gruenbeck_cloud_se](https://github.com/sventiffe/gruenbeck_cloud_se)**: replace the repository in HACS and restart. Entry, entities and statistics stay. If you deleted the entry anyway, add the integration again: the entities get their former ids back, otherwise the old curves are offered as above.
+
+The takeover runs by itself a few minutes after the setup: totals go on without a jump, and the old curves are not changed. It can be done later, too: **Configure → Take over old statistics**. Entity IDs in automations and dashboards have to be adapted. Details: [docs/OLD_STATISTICS.md](docs/OLD_STATISTICS.md).
 
 ### Upgrading from 0.2.0
 

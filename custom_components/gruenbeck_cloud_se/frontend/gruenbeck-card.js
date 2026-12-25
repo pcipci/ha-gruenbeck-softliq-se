@@ -4,7 +4,7 @@
   var define_METER_TYPES_default = [{ id: "pipersberg-5-4", name: { en: "PIPERSBERG, 5 digits + 4 dials", de: "PIPERSBERG, 5 Ziffern + 4 Zeiger" }, dials: [{ factor: 0.1, x: -0.01, y: -0.01, label: [1.75, 0.2] }, { factor: 0.01, x: -1.18, y: 2.31, label: [0.6, 1.7] }, { factor: 1e-3, x: -3.3, y: 3.18 }, { factor: 1e-4, x: -6.13, y: 2.06, label: [0.5, 1.7] }], digits: { count: 5, x: -6.13, y: -3.62, pitch: 1.13, slope: 0.06, height: 0.87, reach: [0.55, 0.45] }, star: [-5.15, 0.05] }];
 
   // src/constants.js
-  var CARD_VERSION = "0.6.0";
+  var CARD_VERSION = "0.7.0";
   var DOMAIN = "gruenbeck_cloud_se";
   var METER_TYPES = define_METER_TYPES_default;
   var METER_URL = `/${DOMAIN}/meter`;
@@ -2569,7 +2569,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._update();
     },
     async _loadReader(id) {
-      const version = `?v=${"0.6.0"}`;
+      const version = `?v=${"0.7.0"}`;
       const [reader, answer] = await Promise.all([import(`${METER_URL}/reader.js${version}`), fetch(`${METER_URL}/types/${id}.json${version}`)]);
       if (!answer.ok) throw new Error(`meter type ${id}: ${answer.status}`);
       return { reader, type: await answer.json() };

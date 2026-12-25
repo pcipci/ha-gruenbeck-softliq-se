@@ -15,6 +15,13 @@
         "data": {
           "device_id": "Adoucisseur d'eau"
         }
+      },
+      "old_statistics": {
+        "title": "Anciennes statistiques trouvées",
+        "description": "Une ancienne intégration Grünbeck a laissé des courbes à long terme. Vos nouveaux capteurs peuvent les poursuivre :\n\n{curves}\n\nCela se fait automatiquement après la configuration et prend quelques minutes. Les anciennes courbes ne sont pas modifiées.",
+        "data": {
+          "take_over": "Reprendre les anciennes statistiques à long terme"
+        }
       }
     },
     "error": {
@@ -29,18 +36,33 @@
   "options": {
     "step": {
       "init": {
+        "title": "Grünbeck softliQ SE",
+        "menu_options": {
+          "settings": "Paramètres",
+          "old_statistics": "Reprendre les anciennes statistiques"
+        }
+      },
+      "settings": {
         "title": "Paramètres Grünbeck Cloud SE",
         "description": "Configurez les paramètres dynamiques de votre adoucisseur d'eau. Vous pouvez mettre à jour votre mot de passe cloud ou ajuster l'intervalle de mise à jour.",
         "data": {
           "password": "Mot de passe Cloud",
           "scan_interval": "Intervalle de mise à jour (minutes, plage 10-60)"
         }
+      },
+      "old_statistics": {
+        "title": "Reprendre les anciennes statistiques",
+        "description": "Ces courbes à long terme d'une ancienne intégration Grünbeck n'appartiennent plus à aucun capteur ou remontent plus loin que les courbes actuelles :\n\n{curves}\n\nAvec **OK**, leurs heures sont placées avant les courbes de vos capteurs actuels. Les anciennes courbes ne sont pas modifiées. Faites d'abord une sauvegarde de Home Assistant."
       }
     },
     "error": {
       "invalid_auth": "Nom d'utilisateur ou mot de passe invalide. Veuillez vérifier vos nouveaux identifiants.",
       "cannot_connect": "Échec de connexion à l'API Grünbeck Cloud. Veuillez vérifier votre connexion Internet.",
       "invalid_scan_interval": "L'intervalle de mise à jour doit être compris entre 10 et 60 minutes pour préserver la stabilité de l'API."
+    },
+    "abort": {
+      "old_statistics_done": "Terminé. Anciennes courbes poursuivies : {count}.",
+      "old_statistics_partly": "Anciennes courbes poursuivies : {count} sur {total}. Pour les autres, le capteur actuel n'a pas encore de statistiques, ou une erreur s'est produite (voir le journal). Réessayez dans quelques minutes."
     }
   },
   "services": {

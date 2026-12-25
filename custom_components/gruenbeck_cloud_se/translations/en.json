@@ -15,6 +15,13 @@
         "data": {
           "device_id": "Softener Device"
         }
+      },
+      "old_statistics": {
+        "title": "Old statistics found",
+        "description": "A former Grünbeck integration left long-term curves behind. Your new sensors can continue them:\n\n{curves}\n\nThis happens by itself after the setup and takes a few minutes. The old curves are not changed.",
+        "data": {
+          "take_over": "Take over the old long-term statistics"
+        }
       }
     },
     "error": {
@@ -29,18 +36,33 @@
   "options": {
     "step": {
       "init": {
+        "title": "Grünbeck softliQ SE",
+        "menu_options": {
+          "settings": "Settings",
+          "old_statistics": "Take over old statistics"
+        }
+      },
+      "settings": {
         "title": "Grünbeck Cloud SE Settings",
         "description": "Configure dynamic settings for your water softener integration. You can update your cloud password or adjust the polling interval.",
         "data": {
           "password": "Cloud Password",
           "scan_interval": "Polling Interval (minutes, range 10-60)"
         }
+      },
+      "old_statistics": {
+        "title": "Take over old statistics",
+        "description": "These long-term curves of a former Grünbeck integration belong to no sensor any more or go further back than the present ones:\n\n{curves}\n\nWith **OK** their hours are put in front of the curves of your present sensors. The old curves are not changed. Make a backup of Home Assistant first."
       }
     },
     "error": {
       "invalid_auth": "Invalid username or password. Please verify your new credentials.",
       "cannot_connect": "Failed to connect to the Grünbeck Cloud API. Please check your internet connection.",
       "invalid_scan_interval": "The polling interval must be between 10 and 60 minutes to keep the cloud API stable."
+    },
+    "abort": {
+      "old_statistics_done": "Done. Old curves continued: {count}.",
+      "old_statistics_partly": "Old curves continued: {count} of {total}. For the others the present sensor has no statistics yet, or there was an error (see the log). Try again in a few minutes."
     }
   },
   "entity": {

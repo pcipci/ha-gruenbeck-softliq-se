@@ -14,6 +14,7 @@ from .const import CONF_DEVICE_ID, DOMAIN, LOGGER, CONF_SCAN_INTERVAL, DEFAULT_S
 from .coordinator import GruenbeckDataUpdateCoordinator
 from .entity import ENTITY_GROUPS
 from .models import device_name
+from .old_statistics import async_start as async_start_take_over
 from .services import async_register_services
 
 # Exchanger 2 entities of earlier versions, removed on single exchanger
@@ -131,6 +132,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # Set up all platforms
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # Go on with the curves of a former integration, if that was wanted
+    await async_start_take_over(hass, entry, device_id, info.get("serialNumber"))
 
     # Register update listener to update options
     entry.async_on_unload(entry.add_update_listener(update_listener))

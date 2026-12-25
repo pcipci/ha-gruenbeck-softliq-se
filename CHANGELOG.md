@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+Switching from another Grünbeck integration no longer costs the long-term statistics.
+
+### Added
+* During setup the integration looks for long-term curves of a former Grünbeck integration (`hagruenbeck_cloud`, `gruenbeck_cloud_se` 0.1.x and earlier setups of this one) and offers to take them over. This then happens by itself: the old hours are put in front of the new curves, totals go on without a jump, and what the softener counted in between is included. The old curves are not changed.
+* *Configure → Take over old statistics* does the same later. The menu entry is only there while there is something to take over; otherwise *Configure* opens the settings as before.
+* `docs/OLD_STATISTICS.md`, and the README in German, Russian, French, Spanish and Italian.
+
 ## 0.6.0
 
 The windows of the card are calm: nothing moves any more when a tab, a question or a choice changes. No entities change.
