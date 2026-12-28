@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0
+
+### Added
+* Card: option *Flow rate sensor* (`flow_rate_entity`, in the visual editor under *Water meter*). The card then shows the flow of another sensor, for example of a leakage protection that reports in real time, instead of the value polled from the cloud. Units are converted, and while that sensor is unavailable the flow rate of the softener is used. Suggested in [#1](https://github.com/pcipci/ha-gruenbeck-softliq-se/issues/1).
+
+### Changed
+* Card: the moving parts of the picture no longer start over when a new value arrives.
+* Card: a flow below 0.05 L/min, shown as 0.0, no longer moves the wheel and the arrows. The flow is also converted if you chose another unit for the sensor in Home Assistant.
+
 ## 0.7.0
 
 Switching from another Grünbeck integration no longer costs the long-term statistics.

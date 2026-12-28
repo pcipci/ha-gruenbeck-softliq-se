@@ -46,7 +46,9 @@ Avviene da sé alcuni minuti dopo la configurazione. I totali proseguono senza s
 
 <img src="images/card.png" alt="Scheda per la plancia" width="420">
 
-Aggiungi una scheda di tipo `custom:gruenbeck-card` (nell'elenco: **Grünbeck softener**). Toccando le parti dell'immagine si aprono grafici, sale, rigenerazioni e manutenzione. Opzioni: [docs/card.md](docs/card.md) (in inglese).
+Aggiungi una scheda di tipo `custom:gruenbeck-card` (nell'elenco: **Grünbeck softener**). Toccando le parti dell'immagine si aprono grafici, sale, rigenerazioni e manutenzione. Il cloud fornisce la portata solo ogni 10 minuti. Se un altro apparecchio la misura in tempo reale, per esempio una protezione antiperdite, la scheda può mostrare [il suo sensore](docs/card.md#a-faster-flow-rate-sensor): opzione *Flow rate sensor* (`flow_rate_entity`).
+
+Opzioni: [docs/card.md](docs/card.md) (in inglese).
 
 ## Aiuto e licenza
 

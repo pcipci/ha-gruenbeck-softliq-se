@@ -39,7 +39,7 @@ The integration monitors the softener at a cloud-safe interval and adds what the
 * **Frozen data detection**: a timestamp of the last change in the telemetry and a binary sensor that turns on when nothing has changed for a long time.
 * **Setting change log**: records which cloud parameter changed, e.g. after changing an option in the app.
 * **Water meter by photo**: the card reads your real water meter from a photo, in the browser and without a cloud service, and draws the meter with its current reading. So far for one meter type, more can be [added as a file](docs/water-meter-types.md).
-* **Dashboard card** `custom:gruenbeck-card`: a picture of the softener with live state, statistics, charts and the controls. Registered automatically, no configuration needed. See [Dashboard card](#dashboard-card).
+* **Dashboard card** `custom:gruenbeck-card`: a picture of the softener with live state, statistics, charts and the controls. Registered automatically, no configuration needed. On request it shows the flow of a faster sensor from another integration. See [Dashboard card](#dashboard-card).
 * **Notifications**: an automation blueprint for errors, salt, maintenance, frozen data and more, installed with the integration. See [Notifications](#notifications).
 * **Takes over old statistics**: long-term curves of a former Grünbeck integration are continued by the new sensors. See [Switching](#switching-from-another-grünbeck-integration).
 * **Descriptions**: every entity has a `description` attribute explaining what it shows, in the language of Home Assistant.
@@ -145,7 +145,9 @@ Changed settings are first shown as pending by the cloud until the device has pi
 
 <img src="images/card.png" alt="Dashboard card" width="420">
 
-Add a card of type `custom:gruenbeck-card` (card picker: **Grünbeck softener**). With one softener it needs no configuration. Tapping the parts of the picture opens charts, the salt usage since the last refill, the regeneration history and the maintenance and inspection windows. Options, screenshots and details: [docs/card.md](docs/card.md).
+Add a card of type `custom:gruenbeck-card` (card picker: **Grünbeck softener**). With one softener it needs no configuration. Tapping the parts of the picture opens charts, the salt usage since the last refill, the regeneration history and the maintenance and inspection windows. The cloud delivers the flow only every 10 minutes. If another device measures it in real time, e.g. a leakage protection, the card can show [its sensor](docs/card.md#a-faster-flow-rate-sensor) instead: option *Flow rate sensor* (`flow_rate_entity`).
+
+Options, screenshots and details: [docs/card.md](docs/card.md).
 
 ## Notifications
 

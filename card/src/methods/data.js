@@ -4,7 +4,7 @@
  * and durations in the card or profile language, loads the period statistics.
  * No drawing here.
  */
-import { DOMAIN } from "../constants.js";
+import { DOMAIN, FLOW_UNITS } from "../constants.js";
 import { TEXT } from "../i18n/index.js";
 import { isoDay, zonedParts } from "../util.js";
 
@@ -65,6 +65,11 @@ export const dataMethods = {
   },
 
   _entityId(key) {
+    if (key === "mflow1") return this._flowSource().id;
+    return this._foundId(key);
+  },
+
+  _foundId(key) {
     return this._config.entities?.[key] || this._dev?.entities?.[key];
   },
 
@@ -82,9 +87,27 @@ export const dataMethods = {
     return this._state(key)?.state === "on";
   },
 
+  // The flow in L/min and the sensor it comes from: the one chosen in the
+  // options (e.g. of a leakage protection, faster than the cloud), as long as
+  // it has a value, otherwise the one of the softener
+  _flowSource() {
+    const own = this._foundId("mflow1");
+    let result = null;
+    for (const id of [this._config.flow_rate_entity, own]) {
+      if (!id) continue;
+      const st = this._hass.states[id];
+      const factor = FLOW_UNITS[st?.attributes.unit_of_measurement || "L/min"];
+      const value = parseFloat(st?.state) * factor;
+      // Full tenths, like the counter: it turns only when it shows a flow
+      if (Number.isFinite(value)) return { id, value: Math.round(value * 10) / 10 };
+      result = { id, value: null };
+    }
+    return result || { id: undefined, value: null };
+  },
+
   // No connection: none of the values of the device is available
   get _offline() {
-    const ids = ["has_error", "mresidcap1", "mrescapa1", "mflow1", "raw_water_hardness"].map((key) => this._entityId(key)).filter(Boolean);
+    const ids = ["has_error", "mresidcap1", "mrescapa1", "mflow1", "raw_water_hardness"].map((key) => this._foundId(key)).filter(Boolean);
     return ids.length > 0 && ids.every((id) => (this._hass.states[id]?.state ?? "unavailable") === "unavailable");
   },
 

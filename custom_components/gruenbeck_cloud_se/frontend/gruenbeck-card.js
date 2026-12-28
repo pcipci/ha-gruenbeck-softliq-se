@@ -4,7 +4,20 @@
   var define_METER_TYPES_default = [{ id: "pipersberg-5-4", name: { en: "PIPERSBERG, 5 digits + 4 dials", de: "PIPERSBERG, 5 Ziffern + 4 Zeiger" }, dials: [{ factor: 0.1, x: -0.01, y: -0.01, label: [1.75, 0.2] }, { factor: 0.01, x: -1.18, y: 2.31, label: [0.6, 1.7] }, { factor: 1e-3, x: -3.3, y: 3.18 }, { factor: 1e-4, x: -6.13, y: 2.06, label: [0.5, 1.7] }], digits: { count: 5, x: -6.13, y: -3.62, pitch: 1.13, slope: 0.06, height: 0.87, reach: [0.55, 0.45] }, star: [-5.15, 0.05] }];
 
   // src/constants.js
-  var CARD_VERSION = "0.7.0";
+  var CARD_VERSION = "0.8.0";
+  var FLOW_UNITS = {
+    "L/min": 1,
+    "L/h": 1 / 60,
+    "L/s": 60,
+    "mL/s": 0.06,
+    "m³/h": 1e3 / 60,
+    "m³/min": 1e3,
+    "m³/s": 6e4,
+    "ft³/min": 28.316846592,
+    "gal/min": 3.785411784,
+    "gal/h": 3.785411784 / 60,
+    "gal/d": 3.785411784 / 1440
+  };
   var DOMAIN = "gruenbeck_cloud_se";
   var METER_TYPES = define_METER_TYPES_default;
   var METER_URL = `/${DOMAIN}/meter`;
@@ -242,6 +255,8 @@
     opt_no_meter: "Keiner (Stand eintippen)",
     meter_type: "Zählertyp",
     meter_type_help: "Ist dein Zähler ausgewählt, zeichnet ihn die Karte im Reiter „Gesamt“, und der Stand kann beim Abgleichen vom Foto gelesen werden. Das Foto bleibt auf deinem Gerät.",
+    flow_rate_entity: "Durchflusssensor",
+    flow_rate_entity_help: "Freiwillig. Zeigt den Durchfluss eines anderen Sensors, zum Beispiel eines Leckageschutzes, der schneller ist als die Grünbeck-Cloud. Einheiten werden umgerechnet. Ohne Wert dieses Sensors gilt der Durchfluss der Anlage.",
     group_meter: "Wasseruhr",
     photo_correct: "Welche Ziffer ist es?",
     photo_mark: "Gelesen: {n}. Korrigieren",
@@ -455,6 +470,8 @@
     opt_no_meter: "None (type the reading)",
     meter_type: "Meter type",
     meter_type_help: 'With your meter chosen, the card draws it in the "Total" tab, and the reading can be taken from a photo when adjusting the water meter. The photo stays on your device.',
+    flow_rate_entity: "Flow rate sensor",
+    flow_rate_entity_help: "Optional. Shows the flow of another sensor, for example of a leakage protection that is faster than the Grünbeck cloud. Units are converted. While that sensor has no value, the flow of the softener is used.",
     group_meter: "Water meter",
     photo_correct: "Which digit is it?",
     photo_mark: "Read: {n}. Correct",
@@ -667,7 +684,8 @@
           { name: "show_controls", default: true, selector: { boolean: {} } }
         ]),
         group("meter", false, [
-          { name: "meter_type", selector: { select: { mode: "dropdown", options: [{ value: "", label: T.opt_no_meter }, ...METER_TYPES.map((type) => ({ value: type.id, label: type.name[lang] || type.name.en }))] } } }
+          { name: "meter_type", selector: { select: { mode: "dropdown", options: [{ value: "", label: T.opt_no_meter }, ...METER_TYPES.map((type) => ({ value: type.id, label: type.name[lang] || type.name.en }))] } } },
+          { name: "flow_rate_entity", selector: { entity: { domain: "sensor" } } }
         ]),
         group("behavior", false, [
           { name: "confirm", default: true, selector: { boolean: {} } },
@@ -728,6 +746,10 @@
       return list2.length === 1 ? list2[0] : null;
     },
     _entityId(key) {
+      if (key === "mflow1") return this._flowSource().id;
+      return this._foundId(key);
+    },
+    _foundId(key) {
       return this._config.entities?.[key] || this._dev?.entities?.[key];
     },
     _state(key) {
@@ -741,9 +763,25 @@
     _on(key) {
       return this._state(key)?.state === "on";
     },
+    // The flow in L/min and the sensor it comes from: the one chosen in the
+    // options (e.g. of a leakage protection, faster than the cloud), as long as
+    // it has a value, otherwise the one of the softener
+    _flowSource() {
+      const own = this._foundId("mflow1");
+      let result = null;
+      for (const id of [this._config.flow_rate_entity, own]) {
+        if (!id) continue;
+        const st = this._hass.states[id];
+        const factor = FLOW_UNITS[st?.attributes.unit_of_measurement || "L/min"];
+        const value = parseFloat(st?.state) * factor;
+        if (Number.isFinite(value)) return { id, value: Math.round(value * 10) / 10 };
+        result = { id, value: null };
+      }
+      return result || { id: void 0, value: null };
+    },
     // No connection: none of the values of the device is available
     get _offline() {
-      const ids = ["has_error", "mresidcap1", "mrescapa1", "mflow1", "raw_water_hardness"].map((key) => this._entityId(key)).filter(Boolean);
+      const ids = ["has_error", "mresidcap1", "mrescapa1", "mflow1", "raw_water_hardness"].map((key) => this._foundId(key)).filter(Boolean);
       return ids.length > 0 && ids.every((id) => (this._hass.states[id]?.state ?? "unavailable") === "unavailable");
     },
     // All numbers and dates use one locale: the card language if set,
@@ -1080,7 +1118,7 @@
   var pictureMethods = {
     _svg() {
       const capacity = this._num("mresidcap1");
-      const flow = this._num("mflow1") || 0;
+      const flow = this._flowSource().value || 0;
       const saltLow = this._on("salt_warning");
       const regenerating = this._on("regeneration_running");
       const error = this._on("has_error");
@@ -1262,7 +1300,7 @@
       const total = adjusted ?? (calculated == null ? null : calculated / 1e3);
       const digits = (tenths, length) => (tenths == null ? "–".repeat(length) : String(tenths).padStart(length, "0").slice(-length)).split("");
       const tdigits = digits(total == null ? null : Math.floor(Math.round(total * 1e3) / 100), 6);
-      const known = this._num("mflow1") != null;
+      const known = this._flowSource().value != null;
       const fdigits = digits(known ? Math.min(9999, Math.round(flow * 10)) : null, 4);
       const cw = 11.4;
       const counter = (x0, y0, list2) => list2.map((d, i) => {
@@ -2569,7 +2607,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._update();
     },
     async _loadReader(id) {
-      const version = `?v=${"0.7.0"}`;
+      const version = `?v=${"0.8.0"}`;
       const [reader, answer] = await Promise.all([import(`${METER_URL}/reader.js${version}`), fetch(`${METER_URL}/types/${id}.json${version}`)]);
       if (!answer.ok) throw new Error(`meter type ${id}: ${answer.status}`);
       return { reader, type: await answer.json() };
@@ -2947,7 +2985,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     }
     setConfig(config) {
       const cleaned = { ...config || {} };
-      for (const key of ["language", "device", "meter_type"]) if (cleaned[key] === "") delete cleaned[key];
+      for (const key of ["language", "device", "meter_type", "flow_rate_entity"]) if (cleaned[key] === "") delete cleaned[key];
       this._config = { show_controls: true, confirm: true, ...cleaned };
       this._lastKey = "";
       if (this._hass) this._update();
@@ -2972,7 +3010,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         this._loadStats();
         this._checkRefills();
       }
-      const ids = this._dev ? Object.values(this._dev.entities).concat(Object.values(this._config.entities || {})) : [];
+      const ids = this._dev ? Object.values(this._dev.entities).concat(Object.values(this._config.entities || {}), this._config.flow_rate_entity || []) : [];
       const key = JSON.stringify([
         ids.map((id) => {
           const st = this._hass.states[id];
@@ -3018,8 +3056,10 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       const keep = this._keepView(root, part);
       root.innerHTML = html;
       this._drawn[part] = html;
-      if (part === "pic") this._bindPicture(root);
-      else this._bindWindow();
+      if (part === "pic") {
+        for (const animation of root.getAnimations?.({ subtree: true }) || []) animation.startTime = 0;
+        this._bindPicture(root);
+      } else this._bindWindow();
       keep();
     }
   };

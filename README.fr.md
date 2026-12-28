@@ -46,7 +46,9 @@ La reprise se fait d'elle-même quelques minutes après la configuration. Les to
 
 <img src="images/card.png" alt="Carte du tableau de bord" width="420">
 
-Ajoutez une carte de type `custom:gruenbeck-card` (dans la liste : **Grünbeck softener**). Un appui sur les parties de l'image ouvre les graphiques, le sel, les régénérations et l'entretien. Options : [docs/card.md](docs/card.md) (en anglais).
+Ajoutez une carte de type `custom:gruenbeck-card` (dans la liste : **Grünbeck softener**). Un appui sur les parties de l'image ouvre les graphiques, le sel, les régénérations et l'entretien. Le cloud ne fournit le débit que toutes les 10 minutes. Si un autre appareil le mesure en temps réel, par exemple une protection contre les fuites, la carte peut afficher [son capteur](docs/card.md#a-faster-flow-rate-sensor) : option *Flow rate sensor* (`flow_rate_entity`).
+
+Options : [docs/card.md](docs/card.md) (en anglais).
 
 ## Aide et licence
 

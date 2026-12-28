@@ -46,7 +46,9 @@ Die Übernahme läuft einige Minuten nach der Einrichtung von selbst. Summen geh
 
 <img src="images/card.png" alt="Dashboard-Karte" width="420">
 
-Eine Karte vom Typ `custom:gruenbeck-card` hinzufügen (in der Auswahl: **Grünbeck Enthärter**). Ein Tipp auf die Teile des Bildes öffnet Diagramme, Salz, Regenerationen und Wartung. Optionen: [docs/card.md](docs/card.md) (Englisch).
+Eine Karte vom Typ `custom:gruenbeck-card` hinzufügen (in der Auswahl: **Grünbeck Enthärter**). Ein Tipp auf die Teile des Bildes öffnet Diagramme, Salz, Regenerationen und Wartung. Die Cloud liefert den Durchfluss nur alle 10 Minuten. Misst ein anderes Gerät in Echtzeit, zum Beispiel ein Leckageschutz, zeigt die Karte auf Wunsch [dessen Sensor](docs/card.md#a-faster-flow-rate-sensor): Option *Durchflusssensor* (`flow_rate_entity`).
+
+Optionen: [docs/card.md](docs/card.md) (Englisch).
 
 ## Hilfe und Lizenz
 

@@ -46,7 +46,7 @@ class GruenbeckCard extends HTMLElement {
 
   setConfig(config) {
     const cleaned = { ...(config || {}) };
-    for (const key of ["language", "device", "meter_type"]) if (cleaned[key] === "") delete cleaned[key];
+    for (const key of ["language", "device", "meter_type", "flow_rate_entity"]) if (cleaned[key] === "") delete cleaned[key];
     this._config = { show_controls: true, confirm: true, ...cleaned };
     this._lastKey = "";
     if (this._hass) this._update();
@@ -76,7 +76,7 @@ class GruenbeckCard extends HTMLElement {
       this._checkRefills();
     }
     // Only redraw when something shown on the card changed
-    const ids = this._dev ? Object.values(this._dev.entities).concat(Object.values(this._config.entities || {})) : [];
+    const ids = this._dev ? Object.values(this._dev.entities).concat(Object.values(this._config.entities || {}), this._config.flow_rate_entity || []) : [];
     const key = JSON.stringify([
       ids.map((id) => {
         const st = this._hass.states[id];
@@ -130,7 +130,12 @@ class GruenbeckCard extends HTMLElement {
     const keep = this._keepView(root, part);
     root.innerHTML = html;
     this._drawn[part] = html;
-    if (part === "pic") this._bindPicture(root);
+    if (part === "pic") {
+      // One clock for all pictures: the moving parts go on where they were,
+      // also when a fast flow sensor redraws the picture every second
+      for (const animation of root.getAnimations?.({ subtree: true }) || []) animation.startTime = 0;
+      this._bindPicture(root);
+    }
     else this._bindWindow();
     keep();
   }

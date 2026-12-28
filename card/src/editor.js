@@ -25,6 +25,7 @@ export function getConfigForm() {
       ]),
       group("meter", false, [
         { name: "meter_type", selector: { select: { mode: "dropdown", options: [{ value: "", label: T.opt_no_meter }, ...METER_TYPES.map((type) => ({ value: type.id, label: type.name[lang] || type.name.en }))] } } },
+        { name: "flow_rate_entity", selector: { entity: { domain: "sensor" } } },
       ]),
       group("behavior", false, [
         { name: "confirm", default: true, selector: { boolean: {} } },

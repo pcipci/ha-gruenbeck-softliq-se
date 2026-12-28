@@ -200,6 +200,8 @@
   "opt_no_meter": "None (type the reading)",
   "meter_type": "Meter type",
   "meter_type_help": "With your meter chosen, the card draws it in the \"Total\" tab, and the reading can be taken from a photo when adjusting the water meter. The photo stays on your device.",
+  "flow_rate_entity": "Flow rate sensor",
+  "flow_rate_entity_help": "Optional. Shows the flow of another sensor, for example of a leakage protection that is faster than the Grünbeck cloud. Units are converted. While that sensor has no value, the flow of the softener is used.",
   "group_meter": "Water meter",
   "photo_correct": "Which digit is it?",
   "photo_mark": "Read: {n}. Correct",

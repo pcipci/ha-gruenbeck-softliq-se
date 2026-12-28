@@ -46,7 +46,9 @@ Se hace solo unos minutos después de la configuración. Los totales siguen sin 
 
 <img src="images/card.png" alt="Tarjeta para el panel" width="420">
 
-Añade una tarjeta de tipo `custom:gruenbeck-card` (en la lista: **Grünbeck softener**). Al tocar las partes de la imagen se abren los gráficos, la sal, las regeneraciones y el mantenimiento. Opciones: [docs/card.md](docs/card.md) (en inglés).
+Añade una tarjeta de tipo `custom:gruenbeck-card` (en la lista: **Grünbeck softener**). Al tocar las partes de la imagen se abren los gráficos, la sal, las regeneraciones y el mantenimiento. La nube entrega el caudal solo cada 10 minutos. Si otro equipo lo mide en tiempo real, por ejemplo una protección contra fugas, la tarjeta puede mostrar [su sensor](docs/card.md#a-faster-flow-rate-sensor): opción *Flow rate sensor* (`flow_rate_entity`).
+
+Opciones: [docs/card.md](docs/card.md) (en inglés).
 
 ## Ayuda y licencia
 

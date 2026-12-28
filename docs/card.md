@@ -65,6 +65,22 @@ The water charts show the calculated consumption. The average over 30 days on th
 
 **What is stored.** The photo is processed in your browser, it is neither uploaded nor stored. When you correct a digit and save, a tiny grey cut-out of that digit (17 × 30 pixels, at most three per number) is kept as an example for the next photo. It is in the internal storage of your Home Assistant (user data of your user), not in a public folder, stays there over updates and is part of the backup.
 
+## A faster flow rate sensor
+
+The Grünbeck cloud delivers the flow only at every poll (10 minutes by default), so the card usually shows 0 L/min. If another device in your home measures the flow in real time, for example a leakage protection such as the protectliQ:B via Homematic IP, choose its sensor in the visual editor under *Water meter → Flow rate sensor*, or in YAML:
+
+```yaml
+type: custom:gruenbeck-card
+flow_rate_entity: sensor.my_leakage_protection_flow
+```
+
+<img src="../images/card-flow-option.png" alt="Option for the flow rate sensor in the visual editor" width="420">
+
+* The lower counter of the water meter, its wheel, the arrows in the pipe and the bubbles in the tank follow that sensor. The ⓘ in the window that opens shows its history.
+* Units are converted to L/min: `L/h`, `L/s`, `mL/s`, `m³/h`, `m³/min`, `m³/s`, `ft³/min`, `gal/min`, `gal/h` and `gal/d`. A sensor without a unit counts as L/min.
+* While the sensor is unavailable, or reports something other than a flow, the card shows the flow rate of the softener.
+* Only the display of the flow changes. The water usage, *Average flow rate* and the notification about long water flow still use the values of the softener.
+
 ## Options
 
 All options are in the visual editor, grouped as below. Every option has a help text.
@@ -76,6 +92,7 @@ All options are in the visual editor, grouped as below. Every option has a help 
 | Display | Background: blue-grey, light, or transparent (shows the dashboard background; adapts to a dark theme) | `background: tint` / `light` / `transparent` | `tint` |
 | Display | Show the control lid with the switches | `show_controls` | `true` |
 | Water meter | Meter type, for reading by photo and for the drawing in the *Total* tab | `meter_type: pipersberg-5-4` | none (typing) |
+| Water meter | [Flow rate sensor](#a-faster-flow-rate-sensor) of another integration | `flow_rate_entity: sensor.…` | flow rate from the cloud |
 | Behavior | Ask before switching | `confirm` | `true` |
 | Behavior | "Done" for maintenance and inspection possible from this many days before the due date | `service_done_days` | `30` |
 

@@ -11,7 +11,7 @@ import { ICONS, SALT_STACK } from "../icons.js";
 export const pictureMethods = {
   _svg() {
     const capacity = this._num("mresidcap1");
-    const flow = this._num("mflow1") || 0;
+    const flow = this._flowSource().value || 0;
     const saltLow = this._on("salt_warning");
     const regenerating = this._on("regeneration_running");
     const error = this._on("has_error");
@@ -235,7 +235,7 @@ export const pictureMethods = {
     // meter only counts full tenths, the flow is rounded
     const digits = (tenths, length) => (tenths == null ? "–".repeat(length) : String(tenths).padStart(length, "0").slice(-length)).split("");
     const tdigits = digits(total == null ? null : Math.floor(Math.round(total * 1000) / 100), 6);
-    const known = this._num("mflow1") != null;
+    const known = this._flowSource().value != null;
     const fdigits = digits(known ? Math.min(9999, Math.round(flow * 10)) : null, 4);
     const cw = 11.4;
     const counter = (x0, y0, list) => list.map((d, i) => {

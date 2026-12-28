@@ -9,6 +9,22 @@
 /* global __CARD_VERSION__ */
 export const CARD_VERSION = __CARD_VERSION__;
 
+// Litres per minute of one unit, for a flow sensor of another integration.
+// The names are those of Home Assistant
+export const FLOW_UNITS = {
+  "L/min": 1,
+  "L/h": 1 / 60,
+  "L/s": 60,
+  "mL/s": 0.06,
+  "m³/h": 1000 / 60,
+  "m³/min": 1000,
+  "m³/s": 60000,
+  "ft³/min": 28.316846592,
+  "gal/min": 3.785411784,
+  "gal/h": 3.785411784 / 60,
+  "gal/d": 3.785411784 / 1440,
+};
+
 export const DOMAIN = "gruenbeck_cloud_se";
 
 // Water meters that can be read from a photo: [{ id, name, dials, digits, star }], filled

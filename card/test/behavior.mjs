@@ -354,6 +354,44 @@ const tests = [
       check(`windows fit at ${width} px, close button stays`, bad.length === 0, bad);
     }
   },
+  // A flow sensor of another integration instead of the cloud
+  async () => {
+    const page = await open();
+    const r = await page.evaluate(() => {
+      const own = card._dev.entities.mflow1;
+      let n = 0;
+      const put = (state, unit) => {
+        hass.states["sensor.other_flow"] = { state, attributes: { unit_of_measurement: unit }, last_updated: `o${++n}` };
+        card.hass = window.hass;
+      };
+      const shown = () => `${text('[data-panel="chart:water:day:mflow1"] title')}${root.querySelector(".chevron") ? " moving" : ""}`;
+      change("mflow1", 0);
+      card.setConfig({ type: "custom:gruenbeck-card", flow_rate_entity: "sensor.other_flow" });
+      const out = { missing: shown() };
+      for (const [state, unit] of [["12.4", "L/min"], ["0.744", "m³/h"], ["744", "L/h"], ["12.4", undefined], ["0.04", "L/min"], ["12.4", "°C"], ["unavailable", "L/min"]]) {
+        put(state, unit);
+        out[`${state} ${unit}`] = shown();
+      }
+      out.fallbackId = card._entityId("mflow1") === own;
+      put("5", "L/min");
+      out.id = card._entityId("mflow1");
+      const chevron = () => root.querySelector(".chevron").getAnimations()[0];
+      const before = chevron();
+      put("5.1", "L/min");
+      out.goesOn = chevron() !== before && chevron().startTime === 0;
+      for (const key of ["has_error", "mresidcap1", "mrescapa1", "mflow1", "raw_water_hardness"]) change(key, "unavailable");
+      out.offline = card._offline && shown();
+      return out;
+    });
+    const on = "Flow: 12.4 L/min moving";
+    const off = "Flow: 0.0 L/min";
+    check("other flow sensor: value and units", r["12.4 L/min"] === on && r["0.744 m³/h"] === on && r["744 L/h"] === on && r["12.4 undefined"] === on, r);
+    check("other flow sensor: details open that sensor", r.id === "sensor.other_flow", r);
+    check("other flow sensor: missing, unavailable or another kind of value shows the softener", r.missing === off && r["12.4 °C"] === off && r["unavailable L/min"] === off && r.fallbackId, r);
+    check("less than a tenth does not move", r["0.04 L/min"] === off, r);
+    check("animation goes on over a new value", r.goesOn, r);
+    check("no connection is still seen, the other sensor still shown", r.offline === "Flow: 5.1 L/min moving", r);
+  },
 ];
 for (const test of tests) await test();
 await browser.close();
