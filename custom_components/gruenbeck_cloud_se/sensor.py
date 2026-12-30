@@ -1,17 +1,32 @@
-"""Support for Grünbeck Cloud SE sensors."""
+"""Sensors.
+
+Most only show a value of the cloud: one entry in a table below, no class.
+The classes further down calculate or remember something.
+"""
+
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
+    SensorEntityDescription,
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory, UnitOfVolume
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfElectricCurrent,
+    UnitOfMass,
+    UnitOfTime,
+    UnitOfVolume,
+    UnitOfVolumeFlowRate,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -23,163 +38,7 @@ from .const import DOMAIN, REGENERATION_STEPS
 from .coordinator import GruenbeckDataUpdateCoordinator
 from .entity import GruenbeckEntity
 
-SENSOR_TYPES = {
-    "mrescapa1": {
-        "name": "Exchanger 1 Remaining Capacity",
-        "unit": "L",
-        "device_class": SensorDeviceClass.VOLUME,
-        "state_class": None,
-    },
-    "mresidcap1": {
-        "name": "Exchanger 1 Remaining Capacity Percent",
-        "unit": "%",
-        "device_class": None,
-        "state_class": SensorStateClass.MEASUREMENT,
-    },
-    "mcapacity": {
-        "name": "Regeneration Capacity",
-        "unit": "m³",
-        "device_class": SensorDeviceClass.VOLUME,
-        "state_class": None,
-    },
-    "mcountreg": {
-        "name": "Regeneration Count",
-        "unit": None,
-        "device_class": None,
-        "state_class": SensorStateClass.TOTAL_INCREASING,
-    },
-    "msaltusage": {
-        "name": "Salt Usage",
-        "unit": "kg",
-        "device_class": SensorDeviceClass.WEIGHT,
-        "state_class": SensorStateClass.TOTAL_INCREASING,
-    },
-    "mflow1": {
-        "name": "Exchanger 1 Flow Rate",
-        "unit": "L/min",
-        "device_class": SensorDeviceClass.VOLUME_FLOW_RATE,
-        "state_class": SensorStateClass.MEASUREMENT,
-    },
-    "mregstatus": {
-        "name": "Regeneration Status",
-        "unit": None,
-        "device_class": None,
-        # A status code, not a measurement: no statistics, no averaged graph
-        "state_class": None,
-        "enabled_default": False,
-    },
-}
-
-# Exchanger 2, only on devices with two exchangers (not the softliQ SE)
-SECOND_EXCHANGER_SENSOR_TYPES = {
-    "mRescapa2": {
-        "name": "Exchanger 2 Remaining Capacity",
-        "unit": "L",
-        "device_class": SensorDeviceClass.VOLUME,
-        "state_class": None,
-    },
-    "mresidcap2": {
-        "name": "Exchanger 2 Remaining Capacity Percent",
-        "unit": "%",
-        "device_class": None,
-        "state_class": SensorStateClass.MEASUREMENT,
-    },
-    "mflow2": {
-        "name": "Exchanger 2 Flow Rate",
-        "unit": "L/min",
-        "device_class": SensorDeviceClass.VOLUME_FLOW_RATE,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "enabled_default": False,
-    },
-    "mflowblend": {
-        "name": "Blended Flow Rate",
-        "unit": "L/min",
-        "device_class": SensorDeviceClass.VOLUME_FLOW_RATE,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "enabled_default": False,
-    },
-}
-
-# Additional fields of the /update payload. Created only if the device
-# reports the field.
-UPDATE_EXTRA_SENSOR_TYPES = {
-    # Not reported by the softliQ SE21
-    "mcurrent": {
-        "name": "Chlorine Cell Current",
-        "unit": "mA",
-        "device_class": SensorDeviceClass.CURRENT,
-        "state_class": SensorStateClass.MEASUREMENT,
-    },
-    "mcountwater1": {
-        "name": "Soft Water Meter Exchanger 1",
-        "unit": "m³",
-        "device_class": SensorDeviceClass.WATER,
-        "state_class": SensorStateClass.TOTAL_INCREASING,
-    },
-    "mcountwater2": {
-        "name": "Soft Water Meter Exchanger 2",
-        "unit": "m³",
-        "device_class": SensorDeviceClass.WATER,
-        "state_class": SensorStateClass.TOTAL_INCREASING,
-    },
-    # Shown as "Nachspeisemenge" in liters in the app
-    "mcountwatertank": {
-        "name": "Make-up Water",
-        "unit": "L",
-        "device_class": SensorDeviceClass.WATER,
-        "state_class": SensorStateClass.TOTAL_INCREASING,
-    },
-    "mmaint": {
-        "name": "Next Service In",
-        "unit": "d",
-        "device_class": SensorDeviceClass.DURATION,
-        "state_class": None,
-    },
-    "mhardsoftw": {
-        "name": "Soft Water Hardness Actual",
-        "unit": "°dH",
-        "device_class": None,
-        "state_class": SensorStateClass.MEASUREMENT,
-    },
-    "mlifeadsorb": {
-        "name": "Adsorber Exhausted",
-        "unit": "%",
-        "device_class": None,
-        "state_class": SensorStateClass.MEASUREMENT,
-    },
-    "mflowmax": {
-        "name": "Peak Flow Rate",
-        "unit": "L/min",
-        "device_class": SensorDeviceClass.VOLUME_FLOW_RATE,
-        "state_class": SensorStateClass.MEASUREMENT,
-    },
-    "mendreg1": {
-        "name": "Last Regeneration Exchanger 1",
-        "unit": None,
-        "device_class": None,
-        "state_class": None,
-    },
-    "mendreg2": {
-        "name": "Last Regeneration Exchanger 2",
-        "unit": None,
-        "device_class": None,
-        "state_class": None,
-    },
-    "mregpercent1": {
-        "name": "Regeneration Progress Exchanger 1",
-        "unit": "%",
-        "device_class": None,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "enabled_default": False,
-    },
-    "mremregstep": {
-        "name": "Regeneration Step Remaining",
-        "unit": None,
-        "device_class": None,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "enabled_default": False,
-    },
-}
+HARDNESS = "°dH"
 
 
 def _first(data: dict[str, Any] | None, *keys: str) -> Any:
@@ -191,19 +50,6 @@ def _first(data: dict[str, Any] | None, *keys: str) -> Any:
         if value not in (None, "", "--:--"):
             return value
     return None
-
-
-def _parse_local_datetime(value: Any) -> datetime | None:
-    """Parse a naive cloud datetime as local device time."""
-    if not isinstance(value, str):
-        return None
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError:
-        return None
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=dt_util.get_default_time_zone())
-    return parsed
 
 
 def _parse_date(value: Any) -> date | None:
@@ -253,16 +99,6 @@ def _recent_entries(entries: Any, field: str = "value") -> dict[str, Any]:
     return {str(e["date"])[:10]: e.get(field) for e in valid[-14:]}
 
 
-def _sum_values(entries: Any, factor: float = 1.0) -> float | None:
-    """Return the sum of all daily values returned by the cloud."""
-    if not isinstance(entries, list):
-        return None
-    total = sum(
-        e.get("value") or 0 for e in entries if isinstance(e, dict)
-    )
-    return round(total * factor, 3)
-
-
 def _regeneration_phase(value: Any) -> str | None:
     """Return the regeneration phase as translatable state."""
     if value is None:
@@ -310,357 +146,419 @@ def _next_regeneration_window(params: dict[str, Any] | None) -> datetime | None:
     return min(c for c in candidates if c > now)
 
 
-# Sensors based on the plain cloud endpoints (device info, parameters,
-# daily measurements). Created only if the endpoint returned data.
-CLOUD_SENSOR_TYPES: dict[str, dict[str, Any]] = {
-    "regeneration_phase": {
-        "name": "Regeneration Phase",
-        "source": "mregstatus",
-        "device_class": SensorDeviceClass.ENUM,
-        "options": list(dict.fromkeys([*REGENERATION_STEPS.values(), "other"])),
-        "value_fn": lambda d: _regeneration_phase(d.get("mregstatus")),
-        "attributes_fn": lambda d: {"raw_value": d.get("mregstatus")},
-    },
-    "next_regeneration_window": {
-        "name": "Next Regeneration Window",
-        "source": "_parameters",
-        "device_class": SensorDeviceClass.TIMESTAMP,
-        "value_fn": lambda d: _next_regeneration_window(d.get("_parameters")),
-    },
-    "startup": {
-        "name": "Start-up Date",
-        "source": "_info",
-        "device_class": SensorDeviceClass.DATE,
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "value_fn": lambda d: _parse_date(_first(d.get("_info"), "startUp", "startup")),
-    },
-    "software_version": {
-        "name": "Software Version",
-        "source": "_info",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "value_fn": lambda d: _first(d.get("_info"), "swVersion", "softwareVersion"),
-    },
-    "last_error": {
-        "name": "Last Error",
-        "source": "_info",
-        "value_fn": lambda d: _latest_error(d.get("_info")),
-        "attributes_fn": lambda d: {"errors": (d.get("_info") or {}).get("errors")},
-    },
-    "raw_water_hardness": {
-        "name": "Raw Water Hardness",
-        "source": "_parameters",
-        "unit": "°dH",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "value_fn": lambda d: _first(d.get("_parameters"), "prawhard"),
-    },
-    "soft_water_hardness": {
-        "name": "Soft Water Hardness Setpoint",
-        "source": "_parameters",
-        "unit": "°dH",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "value_fn": lambda d: _first(d.get("_parameters"), "psetsoft"),
-    },
-    "regeneration_time": {
-        "name": "Regeneration Time",
-        "source": "_parameters",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "value_fn": lambda d: _regeneration_times(d.get("_parameters")),
-    },
-    "maintenance_interval": {
-        "name": "Maintenance Interval",
-        "source": "_parameters",
-        "unit": "d",
-        "device_class": SensorDeviceClass.DURATION,
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "value_fn": lambda d: _first(d.get("_parameters"), "pmaintint"),
-    },
-    "nominal_flow": {
-        "name": "Nominal Flow Rate",
-        "source": "_parameters",
-        "unit": "m³/h",
-        "device_class": SensorDeviceClass.VOLUME_FLOW_RATE,
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "value_fn": lambda d: _first(d.get("_parameters"), "pnomflow"),
-    },
-    "water_yesterday": {
-        "name": "Water Usage Yesterday (Cloud)",
-        "source": "_water",
-        "unit": "L",
-        "device_class": SensorDeviceClass.WATER,
-        "value_fn": lambda d: _yesterday_value(d.get("_water")),
-        "attributes_fn": lambda d: {"daily": _recent_entries(d.get("_water"))},
-    },
-    "lime_retained_yesterday": {
-        "name": "Lime Retained Yesterday (Cloud)",
-        "source": "_water",
-        "unit": "g",
-        "device_class": SensorDeviceClass.WEIGHT,
-        "value_fn": lambda d: _yesterday_value(d.get("_water"), "limeRetained"),
-        "attributes_fn": lambda d: {
-            "daily": _recent_entries(d.get("_water"), "limeRetained")
-        },
-    },
-    "salt_yesterday": {
-        "name": "Salt Usage Yesterday (Cloud)",
-        "source": "_salt",
-        "unit": "g",
-        "device_class": SensorDeviceClass.WEIGHT,
-        "value_fn": lambda d: _yesterday_value(d.get("_salt")),
-        "attributes_fn": lambda d: {"daily": _recent_entries(d.get("_salt"))},
-    },
-}
+type Coordinator = GruenbeckDataUpdateCoordinator
+
+
+@dataclass(frozen=True, kw_only=True)
+class GruenbeckSensorDescription(SensorEntityDescription):
+    """A sensor that shows one value."""
+
+    # Without it the live value named like the key is shown
+    value: Callable[[Coordinator], Any] | None = None
+    attributes: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+    # Key in the data of the coordinator the sensor needs
+    source: str | None = None
+
+
+def _live(key: str, **more: Any) -> GruenbeckSensorDescription:
+    """Return the sensor of a live value."""
+    return GruenbeckSensorDescription(key=key, **more)
+
+
+def _capacity(key: str) -> GruenbeckSensorDescription:
+    """Return a sensor for the litres left, not for statistics."""
+    return _live(
+        key,
+        device_class=SensorDeviceClass.VOLUME,
+        native_unit_of_measurement=UnitOfVolume.LITERS,
+    )
+
+
+def _percent(key: str, **more: Any) -> GruenbeckSensorDescription:
+    """Return a sensor in percent."""
+    return _live(
+        key,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        **more,
+    )
+
+
+def _flow(key: str, **more: Any) -> GruenbeckSensorDescription:
+    """Return a sensor for a flow."""
+    return _live(
+        key,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.LITERS_PER_MINUTE,
+        state_class=SensorStateClass.MEASUREMENT,
+        **more,
+    )
+
+
+def _water_counter(key: str, unit: UnitOfVolume) -> GruenbeckSensorDescription:
+    """Return a sensor for a water counter of the softener."""
+    return _live(
+        key,
+        device_class=SensorDeviceClass.WATER,
+        native_unit_of_measurement=unit,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    )
+
+
+# Live values every softener has
+LIVE_SENSORS = (
+    _capacity("mrescapa1"),
+    _percent("mresidcap1"),
+    _live(
+        "mcapacity",
+        device_class=SensorDeviceClass.VOLUME,
+        native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
+    ),
+    _live("mcountreg", state_class=SensorStateClass.TOTAL_INCREASING),
+    _live(
+        "msaltusage",
+        device_class=SensorDeviceClass.WEIGHT,
+        native_unit_of_measurement=UnitOfMass.KILOGRAMS,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    _flow("mflow1"),
+    # A code, so there is nothing to average. The phase below shows it as text
+    _live("mregstatus", entity_registry_enabled_default=False),
+)
+
+# Only for models with a second exchanger, that is not the softliQ SE
+SECOND_EXCHANGER_SENSORS = (
+    _capacity("mRescapa2"),
+    _percent("mresidcap2"),
+    _flow("mflow2", entity_registry_enabled_default=False),
+    _flow("mflowblend", entity_registry_enabled_default=False),
+)
+
+# Live values only some models send. mcountwatertank is called
+# "Nachspeisemenge" in the app, mcurrent is unknown on the softliQ SE21.
+OPTIONAL_SENSORS = (
+    _live(
+        "mcurrent",
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    _water_counter("mcountwater1", UnitOfVolume.CUBIC_METERS),
+    _water_counter("mcountwater2", UnitOfVolume.CUBIC_METERS),
+    _water_counter("mcountwatertank", UnitOfVolume.LITERS),
+    _live(
+        "mmaint",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+    ),
+    _live(
+        "mhardsoftw",
+        native_unit_of_measurement=HARDNESS,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    _percent("mlifeadsorb"),
+    _flow("mflowmax"),
+    _live("mendreg1"),
+    _live("mendreg2"),
+    _percent("mregpercent1", entity_registry_enabled_default=False),
+    _live(
+        "mremregstep",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+)
+
+
+def _setting(
+    key: str, value: Callable[[dict[str, Any]], Any] | str, **more: Any
+) -> GruenbeckSensorDescription:
+    """Return the sensor of a setting: its name in the cloud, or a function."""
+    get = value if callable(value) else lambda settings: _first(settings, value)
+    return GruenbeckSensorDescription(
+        key=key,
+        source="_parameters",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda c: get(c.data["_parameters"]),
+        **more,
+    )
+
+
+def _yesterday(
+    key: str,
+    source: str,
+    device_class: SensorDeviceClass,
+    unit: str,
+    field: str = "value",
+) -> GruenbeckSensorDescription:
+    """Return the sensor of a daily value, the last days as attribute."""
+    return GruenbeckSensorDescription(
+        key=key,
+        source=source,
+        device_class=device_class,
+        native_unit_of_measurement=unit,
+        value=lambda c: _yesterday_value(c.data[source], field),
+        attributes=lambda data: {"daily": _recent_entries(data.get(source), field)},
+    )
+
+
+# From the endpoints that are read once an hour, created if they answered
+CLOUD_SENSORS = (
+    GruenbeckSensorDescription(
+        key="regeneration_phase",
+        source="mregstatus",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(dict.fromkeys([*REGENERATION_STEPS.values(), "other"])),
+        value=lambda c: _regeneration_phase(c.data.get("mregstatus")),
+        attributes=lambda data: {"raw_value": data.get("mregstatus")},
+    ),
+    GruenbeckSensorDescription(
+        key="next_regeneration_window",
+        source="_parameters",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value=lambda c: _next_regeneration_window(c.data["_parameters"]),
+    ),
+    GruenbeckSensorDescription(
+        key="startup",
+        source="_info",
+        device_class=SensorDeviceClass.DATE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda c: _parse_date(_first(c.data["_info"], "startUp", "startup")),
+    ),
+    GruenbeckSensorDescription(
+        key="software_version",
+        source="_info",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda c: _first(c.data["_info"], "swVersion", "softwareVersion"),
+    ),
+    GruenbeckSensorDescription(
+        key="last_error",
+        source="_info",
+        value=lambda c: _latest_error(c.data["_info"]),
+        attributes=lambda data: {"errors": (data.get("_info") or {}).get("errors")},
+    ),
+    _setting("raw_water_hardness", "prawhard", native_unit_of_measurement=HARDNESS),
+    _setting("soft_water_hardness", "psetsoft", native_unit_of_measurement=HARDNESS),
+    _setting("regeneration_time", _regeneration_times),
+    _setting(
+        "maintenance_interval",
+        "pmaintint",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+    ),
+    _setting(
+        "nominal_flow",
+        "pnomflow",
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+    ),
+    _yesterday(
+        "water_yesterday", "_water", SensorDeviceClass.WATER, UnitOfVolume.LITERS
+    ),
+    _yesterday(
+        "lime_retained_yesterday",
+        "_water",
+        SensorDeviceClass.WEIGHT,
+        UnitOfMass.GRAMS,
+        "limeRetained",
+    ),
+    _yesterday("salt_yesterday", "_salt", SensorDeviceClass.WEIGHT, UnitOfMass.GRAMS),
+)
+
+
+def _next_service(kind: str) -> tuple[GruenbeckSensorDescription, ...]:
+    """Return the date of the next maintenance or inspection and the days left."""
+
+    def days_left(coordinator: Coordinator) -> int | None:
+        due = coordinator.next_service_date(kind)
+        return None if due is None else (due - dt_util.now().date()).days
+
+    return (
+        GruenbeckSensorDescription(
+            key=f"next_{kind}",
+            device_class=SensorDeviceClass.DATE,
+            value=lambda c: c.next_service_date(kind),
+        ),
+        # Negative when overdue
+        GruenbeckSensorDescription(
+            key=f"{kind}_days_remaining",
+            device_class=SensorDeviceClass.DURATION,
+            native_unit_of_measurement=UnitOfTime.DAYS,
+            icon="mdi:calendar-clock",
+            value=days_left,
+        ),
+    )
+
+
+# What the integration itself knows
+OWN_SENSORS = (
+    # Standing still for hours although water is used: the cloud is frozen
+    GruenbeckSensorDescription(
+        key="data_last_changed",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda c: c.last_data_change,
+    ),
+    GruenbeckSensorDescription(
+        key="last_poll",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda c: c.last_poll,
+    ),
+    *_next_service("maintenance"),
+    *_next_service("inspection"),
+)
 
 
 async def async_setup_entry(
-    hass: HomeAssistant,
-    config_entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    """Set up Grünbeck Cloud SE sensors."""
-    coordinator: GruenbeckDataUpdateCoordinator = hass.data[DOMAIN][
-        config_entry.entry_id
-    ]
+    """Add the sensors this softener has data for."""
+    coordinator: GruenbeckDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
+    data = coordinator.data
 
-    entities: list[SensorEntity] = []
-
-    # Add standard cloud polling sensors
-    for key, info in SENSOR_TYPES.items():
-        entities.append(
-            GruenbeckCloudSensor(
-                coordinator,
-                key,
-                info["name"],
-                info["unit"],
-                info["device_class"],
-                info["state_class"],
-                info.get("enabled_default", True),
-            )
-        )
-
-    # Add exchanger 2 on devices that have one, and additional /update
-    # fields reported by this device
-    extra_types = dict(UPDATE_EXTRA_SENSOR_TYPES)
+    optional = OPTIONAL_SENSORS
     if coordinator.features.second_exchanger:
-        extra_types = {**SECOND_EXCHANGER_SENSOR_TYPES, **extra_types}
+        optional = SECOND_EXCHANGER_SENSORS + optional
+    # Early versions created these for every model
     registry = er.async_get(hass)
-    for key, info in extra_types.items():
-        if key not in coordinator.data:
-            # Remove entities of fields this device does not report, e.g.
-            # created by an earlier version that always added them
-            if entity_id := registry.async_get_entity_id(
-                "sensor", DOMAIN, f"{coordinator.device_id}_{key}"
-            ):
-                registry.async_remove(entity_id)
-            continue
-        entities.append(
-            GruenbeckCloudSensor(
-                coordinator,
-                key,
-                info["name"],
-                info["unit"],
-                info["device_class"],
-                info["state_class"],
-                info.get("enabled_default", True),
-            )
-        )
+    for description in optional:
+        unique_id = f"{coordinator.device_id}_{description.key}"
+        old = registry.async_get_entity_id("sensor", DOMAIN, unique_id)
+        if old and description.key not in data:
+            registry.async_remove(old)
 
-    # Add sensors from device info, parameters and daily measurements
-    for key, info in CLOUD_SENSOR_TYPES.items():
-        if coordinator.data.get(info["source"]) is None:
-            continue
-        entities.append(GruenbeckCloudDataSensor(coordinator, key, info))
-
-    # Add the special calculated water consumption sensor
-    entities.append(GruenbeckCalculatedWaterConsumptionSensor(coordinator))
-    entities.append(GruenbeckWaterMeterSensor(coordinator))
-    entities.append(GruenbeckSaltTotalSensor(coordinator))
-    if coordinator.data.get("_water") is not None:
-        entities.append(GruenbeckWaterTotalSensor(coordinator))
-        entities.append(GruenbeckLimeTotalSensor(coordinator))
-    entities.append(GruenbeckAverageFlowSensor(coordinator))
-    entities.append(GruenbeckDataLastChangedSensor(coordinator))
-    entities.append(GruenbeckLastPollSensor(coordinator))
-    entities.append(GruenbeckSettingChangesSensor(coordinator))
-    entities.append(GruenbeckLastRegenerationSensor(coordinator))
-    for kind in ("maintenance", "inspection"):
-        entities.append(GruenbeckNextServiceSensor(coordinator, kind))
-        entities.append(GruenbeckServiceDaysSensor(coordinator, kind))
-
-    async_add_entities(entities)
+    descriptions = [
+        *LIVE_SENSORS,
+        *(d for d in optional if d.key in data),
+        *(d for d in CLOUD_SENSORS if data.get(d.source) is not None),
+        *OWN_SENSORS,
+    ]
+    kinds: list[type[GruenbeckEntity]] = [
+        GruenbeckCalculatedWaterConsumptionSensor,
+        GruenbeckWaterMeterSensor,
+        GruenbeckSaltTotalSensor,
+        GruenbeckAverageFlowSensor,
+        GruenbeckSettingChangesSensor,
+        GruenbeckLastRegenerationSensor,
+    ]
+    if data.get("_water") is not None:
+        kinds += [GruenbeckWaterTotalSensor, GruenbeckLimeTotalSensor]
+    async_add_entities(
+        [GruenbeckSensor(coordinator, d) for d in descriptions]
+        + [kind(coordinator) for kind in kinds]
+    )
 
 
-class GruenbeckCloudSensor(GruenbeckEntity, SensorEntity):
-    """Representation of a standard Grünbeck Cloud sensor."""
+class GruenbeckSensor(GruenbeckEntity, SensorEntity):
+    """A sensor from one of the tables."""
+
+    entity_description: GruenbeckSensorDescription
 
     def __init__(
-        self,
-        coordinator: GruenbeckDataUpdateCoordinator,
-        entity_key: str,
-        name: str,
-        unit: str | None,
-        device_class: SensorDeviceClass | None,
-        state_class: SensorStateClass | None,
-        enabled_default: bool = True,
+        self, coordinator: Coordinator, description: GruenbeckSensorDescription
     ) -> None:
-        """Initialize the sensor."""
-        super().__init__(coordinator, entity_key)
-        self._attr_native_unit_of_measurement = unit
-        self._attr_device_class = device_class
-        self._attr_state_class = state_class
-        self._attr_entity_registry_enabled_default = enabled_default
-
-    @property
-    def native_value(self) -> float | int | str | None:
-        """Return the value reported by the sensor."""
-        return self.coordinator.data.get(self.entity_key)
-
-
-class GruenbeckCloudDataSensor(GruenbeckEntity, SensorEntity):
-    """Sensor based on device info, parameters or daily measurements."""
-
-    def __init__(
-        self,
-        coordinator: GruenbeckDataUpdateCoordinator,
-        entity_key: str,
-        info: dict[str, Any],
-    ) -> None:
-        """Initialize the sensor."""
-        super().__init__(coordinator, entity_key)
-        self._value_fn: Callable[[dict[str, Any]], Any] = info["value_fn"]
-        self._attributes_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = (
-            info.get("attributes_fn")
-        )
-        self._attr_native_unit_of_measurement = info.get("unit")
-        self._attr_device_class = info.get("device_class")
-        self._attr_state_class = info.get("state_class")
-        self._attr_entity_category = info.get("entity_category")
-        self._attr_options = info.get("options")
-        self._attr_entity_registry_enabled_default = info.get("enabled_default", True)
+        """Take key, unit and classes from the table."""
+        self.entity_description = description
+        super().__init__(coordinator, description.key)
 
     @property
     def native_value(self) -> Any:
-        """Return the value reported by the sensor."""
-        return self._value_fn(self.coordinator.data)
+        """Return the value."""
+        if self.entity_description.value is None:
+            return self.coordinator.data.get(self.entity_key)
+        return self.entity_description.value(self.coordinator)
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        """Return additional attributes."""
-        attributes = super().extra_state_attributes or {}
-        if self._attributes_fn is not None:
-            attributes = {**attributes, **self._attributes_fn(self.coordinator.data)}
-        return attributes or None
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the description and what else the table adds."""
+        attributes = super().extra_state_attributes
+        if self.entity_description.attributes is not None:
+            attributes |= self.entity_description.attributes(self.coordinator.data)
+        return attributes
+
+
+class CapacityDecrease:
+    """Water used between two polls, from the capacity that is left.
+
+    The softener has no counter in litres, but the litres left until the next
+    regeneration go down with every litre used.
+    """
+
+    def __init__(self) -> None:
+        """Start without a previous poll."""
+        self._last: dict[str, float] = {}
+
+    def used(self, data: dict[str, Any] | None) -> float | None:
+        """Return the litres since the last call, None without a comparison."""
+        litres = None
+        for key in ("mrescapa1", "mRescapa2"):
+            try:
+                left = float((data or {}).get(key))
+            except (TypeError, ValueError):
+                continue
+            # 0 during a regeneration and while the softener is offline
+            if left <= 0:
+                continue
+            if (last := self._last.get(key)) is not None:
+                # More than before: it was regenerated in between
+                litres = (litres or 0) + max(0, last - left)
+            self._last[key] = left
+        return litres
 
 
 class GruenbeckCalculatedWaterConsumptionSensor(
     GruenbeckEntity, RestoreEntity, SensorEntity
 ):
-    """Calculated total water consumption sensor using duplex remaining capacities."""
+    """All soft water used so far, for the energy dashboard."""
 
     _attr_device_class = SensorDeviceClass.WATER
+    _attr_native_unit_of_measurement = UnitOfVolume.LITERS
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
-    _attr_native_unit_of_measurement = "L"
 
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
-        """Initialize the calculated water consumption sensor."""
+    def __init__(self, coordinator: Coordinator) -> None:
+        """Prepare counting; the total so far is loaded later."""
         super().__init__(coordinator, "calculated_water_consumption")
-        self._state: float = 0.0
-        self._last_cap1: float | None = None
-        self._last_cap2: float | None = None
-        self._store: Store | None = None
-        self._restored: bool = False
+        self._capacity = CapacityDecrease()
+        # The poll of the setup is the start, so nothing is lost until the next
+        self._capacity.used(coordinator.data)
+        self._total: float | None = None
+        self._store: Store[dict[str, float]] = Store(
+            coordinator.hass, 1, f"{DOMAIN}_{coordinator.device_id}_water_consumption"
+        )
 
     async def async_added_to_hass(self) -> None:
-        """Call when entity is added to Home Assistant."""
+        """Go on with the higher one of stored total and last state.
+
+        After a crash one of them can be older, and a total must not go down.
+        """
         await super().async_added_to_hass()
-        
-        # Initialize the storage handler
-        storage_key = f"{DOMAIN}_{self.coordinator.device_id}_water_consumption"
-        self._store = Store(self.hass, 1, storage_key)
-        
-        # Try to load the state from both the store and RestoreEntity
-        stored_state: float | None = None
-        restored_state: float | None = None
-
-        stored_data = await self._store.async_load()
-        if stored_data is not None and "state" in stored_data:
+        stored = (await self._store.async_load() or {}).get("state")
+        state = await self.async_get_last_state()
+        known = [0.0]
+        for value in (stored, state and state.state):
             try:
-                stored_state = float(stored_data["state"])
-            except (ValueError, TypeError):
-                pass
-
-        if (state := await self.async_get_last_state()) is not None:
-            if state.state not in ("unknown", "unavailable"):
-                try:
-                    restored_state = float(state.state)
-                except (ValueError, TypeError):
-                    pass
-
-        # Select the maximum to ensure the total value never decreases
-        possible_states = [s for s in (stored_state, restored_state) if s is not None]
-        if possible_states:
-            self._state = max(possible_states)
-            # Save the resolved maximum immediately to the store
-            await self._store.async_save({"state": self._state})
-        else:
-            self._state = 0.0
-
-        self._restored = True
-        self.coordinator.calculated_water_l = self._state
-        self.async_write_ha_state()
+                known.append(float(value))
+            except (TypeError, ValueError):
+                continue
+        self._total = self.coordinator.calculated_water_l = max(known)
+        if len(known) > 1:
+            await self._store.async_save({"state": self._total})
 
     @property
-    def native_value(self) -> float:
-        """Return the state of the sensor."""
-        return round(self._state, 1)
+    def native_value(self) -> float | None:
+        """Return the total in litres."""
+        return None if self._total is None else round(self._total, 1)
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator."""
-        if not self._restored:
+        """Add what was used since the last poll."""
+        if self._total is None:
             return
-
-        data = self.coordinator.data
-        if not data:
-            return
-
-        current_cap1 = data.get("mrescapa1")
-        current_cap2 = data.get("mRescapa2")
-        state_changed = False
-
-        # Exchanger 1 Delta calculation
-        if current_cap1 is not None:
-            try:
-                current_cap1 = float(current_cap1)
-                # Ignore 0.0 values (active regeneration or offline status)
-                if current_cap1 > 0.0:
-                    if self._last_cap1 is not None:
-                        if current_cap1 < self._last_cap1:
-                            self._state += self._last_cap1 - current_cap1
-                            state_changed = True
-                    self._last_cap1 = current_cap1
-            except (ValueError, TypeError):
-                pass
-
-        # Exchanger 2 Delta calculation
-        if current_cap2 is not None:
-            try:
-                current_cap2 = float(current_cap2)
-                # Ignore 0.0 values (active regeneration or offline status)
-                if current_cap2 > 0.0:
-                    if self._last_cap2 is not None:
-                        if current_cap2 < self._last_cap2:
-                            self._state += self._last_cap2 - current_cap2
-                            state_changed = True
-                    self._last_cap2 = current_cap2
-            except (ValueError, TypeError):
-                pass
-
-        self.coordinator.calculated_water_l = self._state
-        self.async_write_ha_state()
-
-        # Save to store if updated
-        if state_changed and self._store is not None:
-            self.hass.async_create_task(self._store.async_save({"state": self._state}))
+        if used := self._capacity.used(self.coordinator.data):
+            self._total += used
+            self.coordinator.calculated_water_l = self._total
+            self.hass.async_create_task(self._store.async_save({"state": self._total}))
+        super()._handle_coordinator_update()
 
 
 class GruenbeckWaterMeterSensor(GruenbeckEntity, SensorEntity):
@@ -679,7 +577,7 @@ class GruenbeckWaterMeterSensor(GruenbeckEntity, SensorEntity):
     # The adjustments are kept in the store, not in the history
     _unrecorded_attributes = frozenset({"description", "adjustments"})
 
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
+    def __init__(self, coordinator: Coordinator) -> None:
         """Initialize the water meter sensor."""
         super().__init__(coordinator, "water_meter")
 
@@ -691,7 +589,7 @@ class GruenbeckWaterMeterSensor(GruenbeckEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return the description and the adjustments, newest first."""
-        attributes = dict(super().extra_state_attributes or {})
+        attributes = super().extra_state_attributes
         log = self.coordinator.meter_adjustments
         if log:
             attributes["last_adjustment"] = log[0].get("time")
@@ -718,7 +616,7 @@ class GruenbeckDailyTotalSensor(GruenbeckEntity, SensorEntity):
 
     _attr_device_class = SensorDeviceClass.WEIGHT
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
-    _attr_native_unit_of_measurement = "kg"
+    _attr_native_unit_of_measurement = UnitOfMass.KILOGRAMS
     _attr_suggested_display_precision = 2
     # The daily values are kept in the store, not in the history
     _unrecorded_attributes = frozenset({"description", "last_day"})
@@ -726,7 +624,7 @@ class GruenbeckDailyTotalSensor(GruenbeckEntity, SensorEntity):
     # Days are kept a bit longer than a year
     KEEP_DAYS = 400
 
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
+    def __init__(self, coordinator: Coordinator) -> None:
         """Initialize the total sensor."""
         super().__init__(coordinator, self.KEY)
         self._total: float = 0.0  # grams
@@ -762,7 +660,7 @@ class GruenbeckDailyTotalSensor(GruenbeckEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return the description and the last counted day."""
-        attributes = dict(super().extra_state_attributes or {})
+        attributes = super().extra_state_attributes
         if self._days:
             attributes["last_day"] = max(self._days)
         return attributes or None
@@ -845,106 +743,36 @@ class GruenbeckLimeTotalSensor(GruenbeckDailyTotalSensor):
 
 
 class GruenbeckAverageFlowSensor(GruenbeckEntity, SensorEntity):
-    """Average soft water flow between two polls, from capacity decreases."""
+    """Average flow between two polls, the volume as attribute."""
 
     _attr_device_class = SensorDeviceClass.VOLUME_FLOW_RATE
+    _attr_native_unit_of_measurement = UnitOfVolumeFlowRate.LITERS_PER_MINUTE
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_native_unit_of_measurement = "L/min"
 
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
-        """Initialize the average flow sensor."""
+    def __init__(self, coordinator: Coordinator) -> None:
+        """Take the poll of the setup as the start."""
         super().__init__(coordinator, "average_flow_rate")
-        self._last_caps: dict[str, float] = {}
-        self._last_time: datetime | None = None
-        self._value: float | None = None
-        self._consumed: float | None = None
-
-    @property
-    def native_value(self) -> float | None:
-        """Return the average flow in L/min."""
-        return self._value
+        self._capacity = CapacityDecrease()
+        self._capacity.used(coordinator.data)
+        self._since = dt_util.utcnow()
+        self._used: float | None = None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the consumed volume and interval."""
-        return {**(super().extra_state_attributes or {}), "consumed_liters": self._consumed}
-
-    async def async_added_to_hass(self) -> None:
-        """Use the data of the initial refresh as baseline."""
-        await super().async_added_to_hass()
-        self._calculate()
+        """Return the description and the litres between the last polls."""
+        return {**super().extra_state_attributes, "consumed_liters": self._used}
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator."""
-        self._calculate()
-        self.async_write_ha_state()
-
-    def _calculate(self) -> None:
-        """Calculate the average flow since the previous poll."""
-        data = self.coordinator.data or {}
+        """Divide what was used by the time since the last poll."""
         now = dt_util.utcnow()
-        consumed = 0.0
-        valid = False
-
-        for key in ("mrescapa1", "mRescapa2"):
-            try:
-                current = float(data.get(key))
-            except (TypeError, ValueError):
-                continue
-            # Ignore 0.0 values (active regeneration or offline status)
-            if current <= 0.0:
-                continue
-            last = self._last_caps.get(key)
-            if last is not None:
-                valid = True
-                # Increases are regenerations, not consumption
-                if current < last:
-                    consumed += last - current
-            self._last_caps[key] = current
-
-        if valid and self._last_time is not None:
-            minutes = (now - self._last_time).total_seconds() / 60
-            if minutes > 0:
-                self._consumed = round(consumed, 1)
-                self._value = round(consumed / minutes, 2)
-        self._last_time = now
-
-
-class GruenbeckDataLastChangedSensor(GruenbeckEntity, SensorEntity):
-    """Time of the last change in the device data.
-
-    If this does not change for hours although water is used, the cloud
-    data is frozen (device error or rate limiting).
-    """
-
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
-        """Initialize the sensor."""
-        super().__init__(coordinator, "data_last_changed")
-
-    @property
-    def native_value(self) -> datetime | None:
-        """Return the time of the last data change."""
-        return self.coordinator.last_data_change
-
-
-class GruenbeckLastPollSensor(GruenbeckEntity, SensorEntity):
-    """Time of the last successful poll of the live telemetry."""
-
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
-        """Initialize the sensor."""
-        super().__init__(coordinator, "last_poll")
-
-    @property
-    def native_value(self) -> datetime | None:
-        """Return the time of the last successful poll."""
-        return self.coordinator.last_poll
+        used = self._capacity.used(self.coordinator.data)
+        minutes = (now - self._since).total_seconds() / 60
+        self._since = now
+        if used is not None and minutes > 0:
+            self._used = round(used, 1)
+            self._attr_native_value = round(used / minutes, 2)
+        super()._handle_coordinator_update()
 
 
 class GruenbeckSettingChangesSensor(GruenbeckEntity, SensorEntity):
@@ -959,7 +787,7 @@ class GruenbeckSettingChangesSensor(GruenbeckEntity, SensorEntity):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _unrecorded_attributes = frozenset({"description", "changes"})
 
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
+    def __init__(self, coordinator: Coordinator) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator, "setting_changes")
 
@@ -974,7 +802,7 @@ class GruenbeckSettingChangesSensor(GruenbeckEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return the last changes."""
-        attributes = super().extra_state_attributes or {}
+        attributes = super().extra_state_attributes
         return {
             **attributes,
             "changes": [
@@ -996,7 +824,7 @@ class GruenbeckLastRegenerationSensor(GruenbeckEntity, RestoreEntity, SensorEnti
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
+    def __init__(self, coordinator: Coordinator) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator, "last_regeneration")
         self._value: datetime | None = None
@@ -1031,7 +859,7 @@ class GruenbeckLastRegenerationSensor(GruenbeckEntity, RestoreEntity, SensorEnti
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the counter used for the detection."""
         return {
-            **(super().extra_state_attributes or {}),
+            **super().extra_state_attributes,
             "regeneration_count": self._last_count,
             "history": self._history,
         }
@@ -1093,40 +921,3 @@ class GruenbeckLastRegenerationSensor(GruenbeckEntity, RestoreEntity, SensorEnti
         """Handle updated data from the coordinator."""
         self._check_counter()
         self.async_write_ha_state()
-
-
-class GruenbeckNextServiceSensor(GruenbeckEntity, SensorEntity):
-    """Date of the next maintenance or inspection (last date + interval)."""
-
-    _attr_device_class = SensorDeviceClass.DATE
-
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator, kind: str) -> None:
-        """Initialize the sensor."""
-        super().__init__(coordinator, f"next_{kind}")
-        self._kind = kind
-
-    @property
-    def native_value(self) -> date | None:
-        """Return the next service date."""
-        return self.coordinator.next_service_date(self._kind)
-
-
-class GruenbeckServiceDaysSensor(GruenbeckEntity, SensorEntity):
-    """Days until the next maintenance or inspection, negative if overdue."""
-
-    _attr_native_unit_of_measurement = "d"
-    _attr_device_class = SensorDeviceClass.DURATION
-    _attr_icon = "mdi:calendar-clock"
-
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator, kind: str) -> None:
-        """Initialize the sensor."""
-        super().__init__(coordinator, f"{kind}_days_remaining")
-        self._kind = kind
-
-    @property
-    def native_value(self) -> int | None:
-        """Return the remaining days."""
-        next_date = self.coordinator.next_service_date(self._kind)
-        if next_date is None:
-            return None
-        return (next_date - dt_util.now().date()).days

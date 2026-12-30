@@ -1,20 +1,30 @@
-"""The Grünbeck softliQ SE integration."""
+"""Grünbeck softliQ SE: water softeners in the Grünbeck cloud."""
+
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    entity_registry as er,
+)
 from homeassistant.helpers.typing import ConfigType
 from pygruenbeck_cloud import PyGruenbeckCloud
 
 from .blueprint import async_install_blueprint
 from .card import async_register_card
-from .const import CONF_DEVICE_ID, DOMAIN, LOGGER, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+from .const import (
+    CONF_DEVICE_ID,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    LOGGER,
+)
 from .coordinator import GruenbeckDataUpdateCoordinator
-from .entity import ENTITY_GROUPS
-from .models import device_name
+from .entity import ENTITY_GROUPS, group_device_info, main_device_info
 from .old_statistics import async_start as async_start_take_over
 from .services import async_register_services
 
@@ -46,20 +56,20 @@ OBSOLETE_ENTITIES = {
     ("select", "led_ring_mode"),
 }
 
-PLATFORMS: list[Platform] = [
-    Platform.SENSOR,
+PLATFORMS = [
     Platform.BINARY_SENSOR,
-    Platform.NUMBER,
-    Platform.SWITCH,
-    Platform.DATE,
     Platform.BUTTON,
+    Platform.DATE,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.SWITCH,
 ]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up the integration: serve the dashboard card."""
+    """Provide what does not depend on a softener: card, blueprint, actions."""
     await async_register_card(hass)
     await async_install_blueprint(hass)
     async_register_services(hass)
@@ -67,80 +77,68 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Grünbeck Cloud SE from a config entry."""
-    username = entry.data[CONF_USERNAME]
-    password = entry.data[CONF_PASSWORD]
+    """Log in, read the softener once and create its devices and entities."""
     device_id = entry.data[CONF_DEVICE_ID]
-
-    # Create PyGruenbeckCloud API instance
-    api = PyGruenbeckCloud(username, password)
-
-    # Perform initial login to authenticate and verify session is working
+    api = PyGruenbeckCloud(entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD])
+    coordinator = GruenbeckDataUpdateCoordinator(
+        hass,
+        api,
+        device_id,
+        entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+    )
     try:
         await api.login()
+        await coordinator.async_load_stored()
+        await coordinator.async_config_entry_first_refresh()
     except Exception as err:  # noqa: BLE001 - the library raises many kinds
-        if api.session:
-            await api.close()
+        await coordinator.async_close()
         # Home Assistant tries again by itself, e.g. after an internet outage
-        raise ConfigEntryNotReady(f"Login to the Grünbeck cloud failed: {err}") from err
-
-    # Get scan interval from options, falling back to default
-    scan_interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-
-    # Create DataUpdateCoordinator
-    coordinator = GruenbeckDataUpdateCoordinator(
-        hass, api, device_id, scan_interval
-    )
-
-    await coordinator.async_load_service_dates()
-    await coordinator.async_load_salt_refills()
-    await coordinator.async_load_water_meter()
-    await coordinator.async_load_setting_changes()
-
-    # Fetch initial data before completing setup
-    await coordinator.async_config_entry_first_refresh()
+        raise ConfigEntryNotReady(f"Grünbeck cloud not available: {err}") from err
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.async_on_unload(entry.add_update_listener(_async_options_changed))
 
     _async_remove_obsolete_entities(hass, entry, device_id)
-
-    # Register the main device first, the group devices refer to it
-    info = (coordinator.data or {}).get("_info") or {}
-    device_registry = dr.async_get(hass)
-    main_device = device_registry.async_get_or_create(
-        config_entry_id=entry.entry_id,
-        identifiers={(DOMAIN, device_id)},
-        name=device_name(coordinator.features, "plant", hass.config.language),
-        manufacturer="Grünbeck",
-        model=coordinator.features.model,
-        sw_version=info.get("swVersion"),
-        hw_version=info.get("hwVersionCl"),
-    )
-    # Link the group devices to the main device. Done here with the device
-    # id instead of via_device in DeviceInfo, which newer Home Assistant
-    # versions deprecate.
-    for group in ENTITY_GROUPS:
-        group_device = device_registry.async_get_or_create(
-            config_entry_id=entry.entry_id,
-            identifiers={(DOMAIN, f"{device_id}_{group}")},
-            name=device_name(coordinator.features, group, hass.config.language),
-            manufacturer="Grünbeck",
-        )
-        if group_device.via_device_id != main_device.id:
-            device_registry.async_update_device(
-                group_device.id, via_device_id=main_device.id
-            )
-
-    # Set up all platforms
+    _async_create_devices(hass, entry, coordinator)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Go on with the curves of a former integration, if that was wanted
-    await async_start_take_over(hass, entry, device_id, info.get("serialNumber"))
-
-    # Register update listener to update options
-    entry.async_on_unload(entry.add_update_listener(update_listener))
-
+    serial = (coordinator.data.get("_info") or {}).get("serialNumber")
+    await async_start_take_over(hass, entry, device_id, serial)
     return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Remove the entities and end the connection."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    await hass.data[DOMAIN].pop(entry.entry_id).async_close()
+    return True
+
+
+async def _async_options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Start again with the new interval or password."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _async_create_devices(
+    hass: HomeAssistant, entry: ConfigEntry, coordinator: GruenbeckDataUpdateCoordinator
+) -> None:
+    """Create the device pages, the groups connected via the softener.
+
+    The connection is made with the id of the device here: via_device in
+    DeviceInfo is deprecated in newer versions of Home Assistant.
+    """
+    registry = dr.async_get(hass)
+
+    def create(info: dr.DeviceInfo) -> dr.DeviceEntry:
+        return registry.async_get_or_create(config_entry_id=entry.entry_id, **info)
+
+    softener = create(main_device_info(coordinator))
+    for group in ENTITY_GROUPS:
+        device = create(group_device_info(coordinator, group))
+        if device.via_device_id != softener.id:
+            registry.async_update_device(device.id, via_device_id=softener.id)
 
 
 def _async_remove_obsolete_entities(
@@ -156,24 +154,3 @@ def _async_remove_obsolete_entities(
         if (entity.domain, entity.unique_id) in obsolete:
             LOGGER.info("Removing obsolete entity %s", entity.entity_id)
             registry.async_remove(entity.entity_id)
-
-
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a config entry."""
-    if unload_ok := await hass.config_entries.async_unload_platforms(
-        entry, PLATFORMS
-    ):
-        coordinator: GruenbeckDataUpdateCoordinator = hass.data[DOMAIN].pop(
-            entry.entry_id
-        )
-        await coordinator.async_shutdown_live_mode()
-        if coordinator.api.session:
-            await coordinator.api.close()
-
-    return unload_ok
-
-
-async def update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Handle options update."""
-    await hass.config_entries.async_reload(entry.entry_id)
-

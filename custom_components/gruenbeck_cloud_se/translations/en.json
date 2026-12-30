@@ -60,8 +60,7 @@
     },
     "error": {
       "invalid_auth": "Invalid username or password. Please verify your new credentials.",
-      "cannot_connect": "Failed to connect to the Grünbeck Cloud API. Please check your internet connection.",
-      "invalid_scan_interval": "The polling interval must be between 10 and 60 minutes to keep the cloud API stable."
+      "cannot_connect": "Failed to connect to the Grünbeck Cloud API. Please check your internet connection."
     },
     "abort": {
       "old_statistics_done": "Done. Old curves continued: {count}.",

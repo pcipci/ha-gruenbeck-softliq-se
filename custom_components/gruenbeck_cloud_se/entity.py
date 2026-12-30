@@ -1,4 +1,5 @@
-"""Base entity for Grünbeck softliQ SE."""
+"""What all entities have in common: id, name, device and description."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -61,55 +62,61 @@ ENTITY_GROUPS = {
 }
 
 
+def main_device_info(coordinator: GruenbeckDataUpdateCoordinator) -> DeviceInfo:
+    """Return the device page of the softener itself."""
+    info = (coordinator.data or {}).get("_info") or {}
+    return DeviceInfo(
+        **group_device_info(coordinator, None),
+        model=coordinator.features.model,
+        sw_version=info.get("swVersion"),
+        hw_version=info.get("hwVersionCl"),
+    )
+
+
+def group_device_info(
+    coordinator: GruenbeckDataUpdateCoordinator, group: str | None
+) -> DeviceInfo:
+    """Return the device page of a group of entities, None: the softener."""
+    language = coordinator.hass.config.language
+    ending = f"_{group}" if group else ""
+    return DeviceInfo(
+        identifiers={(DOMAIN, f"{coordinator.device_id}{ending}")},
+        name=device_name(coordinator.features, group or "plant", language),
+        manufacturer="Grünbeck",
+    )
+
+
+def _group_of(key: str) -> str | None:
+    """Return the group an entity belongs to."""
+    return next((name for name, keys in ENTITY_GROUPS.items() if key in keys), None)
+
+
 class GruenbeckEntity(CoordinatorEntity[GruenbeckDataUpdateCoordinator]):
-    """Base class for Grünbeck Cloud SE entities."""
+    """An entity of the softener.
+
+    The key is part of the unique id and must never change. In lower case it is
+    also the key of the name in translations/ and the text in descriptions.py.
+    """
 
     _attr_has_entity_name = True
-    # Static text, no need to store it in the history
+    # The same text all the time, not for the history
     _unrecorded_attributes = frozenset({"description"})
 
-    def __init__(
-        self,
-        coordinator: GruenbeckDataUpdateCoordinator,
-        entity_key: str,
-    ) -> None:
-        """Initialize the entity."""
+    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator, key: str) -> None:
+        """Give the entity its id, name and device."""
         super().__init__(coordinator)
-        self.entity_key = entity_key
-        self._attr_unique_id = f"{coordinator.device_id}_{entity_key}"
-        # Names come from translations/<language>.json
-        self._attr_translation_key = entity_key.lower()
-
-        group = next(
-            (g for g, keys in ENTITY_GROUPS.items() if entity_key in keys), None
-        )
-        if group is not None:
-            self._attr_device_info = DeviceInfo(
-                identifiers={(DOMAIN, f"{coordinator.device_id}_{group}")},
-                name=device_name(
-                    coordinator.features, group, coordinator.hass.config.language
-                ),
-                manufacturer="Grünbeck",
-            )
-            return
-
-        # Setup standard DeviceInfo, enriched with the device info endpoint
-        info = (coordinator.data or {}).get("_info") or {}
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, coordinator.device_id)},
-            name=device_name(
-                coordinator.features, "plant", coordinator.hass.config.language
-            ),
-            manufacturer="Grünbeck",
-            model=coordinator.features.model,
-            sw_version=info.get("swVersion"),
-            hw_version=info.get("hwVersionCl"),
+        self.entity_key = key
+        self._attr_translation_key = key.lower()
+        self._attr_unique_id = f"{coordinator.device_id}_{key}"
+        group = _group_of(key)
+        self._attr_device_info = (
+            group_device_info(coordinator, group)
+            if group
+            else main_device_info(coordinator)
         )
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        """Return the description in the language of Home Assistant."""
-        description = get_description(self.entity_key, self.hass.config.language)
-        if description is None:
-            return None
-        return {"description": description}
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return what the entity shows, in the language of Home Assistant."""
+        text = get_description(self.entity_key, self.hass.config.language)
+        return {} if text is None else {"description": text}

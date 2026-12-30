@@ -366,7 +366,7 @@
   },
   "sensor.sd_consumption_average_flow_rate_last_interval": {
    "attributes": {
-    "consumed_liters": 0.0,
+    "consumed_liters": 0,
     "description": "Average soft water flow between the last two polls. Shows an average, not peaks.",
     "device_class": "volume_flow_rate",
     "friendly_name": ".SD Consumption Average flow rate (last interval)",
@@ -421,14 +421,14 @@
    "disabled": null,
    "states": [
     "0.0",
-    "0.0",
-    "20.0",
-    "20.0",
-    "20.0",
-    "20.0",
-    "20.0",
-    "120.0",
-    "120.0"
+    "50.5",
+    "70.5",
+    "70.5",
+    "70.5",
+    "70.5",
+    "70.5",
+    "170.5",
+    "170.5"
    ],
    "translation_key": "calculated_water_consumption",
    "unique_id": "softliQ.SE/TEST_calculated_water_consumption"
@@ -2548,7 +2548,7 @@
   },
   "sensor.se18_consumption_average_flow_rate_last_interval": {
    "attributes": {
-    "consumed_liters": 0.0,
+    "consumed_liters": 0,
     "description": "Average soft water flow between the last two polls. Shows an average, not peaks.",
     "device_class": "volume_flow_rate",
     "friendly_name": "SE18 Consumption Average flow rate (last interval)",
@@ -2603,14 +2603,14 @@
    "disabled": null,
    "states": [
     "0.0",
-    "0.0",
-    "20.0",
-    "20.0",
-    "20.0",
-    "20.0",
-    "20.0",
-    "120.0",
-    "120.0"
+    "50.5",
+    "70.5",
+    "70.5",
+    "70.5",
+    "70.5",
+    "70.5",
+    "170.5",
+    "170.5"
    ],
    "translation_key": "calculated_water_consumption",
    "unique_id": "softliQ.SE/TEST_calculated_water_consumption"
@@ -4270,7 +4270,7 @@
   },
   "sensor.se21_consumption_average_flow_rate_last_interval": {
    "attributes": {
-    "consumed_liters": 0.0,
+    "consumed_liters": 0,
     "description": "Average soft water flow between the last two polls. Shows an average, not peaks.",
     "device_class": "volume_flow_rate",
     "friendly_name": "SE21 Consumption Average flow rate (last interval)",
@@ -4325,14 +4325,14 @@
    "disabled": null,
    "states": [
     "0.0",
-    "0.0",
-    "20.0",
-    "20.0",
-    "20.0",
-    "20.0",
-    "20.0",
-    "120.0",
-    "120.0"
+    "50.5",
+    "70.5",
+    "70.5",
+    "70.5",
+    "70.5",
+    "70.5",
+    "170.5",
+    "170.5"
    ],
    "translation_key": "calculated_water_consumption",
    "unique_id": "softliQ.SE/TEST_calculated_water_consumption"

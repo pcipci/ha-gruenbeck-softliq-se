@@ -59,11 +59,18 @@ class FakeCloud:
         self.calls: list[tuple] = []
 
     def _path(self, url: str) -> str:
-        return url.split(DEVICE_ID, 1)[1].split("?", 1)[0]
+        return url.split(DEVICE_ID, 1)[1]
 
-    def get(self, url, headers=None):
+    def request(self, method, url, params=None, headers=None, json=None):
         path = self._path(url)
-        self.calls.append(("GET", path))
+        assert params["api-version"] and headers["Authorization"] == "Bearer token"
+        if method == "PATCH":
+            self.calls.append((method, path, json))
+            self.data["parameters"].update(json)
+            return FakeResponse({**self.data["parameters"], "$pending": list(json)})
+        self.calls.append((method, path))
+        if method == "POST":
+            return FakeResponse({})
         answers = {
             "": self.data["info"],
             "/parameters": self.data["parameters"],
@@ -73,17 +80,6 @@ class FakeCloud:
         }
         if path in answers:
             return FakeResponse(copy.deepcopy(answers[path]))
-        return FakeResponse("", 404)
-
-    def post(self, url, headers=None, json=None):
-        self.calls.append(("POST", self._path(url)))
-        return FakeResponse({})
-
-    def request(self, method, url, headers=None, json=None):
-        self.calls.append((method, self._path(url), json))
-        if method == "PATCH":
-            self.data["parameters"].update(json)
-            return FakeResponse({**self.data["parameters"], "$pending": list(json)})
         return FakeResponse("", 404)
 
 

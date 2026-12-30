@@ -1,16 +1,20 @@
-"""Constants for the Grünbeck softliQ SE integration."""
+"""Fixed values used in several files."""
 
 import logging
 
+LOGGER = logging.getLogger(__package__)
+
+# Never change: part of all entity ids, stored files and automations
 DOMAIN = "gruenbeck_cloud_se"
 
-CONF_USERNAME = "username"
-CONF_PASSWORD = "password"
+# Keys of a config entry, besides username and password
 CONF_DEVICE_ID = "device_id"
 CONF_SCAN_INTERVAL = "scan_interval"
 
-# Polling interval in minutes (default 10 minutes)
+# Minutes between two requests for live values. Below 10 the cloud soon stops
+# passing the requests on to the softener.
 DEFAULT_SCAN_INTERVAL = 10
+SCAN_INTERVAL_RANGE = (10, 60)
 
 # Interval in minutes for the plain cloud endpoints (device info, parameters,
 # daily measurements). These are read from the cloud cache and do not send
@@ -39,9 +43,6 @@ REGENERATION_STEPS = {
     50: "backwashing",
     60: "washing_out",
 }
-
-LOGGER = logging.getLogger(__package__)
-
 
 # LED ring (pled), confirmed on a softliQ SE21. The app shows four switches,
 # but the device stores one value: each level includes the ones before it

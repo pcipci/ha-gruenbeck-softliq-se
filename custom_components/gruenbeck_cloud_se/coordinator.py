@@ -1,4 +1,5 @@
-"""DataUpdateCoordinator for Grünbeck softliQ SE."""
+"""Polling of the softener, and everything Home Assistant remembers about it."""
+
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
@@ -12,9 +13,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 from pygruenbeck_cloud import PyGruenbeckCloud
 
+from .cloud import GruenbeckCloud
 from .const import (
-    API_BASE_URL,
-    API_VERSION,
     DOMAIN,
     EXTRA_SCAN_INTERVAL,
     LIVE_MODE_DURATION,
@@ -54,19 +54,33 @@ def _parse_time(value: Any) -> datetime | None:
     return dt_util.as_local(parsed) if parsed else None
 
 
+def _command_failed(error: str) -> HomeAssistantError:
+    """Return the error shown when a setting could not be changed."""
+    return HomeAssistantError(
+        translation_domain=DOMAIN,
+        translation_key="command_failed",
+        translation_placeholders={"error": error},
+    )
+
+
 class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Class to manage fetching Grünbeck Cloud data."""
+    """Polls one softener and keeps what the cloud does not know.
+
+    data: the live values, and under the keys of EXTRA_ENDPOINTS the answers
+    of the endpoints that are read once an hour.
+    """
 
     def __init__(
-        self,
-        hass: HomeAssistant,
-        api: PyGruenbeckCloud,
-        device_id: str,
-        scan_interval: int,
+        self, hass: HomeAssistant, api: PyGruenbeckCloud, device_id: str, minutes: int
     ) -> None:
-        """Initialize the coordinator."""
-        self.api = api
+        """Prepare polling every so many minutes."""
+        self._default_interval = timedelta(minutes=minutes)
+        super().__init__(
+            hass, LOGGER, name=DOMAIN, update_interval=self._default_interval
+        )
         self.device_id = device_id
+        self.cloud = GruenbeckCloud(api, device_id)
+
         # Daily water values counted by the water total sensor (ISO date -> L)
         self.water_days: dict[str, float] = {}
         # Daily salt values counted by the salt total sensor (ISO date -> g)
@@ -84,7 +98,6 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.last_poll: datetime | None = None
 
         # Live mode
-        self._default_interval = timedelta(minutes=scan_interval)
         self._live_mode_unsub: CALLBACK_TYPE | None = None
 
         # Dates of the last maintenance and inspection. The cloud does not
@@ -124,57 +137,21 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.track_regeneration = False
         self._regeneration_started: datetime | None = None
 
-        super().__init__(
-            hass,
-            LOGGER,
-            name=DOMAIN,
-            update_interval=timedelta(minutes=scan_interval),
-        )
+    async def _async_fetch_extra_data(self) -> None:
+        """Read device info, settings and daily values once an hour.
 
-    def _headers(self, token: str) -> dict[str, str]:
-        """Return request headers."""
-        return {
-            "Authorization": f"Bearer {token}",
-            "User-Agent": "pygruenbeck_cloud",
-            "Accept": "application/json",
-        }
-
-    async def _async_fetch_extra_data(self, token: str) -> None:
-        """Fetch device info, parameters and daily measurements.
-
-        These endpoints only read the cloud cache and do not wake up the
-        device, so they are safe with respect to rate limiting. Failures are
-        logged and the previous values are kept.
+        What cannot be read keeps its previous value.
         """
         now = dt_util.utcnow()
-        if self._extra_last_fetch is not None and now - self._extra_last_fetch < timedelta(
-            minutes=EXTRA_SCAN_INTERVAL
-        ):
+        last = self._extra_last_fetch
+        if last is not None and now - last < timedelta(minutes=EXTRA_SCAN_INTERVAL):
             return
-
-        url_base = f"{API_BASE_URL}/{self.device_id}"
-        for data_key, endpoint in EXTRA_ENDPOINTS.items():
-            url = f"{url_base}{endpoint}?api-version={API_VERSION}"
-            try:
-                async with self.api.session.get(
-                    url, headers=self._headers(token)
-                ) as resp:
-                    if resp.status != 200:
-                        LOGGER.debug(
-                            "HTTP error %d during GET %s: %s",
-                            resp.status,
-                            endpoint or "/",
-                            await resp.text(),
-                        )
-                        continue
-                    new = await resp.json()
-                    if data_key in WATCHED_CHANGE_SOURCES:
-                        self._record_setting_changes(
-                            data_key, self.extra_data.get(data_key), new
-                        )
-                    self.extra_data[data_key] = new
-            except Exception as err:  # noqa: BLE001
-                LOGGER.debug("Exception during GET %s: %s", endpoint or "/", err)
+        for key, path in EXTRA_ENDPOINTS.items():
+            if (new := await self.cloud.async_get(path)) is None:
+                continue
+            if key in WATCHED_CHANGE_SOURCES:
+                self._record_setting_changes(key, self.extra_data.get(key), new)
+            self.extra_data[key] = new
 
         self._extra_last_fetch = now
         if self._changes_dirty:
@@ -217,108 +194,33 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.setting_changes = changes[:MAX_SETTING_CHANGES]
 
     async def async_refresh_settings(self) -> None:
-        """Fetch device info and parameters now, without waking the device."""
+        """Read device info and settings now, without waking the device."""
         try:
-            token = await self.api._get_web_access_token()
-            if self.api.session is None or self.api.session.closed:
-                await self.api.login()
-                token = await self.api._get_web_access_token()
+            await self.cloud.async_token()
         except Exception as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="command_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
+            raise _command_failed(str(err)) from err
         self._extra_last_fetch = None
-        await self._async_fetch_extra_data(token)
+        await self._async_fetch_extra_data()
         if self.data is not None:
             self.async_set_updated_data({**self.data, **self.extra_data})
 
     async def _async_update_data(self) -> dict[str, Any]:
-        """Fetch data from Grünbeck Cloud using the 5-step realtime sequence."""
+        """Return the live values together with the data read once an hour."""
         try:
-            # Get valid token (this automatically logs in or refreshes if expired)
-            token = await self.api._get_web_access_token()
-
-            # Make sure we have a session to perform our custom sequence
-            if self.api.session is None or self.api.session.closed:
-                # If the library closed the session, we re-login to re-create it
-                await self.api.login()
-                token = await self.api._get_web_access_token()
-
-            # Execute the 5-step sequence
-            url_base = f"{API_BASE_URL}/{self.device_id}"
-            headers = self._headers(token)
-
-            steps = [
-                ("POST", "/realtime/refresh"),
-                ("POST", "/realtime/enter"),
-                ("GET", "/update"),
-                ("POST", "/realtime/leave"),
-                ("POST", "/realtime/off"),
-            ]
-
-            update_data = None
-            for method, endpoint in steps:
-                url = f"{url_base}{endpoint}?api-version={API_VERSION}"
-                try:
-                    if method == "GET":
-                        async with self.api.session.get(
-                            url, headers=headers
-                        ) as resp:
-                            if resp.status != 200:
-                                LOGGER.warning(
-                                    "HTTP error %d during GET %s: %s",
-                                    resp.status,
-                                    endpoint,
-                                    await resp.text(),
-                                )
-                            elif endpoint == "/update":
-                                update_data = await resp.json()
-                    else:
-                        async with self.api.session.post(
-                            url, headers=headers, json={}
-                        ) as resp:
-                            if resp.status not in (200, 204):
-                                LOGGER.warning(
-                                    "HTTP error %d during POST %s: %s",
-                                    resp.status,
-                                    endpoint,
-                                    await resp.text(),
-                                )
-                except Exception as step_err:
-                    LOGGER.warning(
-                        "Exception during endpoint %s: %s", endpoint, step_err
-                    )
-
-            if not update_data:
-                raise UpdateFailed("Failed to retrieve real-time update data")
-
-
-            # Verify the response represents a valid update dictionary
-            if not isinstance(update_data, dict):
-                raise UpdateFailed(
-                    f"Invalid API response format: {type(update_data)}"
-                )
-
-            await self._async_fetch_extra_data(token)
-
-            measurements = {
-                k: v for k, v in update_data.items() if k not in IGNORED_CHANGE_KEYS
-            }
-            if measurements != self._last_update_data:
-                self._last_update_data = measurements
-                self.last_data_change = dt_util.utcnow()
-
-            self._update_regeneration_tracking(update_data)
-            self.last_poll = dt_util.utcnow()
-
-            return {**update_data, **self.extra_data}
-
+            live = await self.cloud.async_live_values()
         except Exception as err:
-            raise UpdateFailed(
-                f"Error communicating with Grünbeck Cloud API: {err}"
-            ) from err
+            raise UpdateFailed(f"Grünbeck cloud not reachable: {err}") from err
+        if not live or not isinstance(live, dict):
+            raise UpdateFailed("The Grünbeck cloud sent no live values")
+        await self._async_fetch_extra_data()
+
+        self.last_poll = dt_util.utcnow()
+        measured = {k: v for k, v in live.items() if k not in IGNORED_CHANGE_KEYS}
+        if measured != self._last_update_data:
+            self._last_update_data = measured
+            self.last_data_change = self.last_poll
+        self._update_regeneration_tracking(live)
+        return {**live, **self.extra_data}
 
     @property
     def features(self) -> DeviceFeatures:
@@ -384,63 +286,42 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Reschedule with the normal interval
         await self.async_refresh()
 
-    async def async_shutdown_live_mode(self) -> None:
-        """Cancel the live mode timer on unload."""
+    async def async_load_stored(self) -> None:
+        """Load everything Home Assistant remembers about the softener."""
+        await self.async_load_service_dates()
+        await self.async_load_salt_refills()
+        await self.async_load_water_meter()
+        await self.async_load_setting_changes()
+
+    async def async_close(self) -> None:
+        """End live mode and the connection to the cloud."""
         if self._live_mode_unsub is not None:
             self._live_mode_unsub()
             self._live_mode_unsub = None
+        await self.cloud.async_close()
 
     async def _async_live_mode_timeout(self, _now: datetime) -> None:
         """Stop live mode after the timeout."""
         self._live_mode_unsub = None
         await self.async_stop_live_mode()
 
-    async def _async_send(self, method: str, endpoint: str, payload: dict[str, Any]) -> Any:
-        """Send a command to the cloud and return the JSON response."""
-        try:
-            token = await self.api._get_web_access_token()
-            if self.api.session is None or self.api.session.closed:
-                await self.api.login()
-                token = await self.api._get_web_access_token()
-            url = f"{API_BASE_URL}/{self.device_id}{endpoint}?api-version={API_VERSION}"
-            headers = {**self._headers(token), "Content-Type": "application/json"}
-            async with self.api.session.request(
-                method, url, headers=headers, json=payload
-            ) as resp:
-                try:
-                    response = await resp.json(content_type=None)
-                except ValueError:
-                    response = await resp.text()
-                if resp.status not in (200, 202, 204):
-                    raise HomeAssistantError(
-                        translation_domain=DOMAIN,
-                        translation_key="command_failed",
-                        translation_placeholders={"error": f"HTTP {resp.status}: {response}"},
-                    )
-                return response
-        except HomeAssistantError:
-            raise
-        except Exception as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="command_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
-
     async def async_set_parameter(self, key: str, value: Any) -> None:
-        """Change a single device parameter."""
-        response = await self._async_send("PATCH", "/parameters", {key: value})
-        if isinstance(response, dict) and "error" in response:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="command_failed",
-                translation_placeholders={"error": str(response["error"])},
+        """Change one setting of the softener."""
+        try:
+            answer = await self.cloud.async_request(
+                "PATCH", "/parameters", {key: value}
             )
-        params = dict(self.extra_data.get("_parameters") or {})
-        if isinstance(response, dict) and key in response:
-            params = response
-        else:
-            params[key] = value
+        except Exception as err:
+            raise _command_failed(str(err)) from err
+        if not answer.ok:
+            raise _command_failed(f"HTTP {answer.status}: {answer.body}")
+        # The cloud answers with all settings
+        new = answer.body if isinstance(answer.body, dict) else {}
+        if "error" in new:
+            raise _command_failed(str(new["error"]))
+        params = new
+        if key not in new:
+            params = {**(self.extra_data.get("_parameters") or {}), key: value}
         self.extra_data["_parameters"] = params
         if self.data is not None:
             self.async_set_updated_data({**self.data, "_parameters": params})

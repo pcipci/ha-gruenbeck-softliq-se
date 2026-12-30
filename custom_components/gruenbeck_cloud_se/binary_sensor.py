@@ -1,4 +1,5 @@
-"""Support for Grünbeck Cloud SE binary sensors."""
+"""Binary sensors: error, salt warning, regeneration, frozen data."""
+
 from __future__ import annotations
 
 from datetime import timedelta
@@ -22,65 +23,61 @@ from .sensor import _latest_error
 
 
 async def async_setup_entry(
-    hass: HomeAssistant,
-    config_entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    """Set up Grünbeck Cloud SE binary sensors."""
-    coordinator: GruenbeckDataUpdateCoordinator = hass.data[DOMAIN][
-        config_entry.entry_id
+    """Add the binary sensors this model has."""
+    coordinator: GruenbeckDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
+    kinds = [
+        GruenbeckErrorBinarySensor,
+        GruenbeckRegenerationRunningBinarySensor,
+        GruenbeckNoDataChangeBinarySensor,
     ]
-
-    entities: list[BinarySensorEntity] = [
-        GruenbeckErrorBinarySensor(coordinator),
-        GruenbeckRegenerationRunningBinarySensor(coordinator),
-        GruenbeckNoDataChangeBinarySensor(coordinator),
-    ]
-    # The softliQ SE18 has no salt level sensor
+    # The softliQ SE18 does not measure the salt
     if coordinator.features.salt_sensor:
-        entities.append(GruenbeckSaltWarningBinarySensor(coordinator))
+        kinds.append(GruenbeckSaltWarningBinarySensor)
+    async_add_entities(kind(coordinator) for kind in kinds)
 
-    async_add_entities(entities)
 
+class GruenbeckBinarySensor(GruenbeckEntity, BinarySensorEntity):
+    """A binary sensor; the subclasses say under which key."""
 
-class GruenbeckErrorBinarySensor(GruenbeckEntity, BinarySensorEntity):
-    """Binary sensor for Grünbeck device error state."""
-
-    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    KEY = ""
 
     def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
-        """Initialize the error sensor."""
-        super().__init__(coordinator, "has_error")
+        """Create the sensor with its key."""
+        super().__init__(coordinator, self.KEY)
+
+
+class GruenbeckErrorBinarySensor(GruenbeckBinarySensor):
+    """On while the softener reports an error."""
+
+    KEY = "has_error"
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
     @property
     def is_on(self) -> bool | None:
-        """Return true if the device is in an error state."""
+        """Return the error flag of the softener."""
         return self.coordinator.data.get("hasError")
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return the text of the last error, e.g. for notifications."""
-        attributes = super().extra_state_attributes or {}
+        attributes = super().extra_state_attributes
         info = (self.coordinator.data or {}).get("_info")
         return {**attributes, "last_error": _latest_error(info)}
 
 
-class GruenbeckSaltWarningBinarySensor(
-    GruenbeckEntity, RestoreEntity, BinarySensorEntity
-):
-    """Binary sensor for Grünbeck salt range warning.
+class GruenbeckSaltWarningBinarySensor(GruenbeckBinarySensor, RestoreEntity):
+    """On while the softener asks for salt.
 
     The warning going away means that salt was refilled; the coordinator
     keeps those times (also the ones entered by hand) and the sensor shows
     them in the refills attribute.
     """
 
+    KEY = "salt_warning"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
-
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
-        """Initialize the salt warning sensor."""
-        super().__init__(coordinator, "salt_warning")
-        self._was_on: bool | None = None
+    _was_on: bool | None = None
 
     async def async_added_to_hass(self) -> None:
         """Restore the refill times of earlier versions and the last state."""
@@ -111,32 +108,26 @@ class GruenbeckSaltWarningBinarySensor(
 
     @property
     def is_on(self) -> bool | None:
-        """Return true if there is a salt range issue."""
-        val = self.coordinator.data.get("msaltrange")
-        if val is None:
+        """Return True if the salt is low; the cloud says whether there is enough."""
+        enough = self.coordinator.data.get("msaltrange")
+        if enough is None:
             return None
-        # If it is a boolean, True usually means OK. So problem (is_on) = not OK.
-        if isinstance(val, bool):
-            return not val
-        return False
+        return enough is False
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the description and the refill times."""
         return {
-            **(super().extra_state_attributes or {}),
+            **super().extra_state_attributes,
             "refills": list(self.coordinator.salt_refills),
         }
 
 
-class GruenbeckRegenerationRunningBinarySensor(GruenbeckEntity, BinarySensorEntity):
+class GruenbeckRegenerationRunningBinarySensor(GruenbeckBinarySensor):
     """Binary sensor showing a running regeneration (at polling resolution)."""
 
+    KEY = "regeneration_running"
     _attr_device_class = BinarySensorDeviceClass.RUNNING
-
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
-        """Initialize the regeneration sensor."""
-        super().__init__(coordinator, "regeneration_running")
 
     @property
     def is_on(self) -> bool | None:
@@ -158,15 +149,12 @@ NO_CHANGE_AFTER = timedelta(hours=24)
 POLL_MAX_AGE = timedelta(hours=1)
 
 
-class GruenbeckNoDataChangeBinarySensor(GruenbeckEntity, BinarySensorEntity):
+class GruenbeckNoDataChangeBinarySensor(GruenbeckBinarySensor):
     """On if polls succeed but the device data has not changed for a day."""
 
+    KEY = "no_data_change"
     # No problem class: it can also just mean that nobody is home
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    def __init__(self, coordinator: GruenbeckDataUpdateCoordinator) -> None:
-        """Initialize the sensor."""
-        super().__init__(coordinator, "no_data_change")
 
     @property
     def is_on(self) -> bool | None:
@@ -181,5 +169,5 @@ class GruenbeckNoDataChangeBinarySensor(GruenbeckEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return the description and the time of the last data change."""
-        attributes = super().extra_state_attributes or {}
+        attributes = super().extra_state_attributes
         return {**attributes, "since": self.coordinator.last_data_change}

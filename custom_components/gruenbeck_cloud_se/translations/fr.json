@@ -60,8 +60,7 @@
     },
     "error": {
       "invalid_auth": "Nom d'utilisateur ou mot de passe invalide. Veuillez vérifier vos nouveaux identifiants.",
-      "cannot_connect": "Échec de connexion à l'API Grünbeck Cloud. Veuillez vérifier votre connexion Internet.",
-      "invalid_scan_interval": "L'intervalle de mise à jour doit être compris entre 10 et 60 minutes pour préserver la stabilité de l'API."
+      "cannot_connect": "Échec de connexion à l'API Grünbeck Cloud. Veuillez vérifier votre connexion Internet."
     },
     "abort": {
       "old_statistics_done": "Terminé. Anciennes courbes poursuivies : {count}.",

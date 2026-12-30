@@ -60,8 +60,7 @@
     },
     "error": {
       "invalid_auth": "Ungültiger Benutzername oder Passwort. Bitte überprüfen Sie Ihre neuen Zugangsdaten.",
-      "cannot_connect": "Verbindung mit der Grünbeck Cloud API fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung.",
-      "invalid_scan_interval": "Das Abfrageintervall muss zwischen 10 und 60 Minuten betragen, um die API-Stabilität zu gewährleisten."
+      "cannot_connect": "Verbindung mit der Grünbeck Cloud API fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung."
     },
     "abort": {
       "old_statistics_done": "Fertig. Weitergeführte alte Kurven: {count}.",
