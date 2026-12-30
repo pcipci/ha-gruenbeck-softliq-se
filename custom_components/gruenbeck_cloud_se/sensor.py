@@ -543,6 +543,9 @@ class GruenbeckCalculatedWaterConsumptionSensor(
         self._total = self.coordinator.calculated_water_l = max(known)
         if len(known) > 1:
             await self._store.async_save({"state": self._total})
+        if self.coordinator.meter_offset_l is not None:
+            # The reading of the water meter is known now, too
+            self.coordinator.async_update_listeners()
 
     @property
     def native_value(self) -> float | None:

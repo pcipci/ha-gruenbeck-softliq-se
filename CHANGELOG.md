@@ -14,6 +14,7 @@ Own code from top to bottom, and new documentation. Names and ids of all entitie
 
 ### Fixed
 * A salt refill noticed because the warning went away was stored several times (since 0.4.0). Duplicates already stored are removed at the first start.
+* *Adjust water meter* shows the reading right after a restart instead of only after the next poll.
 * Card: a good photo of the water meter could be rejected with "A dial is hidden" when the pointers did not fit each other exactly. The pointers of a real meter have play. They are now read at the tip, and small differences no longer matter.
 * Card: if a dial is hidden or the pointers contradict each other, the window for correcting single digits opens all the same. What is not certain is orange, a hidden dial is filled from the known reading. Only a picture without a recognizable meter is still rejected.
 * If the Grünbeck cloud cannot be reached while Home Assistant starts, the integration tries again by itself instead of staying in an error state.
