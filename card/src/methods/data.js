@@ -114,7 +114,13 @@ export const dataMethods = {
   // All numbers and dates use one locale: the card language if set,
   // otherwise the language of the Home Assistant profile
   get _locale() {
-    return this._config.language || this._hass.locale?.language || this._hass.language || "en";
+    const wanted = this._config.language || this._hass.locale?.language || this._hass.language || "en";
+    // A wrong option in YAML must not stop the card
+    try {
+      return Intl.getCanonicalLocales(wanted)[0];
+    } catch {
+      return "en";
+    }
   },
 
   // Values are formatted by the card itself, with fixed decimals per unit,

@@ -48,6 +48,9 @@
         "data": {
           "password": "Mot de passe Cloud",
           "scan_interval": "Intervalle de mise à jour (minutes, plage 10-60)"
+        },
+        "data_description": {
+          "password": "Laisser vide pour conserver le mot de passe actuel."
         }
       },
       "old_statistics": {

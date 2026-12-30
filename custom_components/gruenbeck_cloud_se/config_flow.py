@@ -217,7 +217,8 @@ class GruenbeckOptionsFlowHandler(config_entries.OptionsFlow):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            new_password = user_input.get(CONF_PASSWORD, self._entry.data.get(CONF_PASSWORD))
+            # Left empty: the password stays as it is
+            new_password = user_input.get(CONF_PASSWORD) or self._entry.data.get(CONF_PASSWORD)
             new_scan_interval = user_input.get(CONF_SCAN_INTERVAL, self._entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
 
             # Validate polling interval (minutes, range 10-60)
@@ -254,7 +255,6 @@ class GruenbeckOptionsFlowHandler(config_entries.OptionsFlow):
                     )
 
         # Current values
-        current_password = self._entry.data.get(CONF_PASSWORD)
         current_scan_interval = self._entry.options.get(
             CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
         )
@@ -263,9 +263,7 @@ class GruenbeckOptionsFlowHandler(config_entries.OptionsFlow):
             step_id="settings",
             data_schema=vol.Schema(
                 {
-                    vol.Required(
-                        CONF_PASSWORD, default=current_password
-                    ): str,
+                    vol.Optional(CONF_PASSWORD): str,
                     vol.Required(
                         CONF_SCAN_INTERVAL, default=current_scan_interval
                     ): vol.All(vol.Coerce(int), vol.Range(min=10, max=60)),

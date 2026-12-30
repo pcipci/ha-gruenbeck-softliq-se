@@ -140,7 +140,8 @@ export const formMethods = {
   // Refills, oldest first: { time, detected, kg }
   _refills() {
     const times = this._state("salt_warning")?.attributes?.refills;
-    return this._dev?.refills || (Array.isArray(times) ? times : []).map((time) => ({ time, detected: true }));
+    const all = this._dev?.refills || (Array.isArray(times) ? times : []).map((time) => ({ time, detected: true }));
+    return all.filter((r) => !Number.isNaN(Date.parse(r.time)));
   },
 
   // The amounts come with card_info; asked again when the times changed

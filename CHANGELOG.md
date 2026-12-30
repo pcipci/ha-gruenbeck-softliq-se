@@ -5,6 +5,13 @@
 ### Fixed
 * Card: a good photo of the water meter could be rejected with "A dial is hidden" when the pointers did not fit each other exactly. The pointers of a real meter have play. They are now read at the tip, and small differences no longer matter.
 * Card: if a dial is hidden or the pointers contradict each other, the window for correcting single digits opens all the same. What is not certain is orange, a hidden dial is filled from the known reading. Only a picture without a recognizable meter is still rejected.
+* If the Grünbeck cloud cannot be reached while Home Assistant starts, the integration tries again by itself instead of staying in an error state.
+* Card: an invalid `language` in YAML no longer stops the card.
+
+### Security and privacy
+* The settings dialog no longer sends the stored password to the browser. Leave the field empty to keep it.
+* The diagnostics download redacts phone number, e-mail and name in the log of changed settings too, and no longer asks the cloud for further data. The values of changed settings are no longer written to the log.
+* New test: every text the card shows is filled with markup and every window opened; none of it may become HTML.
 
 ## 0.8.0
 

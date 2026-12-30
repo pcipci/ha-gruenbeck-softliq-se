@@ -205,7 +205,7 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     "new": new.get(key),
                 },
             )
-            LOGGER.info("Setting %s changed: %s -> %s", key, old.get(key), new.get(key))
+            LOGGER.info("Setting %s changed", key)
             self._changes_dirty = True
         del self.setting_changes[MAX_SETTING_CHANGES:]
 

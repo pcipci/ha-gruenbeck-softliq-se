@@ -48,6 +48,9 @@
         "data": {
           "password": "Cloud Password",
           "scan_interval": "Polling Interval (minutes, range 10-60)"
+        },
+        "data_description": {
+          "password": "Leave empty to keep the current password."
         }
       },
       "old_statistics": {

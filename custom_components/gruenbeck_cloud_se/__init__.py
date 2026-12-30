@@ -4,6 +4,7 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 from pygruenbeck_cloud import PyGruenbeckCloud
@@ -77,11 +78,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Perform initial login to authenticate and verify session is working
     try:
         await api.login()
-    except Exception as err:
-        LOGGER.error(
-            "Failed to login to Grünbeck Cloud during initialization: %s", err
-        )
-        raise
+    except Exception as err:  # noqa: BLE001 - the library raises many kinds
+        if api.session:
+            await api.close()
+        # Home Assistant tries again by itself, e.g. after an internet outage
+        raise ConfigEntryNotReady(f"Login to the Grünbeck cloud failed: {err}") from err
 
     # Get scan interval from options, falling back to default
     scan_interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)

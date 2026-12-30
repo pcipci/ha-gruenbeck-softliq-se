@@ -783,7 +783,12 @@
     // All numbers and dates use one locale: the card language if set,
     // otherwise the language of the Home Assistant profile
     get _locale() {
-      return this._config.language || this._hass.locale?.language || this._hass.language || "en";
+      const wanted = this._config.language || this._hass.locale?.language || this._hass.language || "en";
+      try {
+        return Intl.getCanonicalLocales(wanted)[0];
+      } catch {
+        return "en";
+      }
     },
     // Values are formatted by the card itself, with fixed decimals per unit,
     // so every row looks the same regardless of the entity's precision
@@ -2344,7 +2349,8 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
     // Refills, oldest first: { time, detected, kg }
     _refills() {
       const times = this._state("salt_warning")?.attributes?.refills;
-      return this._dev?.refills || (Array.isArray(times) ? times : []).map((time) => ({ time, detected: true }));
+      const all = this._dev?.refills || (Array.isArray(times) ? times : []).map((time) => ({ time, detected: true }));
+      return all.filter((r) => !Number.isNaN(Date.parse(r.time)));
     },
     // The amounts come with card_info; asked again when the times changed
     _checkRefills() {

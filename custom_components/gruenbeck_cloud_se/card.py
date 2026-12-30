@@ -120,13 +120,12 @@ BLUEPRINT_FILE = "gruenbeck_softener_notifications.yaml"
 def notification_automations(hass: HomeAssistant) -> list[str]:
     """Entity ids of the automations made from the notification blueprint."""
     try:
-        from homeassistant.components.automation import DATA_COMPONENT
+        from homeassistant.components.automation import blueprint_in_automation
 
-        component = hass.data.get(DATA_COMPONENT)
         return [
-            entity.entity_id
-            for entity in (component.entities if component else [])
-            if str(getattr(entity, "referenced_blueprint", None) or "").endswith(
+            entity_id
+            for entity_id in hass.states.async_entity_ids("automation")
+            if (blueprint_in_automation(hass, entity_id) or "").endswith(
                 BLUEPRINT_FILE
             )
         ]
