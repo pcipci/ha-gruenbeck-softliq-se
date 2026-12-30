@@ -52,7 +52,7 @@ Usi già un'altra integrazione Grünbeck? Leggi prima [Passare da un'altra integ
 
 Fai prima un backup di Home Assistant.
 
-* **Da [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud):** elimina l'integrazione, disinstallala in HACS e riavvia. Le due non funzionano insieme. Poi installa e aggiungi questa. La configurazione mostra le vecchie curve a lungo termine e propone di continuarle.
+* **Da [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud):** elimina l'integrazione, disinstallala in HACS e riavvia. Non usarle insieme. Poi installa e aggiungi questa. La configurazione mostra le vecchie curve a lungo termine e propone di continuarle.
 * **Da [gruenbeck_cloud_se](https://github.com/sventiffe/gruenbeck_cloud_se):** sostituisci solo il repository in HACS e riavvia. Voce, entità e statistiche restano. Se la voce è già stata eliminata, aggiungi di nuovo l'integrazione: le entità riottengono i vecchi ID, altrimenti le vecchie curve vengono proposte come sopra.
 
 Avviene da sé alcuni minuti dopo la configurazione. I totali proseguono senza salti e le vecchie curve non vengono modificate. È possibile anche più tardi nella configurazione dell'integrazione (**Configure → Take over old statistics**). Le automazioni e le plance che usano vecchi ID vanno adattate. Dettagli: [docs/OLD_STATISTICS.md](docs/OLD_STATISTICS.md) (in inglese).

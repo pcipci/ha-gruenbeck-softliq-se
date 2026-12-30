@@ -2,7 +2,7 @@
 
 ## Before you start
 
-* **Only one Grünbeck integration at a time.** Two integrations that need different versions of the library `pygruenbeck_cloud` cannot run in the same Home Assistant. If you use another one, read [Switching](#switching-from-another-integration) first.
+* **Only one Grünbeck integration at a time.** Two of them poll the cloud twice, which can [freeze the values](FAQ.md#why-only-every-10-minutes). They also share the library `pygruenbeck_cloud`, of which Home Assistant can load only one version: as soon as they need different ones, the login fails. If you use another one, read [Switching](#switching-from-another-integration) first.
 * **Have your Grünbeck login ready**, the one of the Grünbeck app. The address must be spelled exactly as registered: for the cloud, `@googlemail.com` and `@gmail.com` are two accounts.
 
 ## Install

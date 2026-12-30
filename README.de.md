@@ -52,7 +52,7 @@ Du verwendest schon eine andere Grünbeck-Integration? Dann lies zuerst den [Ums
 
 Lege zuerst eine Sicherung von Home Assistant an.
 
-* **Von [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud):** Integration löschen, in HACS deinstallieren und neu starten. Beide zusammen laufen nicht. Dann diese installieren und hinzufügen. Der Dialog zeigt die alten Langzeitkurven und bietet an, sie zu übernehmen.
+* **Von [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud):** Integration löschen, in HACS deinstallieren und neu starten. Lass nicht beide zugleich laufen. Dann diese installieren und hinzufügen. Der Dialog zeigt die alten Langzeitkurven und bietet an, sie zu übernehmen.
 * **Von [gruenbeck_cloud_se](https://github.com/sventiffe/gruenbeck_cloud_se):** nur das Repository in HACS austauschen und neu starten. Eintrag, Entitäten und Statistik bleiben. Wurde der Eintrag schon gelöscht, füge die Integration neu hinzu: Die Entitäten bekommen ihre alten IDs zurück, sonst werden die alten Kurven wie oben angeboten.
 
 Die Übernahme läuft einige Minuten nach der Einrichtung von selbst. Summen gehen ohne Sprung weiter, die alten Kurven werden nicht verändert. Später geht es unter **Konfigurieren → Alte Statistik übernehmen**. Automationen und Dashboards mit alten Entitäts-IDs musst du anpassen. Einzelheiten: [docs/OLD_STATISTICS.md](docs/OLD_STATISTICS.md) (Englisch).

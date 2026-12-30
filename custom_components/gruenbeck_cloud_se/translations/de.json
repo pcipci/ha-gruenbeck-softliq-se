@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mit der Grünbeck-Cloud verbinden",
-        "description": "Melde dich mit dem Konto an, das du auch in der Grünbeck-App benutzt.\n\nSchreibe die Adresse genau so wie bei der Registrierung: @googlemail.com und @gmail.com sind für die Cloud zwei verschiedene Konten.\n\nEine andere Grünbeck-Integration kann nicht gleichzeitig laufen. Entferne sie vorher in HACS und starte Home Assistant neu.",
+        "description": "Melde dich mit dem Konto an, das du auch in der Grünbeck-App benutzt.\n\nSchreibe die Adresse genau so wie bei der Registrierung: @googlemail.com und @gmail.com sind für die Cloud zwei verschiedene Konten.\n\nLass keine andere Grünbeck-Integration gleichzeitig laufen. Entferne sie vorher in HACS und starte Home Assistant neu.",
         "data": {
           "username": "E-Mail",
           "password": "Passwort"

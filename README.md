@@ -48,7 +48,7 @@
 3. Add the card **Grünbeck softener** to a dashboard. It needs no configuration.
 
 > [!IMPORTANT]
-> You already use another Grünbeck integration? Both cannot run side by side. Read [Switching](INSTALL.md#switching-from-another-integration) first.
+> You already use another Grünbeck integration? Do not run both side by side. Read [Switching](INSTALL.md#switching-from-another-integration) first.
 
 ## Documentation
 

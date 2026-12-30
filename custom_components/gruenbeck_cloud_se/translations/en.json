@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to the Grünbeck cloud",
-        "description": "Sign in with the account you use in the Grünbeck app.\n\nSpell the address exactly as registered: for the cloud, @googlemail.com and @gmail.com are two different accounts.\n\nAnother Grünbeck integration cannot run at the same time. Remove it in HACS and restart Home Assistant first.",
+        "description": "Sign in with the account you use in the Grünbeck app.\n\nSpell the address exactly as registered: for the cloud, @googlemail.com and @gmail.com are two different accounts.\n\nDo not run another Grünbeck integration at the same time. Remove it in HACS and restart Home Assistant first.",
         "data": {
           "username": "E-mail",
           "password": "Password"

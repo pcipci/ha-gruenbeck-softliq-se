@@ -52,7 +52,7 @@ Vous utilisez déjà une autre intégration Grünbeck ? Lisez d'abord la section
 
 Faites d'abord une sauvegarde de Home Assistant.
 
-* **Depuis [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud) :** supprimez l'intégration, désinstallez-la dans HACS et redémarrez. Les deux ne fonctionnent pas ensemble. Installez et ajoutez ensuite celle-ci. La configuration affiche les anciennes courbes à long terme et propose de les reprendre.
+* **Depuis [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud) :** supprimez l'intégration, désinstallez-la dans HACS et redémarrez. Ne faites pas fonctionner les deux en même temps. Installez et ajoutez ensuite celle-ci. La configuration affiche les anciennes courbes à long terme et propose de les reprendre.
 * **Depuis [gruenbeck_cloud_se](https://github.com/sventiffe/gruenbeck_cloud_se) :** remplacez seulement le dépôt dans HACS et redémarrez. L'entrée, les entités et les statistiques restent. Si l'entrée a déjà été supprimée, ajoutez à nouveau l'intégration : les entités retrouvent leurs anciens identifiants, sinon les anciennes courbes sont proposées comme ci-dessus.
 
 La reprise se fait d'elle-même quelques minutes après la configuration. Les totaux continuent sans saut et les anciennes courbes ne sont pas modifiées. Elle est aussi possible plus tard : **Configurer → Reprendre les anciennes statistiques**. Les automatisations et tableaux de bord qui utilisent d'anciens identifiants doivent être adaptés. Détails : [docs/OLD_STATISTICS.md](docs/OLD_STATISTICS.md) (en anglais).

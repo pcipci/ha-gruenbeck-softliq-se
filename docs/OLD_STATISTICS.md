@@ -12,7 +12,7 @@ Make a backup of Home Assistant first. Statistics are only deleted if you ask fo
 
 ### From hagruenbeck_cloud (p0l0)
 
-1. Delete the old integration under **Settings → Devices & services**, uninstall it in HACS and restart Home Assistant. Both cannot run side by side because of a library conflict.
+1. Delete the old integration under **Settings → Devices & services**, uninstall it in HACS and restart Home Assistant. Do not run both side by side, see [Installation](../INSTALL.md#before-you-start).
 2. Install this integration in HACS, restart and add it.
 3. The dialog lists the old curves it found. Leave the box ticked.
 

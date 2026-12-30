@@ -52,7 +52,7 @@
 
 Haz primero una copia de seguridad de Home Assistant.
 
-* **Desde [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud):** elimina la integración, desinstálala en HACS y reinicia. Las dos no funcionan juntas. Después instala y añade esta. La configuración muestra las curvas antiguas a largo plazo y ofrece continuarlas.
+* **Desde [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud):** elimina la integración, desinstálala en HACS y reinicia. No uses las dos a la vez. Después instala y añade esta. La configuración muestra las curvas antiguas a largo plazo y ofrece continuarlas.
 * **Desde [gruenbeck_cloud_se](https://github.com/sventiffe/gruenbeck_cloud_se):** cambia solo el repositorio en HACS y reinicia. La entrada, las entidades y las estadísticas se mantienen. Si ya eliminaste la entrada, añade de nuevo la integración: las entidades recuperan sus identificadores; si no, se ofrecen las curvas antiguas como arriba.
 
 Se hace solo unos minutos después de la configuración. Los totales siguen sin saltos y las curvas antiguas no se modifican. También es posible más tarde en la configuración de la integración (**Configure → Take over old statistics**). Hay que adaptar las automatizaciones y los paneles que usan identificadores antiguos. Detalles: [docs/OLD_STATISTICS.md](docs/OLD_STATISTICS.md) (en inglés).
