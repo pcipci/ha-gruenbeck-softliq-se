@@ -4,7 +4,7 @@
   var define_METER_TYPES_default = [{ id: "pipersberg-5-4", name: { en: "PIPERSBERG, 5 digits + 4 dials", de: "PIPERSBERG, 5 Ziffern + 4 Zeiger" }, dials: [{ factor: 0.1, x: -0.01, y: -0.01, label: [1.75, 0.2] }, { factor: 0.01, x: -1.18, y: 2.31, label: [0.6, 1.7] }, { factor: 1e-3, x: -3.3, y: 3.18 }, { factor: 1e-4, x: -6.13, y: 2.06, label: [0.5, 1.7] }], digits: { count: 5, x: -6.13, y: -3.62, pitch: 1.13, slope: 0.06, height: 0.87, reach: [0.55, 0.45] }, star: [-5.15, 0.05] }];
 
   // src/constants.js
-  var CARD_VERSION = "0.8.0";
+  var CARD_VERSION = "0.8.1";
   var FLOW_UNITS = {
     "L/min": 1,
     "L/h": 1 / 60,
@@ -247,8 +247,6 @@
     photo_done: "Zum Korrigieren Ziffer im Bild antippen",
     photo_filled: "Orange Ziffern aus dem bekannten Stand, bitte prüfen",
     photo_unsure: "Orange Ziffern bitte prüfen",
-    photo_dial: "Der Zeiger {d} ist verdeckt. Bitte gerade von vorn fotografieren.",
-    photo_dials: "Ein Zeiger ist verdeckt. Bitte gerade von vorn fotografieren.",
     photo_none: "Wasseruhr nicht erkannt. Bitte näher, scharf und gerade von vorn fotografieren.",
     photo_file: "Dieses Bild lässt sich nicht öffnen.",
     photo_load: "Die Fotoerkennung konnte nicht geladen werden. Bitte noch einmal versuchen.",
@@ -462,8 +460,6 @@
     photo_done: "Tap a digit in the picture to correct it",
     photo_filled: "Orange digits from the known reading, please check",
     photo_unsure: "Please check the orange digits",
-    photo_dial: "The dial {d} is hidden. Please take the photo straight from the front.",
-    photo_dials: "A dial is hidden. Please take the photo straight from the front.",
     photo_none: "Water meter not recognized. Please take the photo closer, sharp and straight from the front.",
     photo_file: "This picture cannot be opened.",
     photo_load: "The photo reader could not be loaded. Please try again.",
@@ -2607,7 +2603,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._update();
     },
     async _loadReader(id) {
-      const version = `?v=${"0.8.0"}`;
+      const version = `?v=${"0.8.1"}`;
       const [reader, answer] = await Promise.all([import(`${METER_URL}/reader.js${version}`), fetch(`${METER_URL}/types/${id}.json${version}`)]);
       if (!answer.ok) throw new Error(`meter type ${id}: ${answer.status}`);
       return { reader, type: await answer.json() };
@@ -2697,7 +2693,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         const known = shown == null ? null : Math.max(0, shown - (age.since || 0));
         const result = reader.read(image, type, known, examples[id]);
         if (!result.ok) {
-          this._setPhoto({ ...photo, state: "failed", reason: result.reason, dial: result.dial });
+          this._setPhoto({ ...photo, state: "failed", reason: "none" });
           return;
         }
         const blob = await new Promise((resolve) => result.picture.toBlob(resolve, "image/jpeg", 0.9));
@@ -2759,8 +2755,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       if (!p) return null;
       if (p.state === "reading") return { text: t.photo_reading };
       if (p.state === "failed") {
-        const dial = p.dial ? t.photo_dial.replace("{d}", `×${this._inputNumber(p.dial, 4)}`) : t.photo_dials;
-        return { text: { dial, none: t.photo_none, file: t.photo_file, load: t.photo_load }[p.reason], warn: true };
+        return { text: { none: t.photo_none, file: t.photo_file, load: t.photo_load }[p.reason], warn: true };
       }
       if (p.since == null) return { text: p.time ? t.photo_since_unknown : t.photo_time_unknown, warn: true };
       if (p.unsure) return { text: p.filled ? t.photo_filled : t.photo_unsure, warn: true };

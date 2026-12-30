@@ -160,7 +160,7 @@ export const photoMethods = {
       const known = shown == null ? null : Math.max(0, shown - (age.since || 0));
       const result = reader.read(image, type, known, examples[id]);
       if (!result.ok) {
-        this._setPhoto({ ...photo, state: "failed", reason: result.reason, dial: result.dial });
+        this._setPhoto({ ...photo, state: "failed", reason: "none" });
         return;
       }
       const blob = await new Promise((resolve) => result.picture.toBlob(resolve, "image/jpeg", 0.9));
@@ -231,8 +231,7 @@ export const photoMethods = {
     if (!p) return null;
     if (p.state === "reading") return { text: t.photo_reading };
     if (p.state === "failed") {
-      const dial = p.dial ? t.photo_dial.replace("{d}", `×${this._inputNumber(p.dial, 4)}`) : t.photo_dials;
-      return { text: { dial, none: t.photo_none, file: t.photo_file, load: t.photo_load }[p.reason], warn: true };
+      return { text: { none: t.photo_none, file: t.photo_file, load: t.photo_load }[p.reason], warn: true };
     }
     // Without the use since then the reading would be too low
     if (p.since == null) return { text: p.time ? t.photo_since_unknown : t.photo_time_unknown, warn: true };

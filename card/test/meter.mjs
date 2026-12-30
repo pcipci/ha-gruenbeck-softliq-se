@@ -8,7 +8,7 @@ import { fileURLToPath } from "url";
 import path from "path";
 import { photoTime } from "../src/meter/exif.js";
 import { learn } from "../src/meter/learn.js";
-import { combine, dialDigits } from "../src/meter/value.js";
+import { combine, dialDigits, hiddenDial } from "../src/meter/value.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const frontend = path.join(here, "..", "..", "custom_components", "gruenbeck_cloud_se", "frontend");
@@ -21,6 +21,7 @@ const check = (name, ok, got) => {
 // --- numbers ------------------------------------------------------------
 const row = (text) => [...text].map((c) => (c === "?" ? { digit: 7, sure: false } : { digit: Number(c), sure: true }));
 check("dials decide each other", dialDigits([5.48, 4.83, 9.08, 0.08]).join("") === "5490" && dialDigits([5.99, 9.9, 9.1, 1]).join("") === "5991" && dialDigits([0.02, 0.1, 1.3, 3]).join("") === "0013");
+check("hidden dial: from the known reading or the coarser dial", Math.floor(hiddenDial([0, 4.83, 9.08, 0.08], 0, 22.531)) === 5 && Math.floor(hiddenDial([5.48, 0, 9.08, 0.08], 1, null)) === 4 && hiddenDial([0, 4.83, 9.08, 0.08], 0, null) < 1);
 const cases = [
   [row("00022"), [5, 4, 8, 9], null, 22.5489, false, "all read"],
   [row("?0022"), [5, 4, 8, 9], 22.531, 22.5489, true, "gap filled from the known reading"],
@@ -87,7 +88,8 @@ const read = (id, reading, options, known = null) => page.evaluate(async ([id, r
   const reader = await import("/gruenbeck_cloud_se/meter/reader.js");
   const type = await (await fetch(`/gruenbeck_cloud_se/meter/types/${id}.json`)).json();
   const { picture, marks, ...r } = reader.read(drawMeter(type, reading, options), type, known);
-  return { ...r, digits: marks?.filter((m) => m.kind === "digit").map((m) => m.digit + (m.sure ? "" : "?")).join("") };
+  const of = (kind) => marks?.filter((m) => m.kind === kind).map((m) => m.digit + (m.sure ? "" : "?")).join("");
+  return { ...r, digits: of("digit"), dials: of("dial") };
 }, [id, reading, options, known]);
 
 for (const id of readdirSync(path.join(frontend, "meter", "types")).map((f) => f.slice(0, -5))) {
@@ -104,7 +106,14 @@ for (const id of readdirSync(path.join(frontend, "meter", "types")).map((f) => f
     check(`${id}: ${name}`, r.ok && (!r.unsure || options.font) && Math.abs(r.value - reading) < 0.0002, { reading, ...r });
   }
   const hidden = await read(id, 1234.5678, { cover: 0 });
-  check(`${id}: names the hidden dial`, !hidden.ok && hidden.reason === "dial" && hidden.dial === 0.1, hidden);
+  check(`${id}: hidden dial to be checked`, hidden.ok && hidden.unsure && hidden.dials.startsWith("0?6") && !hidden.dials.slice(2).includes("?") && hidden.digits === "01234", hidden);
+  const filled = await read(id, 1234.5678, { cover: 0 }, 1234.531);
+  check(`${id}: hidden dial from the known reading`, filled.unsure && Math.abs(filled.value - 1234.5678) < 0.0002, filled);
+  // Pointers have play, on the real meter up to a quarter digit
+  const play = await read(id, 24.2303, { play: [0.24, 0.07, -0.05, 0] });
+  check(`${id}: pointers with play`, play.ok && !play.unsure && Math.abs(play.value - 24.2303) < 0.0002, play);
+  const doubt = await read(id, 24.2303, { play: [0.45, 0.3, 0, 0] });
+  check(`${id}: pointers that contradict each other are to be checked`, doubt.ok && doubt.unsure && doubt.digits === "00024" && doubt.dials.split("?").length === 5, doubt);
 }
 const nothing = await page.evaluate(async () => {
   const reader = await import("/gruenbeck_cloud_se/meter/reader.js");
@@ -206,10 +215,13 @@ check("photo: tap a digit or dial to correct it, learned after saving", done.key
 const rest = await page.evaluate(async () => {
   const out = {};
   card._openForm("meteradjust");
-  card._readPhoto(await photo(412.4567, { cover: 0 }));
+  card._readPhoto(new File([await photo(412.4567, { cover: 0 })], "a.jpg", { type: "image/jpeg" }), true);
   await until(() => root.querySelector(".photo:not(.busy)"));
   out.hidden = root.querySelector(".formnote.warn").textContent;
-  out.typing = !!shown() && !!root.querySelector(".form-save");
+  out.marks = root.querySelectorAll("[data-mark]").length;
+  root.querySelector(".mark.unsure").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  root.querySelector('[data-digit="4"]').dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  out.value = shown();
   card._readPhoto(new Blob(["no picture"]));
   await until(() => !root.querySelector(".busy"));
   out.file = root.querySelector(".formnote.warn").textContent;
@@ -224,7 +236,7 @@ const rest = await page.evaluate(async () => {
   out.closed = !card._panel && !card._photo;
   return out;
 });
-check("photo: hidden dial, broken file, cancel, close", rest.hidden.includes("×0,1 ") && rest.typing && rest.file.includes("nicht öffnen") && rest.cancelled && rest.closed, rest);
+check("photo: hidden dial, broken file, cancel, close", rest.hidden.includes("bitte prüfen") && rest.marks === 9 && rest.value === "412,457" && rest.file.includes("nicht öffnen") && rest.cancelled && rest.closed, rest);
 
 // Older photos: the water used since then is added
 const utc = (ms) => new Date(Date.now() - ms).toISOString().slice(0, 19).replace("T", " ").replaceAll("-", ":");
@@ -292,13 +304,16 @@ for (const width of [280, 320, 500]) {
       card._readPhoto(await photo(412.4567, { cover }));
       look("busy");
       await until(() => root.querySelector(".photo:not(.busy)"));
-      look(cover === null ? "done" : "failed");
+      look(cover === null ? "done" : "hidden");
       if (cover !== null) continue;
       card._chooseMark(1);
       look("keys");
       card._setPhoto({ ...card._photo, chosen: null, time: new Date(Date.now() - 1e7).toISOString(), since: 0.05, unsure: true });
       look("older");
     }
+    card._readPhoto(new Blob(["no picture"]));
+    await until(() => !root.querySelector(".busy"));
+    look("failed");
     if (seen.size !== 1) out.push(`moves: ${[...seen].join(" ")}`);
     card._closePanel();
     return out;

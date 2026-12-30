@@ -192,8 +192,6 @@
   "photo_done": "Tap a digit in the picture to correct it",
   "photo_filled": "Orange digits from the known reading, please check",
   "photo_unsure": "Please check the orange digits",
-  "photo_dial": "The dial {d} is hidden. Please take the photo straight from the front.",
-  "photo_dials": "A dial is hidden. Please take the photo straight from the front.",
   "photo_none": "Water meter not recognized. Please take the photo closer, sharp and straight from the front.",
   "photo_file": "This picture cannot be opened.",
   "photo_load": "The photo reader could not be loaded. Please try again.",

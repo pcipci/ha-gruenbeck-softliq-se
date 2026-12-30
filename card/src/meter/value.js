@@ -21,6 +21,14 @@ export function dialDigits(at) {
   return digits;
 }
 
+// Likely position of the hidden dial i: from the known reading, otherwise from
+// how far the next coarser pointer has gone on. The finer dials are kept
+export function hiddenDial(at, i, known) {
+  const below = Number(`0.${dialDigits(at.slice(i + 1)).join("")}`);
+  const about = known != null ? (known * 10 ** (i + 1)) % 10 : i ? (at[i - 1] % 1) * 10 : below;
+  return ((Math.round(about - below) + 10) % 10) + below;
+}
+
 // Reading of the digits and decimals as they are
 export function toValue(digits, decimals) {
   const scale = 10 ** decimals.length;

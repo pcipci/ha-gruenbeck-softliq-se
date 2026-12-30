@@ -4,7 +4,7 @@ The card reads a water meter from a photo with the help of a small description o
 
 ## What works
 
-* Meters with **at least three red pointer dials** (4 are better: only then a hidden dial can be named). The pointers are what the reader looks for to find, turn and straighten the meter.
+* Meters with **at least three red pointer dials** (4 are better: only then a photo with one hidden dial can still be read). The pointers are what the reader looks for to find, turn and straighten the meter.
 * A row of **number rolls** with dark digits on a light background, optional.
 * Not yet: meters with number rolls only, other pointer colours, digital displays. These need a new module next to `dials.js`; a new pointer colour is one line in `COLOURS` there.
 

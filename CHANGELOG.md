@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+### Fixed
+* Card: a good photo of the water meter could be rejected with "A dial is hidden" when the pointers did not fit each other exactly. The pointers of a real meter have play. They are now read at the tip, and small differences no longer matter.
+* Card: if a dial is hidden or the pointers contradict each other, the window for correcting single digits opens all the same. What is not certain is orange, a hidden dial is filled from the known reading. Only a picture without a recognizable meter is still rejected.
+
 ## 0.8.0
 
 ### Added

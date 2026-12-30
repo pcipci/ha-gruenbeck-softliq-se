@@ -192,8 +192,6 @@
   "photo_done": "Zum Korrigieren Ziffer im Bild antippen",
   "photo_filled": "Orange Ziffern aus dem bekannten Stand, bitte prüfen",
   "photo_unsure": "Orange Ziffern bitte prüfen",
-  "photo_dial": "Der Zeiger {d} ist verdeckt. Bitte gerade von vorn fotografieren.",
-  "photo_dials": "Ein Zeiger ist verdeckt. Bitte gerade von vorn fotografieren.",
   "photo_none": "Wasseruhr nicht erkannt. Bitte näher, scharf und gerade von vorn fotografieren.",
   "photo_file": "Dieses Bild lässt sich nicht öffnen.",
   "photo_load": "Die Fotoerkennung konnte nicht geladen werden. Bitte noch einmal versuchen.",

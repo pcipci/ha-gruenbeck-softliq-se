@@ -52,6 +52,7 @@ var MAX_SPOTS = 16;
 var MAX_TILT = 3.2;
 var MAX_ERROR = 0.055;
 var MAX_MISMATCH = 0.12;
+var TIP = 0.05;
 var DEG = 180 / Math.PI;
 var COLOURS = {
   red: (r, g, b, limit) => r > 28 && r - g > limit * r && r - b > (limit - 0.08) * r && g - b < 0.2 * r
@@ -89,7 +90,8 @@ function findSpots({ data, width, height }, isColour, limit) {
   }
   return spots.sort((a, b) => b.size - a.size).slice(0, MAX_SPOTS);
 }
-function pointerAngle(spot, map) {
+var angleOf = (u, v) => (Math.atan2(u, -v) * DEG + 360) % 360;
+function pointerAxis(spot, map) {
   const d = determinant(map);
   let xx = 0;
   let yy = 0;
@@ -111,7 +113,18 @@ function pointerAngle(spot, map) {
   for (const p of points) cubes += (p[0] * u + p[1] * v) ** 3;
   if (cubes < 0) [u, v] = [-u, -v];
   const n = points.length;
-  return { angle: (Math.atan2(u, -v) * DEG + 360) % 360, direction: [u, v], skew: Math.abs(cubes) / n / ((xx + yy) / n) ** 1.5 };
+  return { points, direction: [u, v], skew: Math.abs(cubes) / n / ((xx + yy) / n) ** 1.5 };
+}
+function pointerEnds({ points, direction: [u, v] }, spot, axle, map) {
+  const d = determinant(map);
+  const [dx, dy] = [spot.centre[0] - axle[0], spot.centre[1] - axle[1]];
+  const from = [(map.y[1] * dx - map.x[1] * dy) / d, (map.x[0] * dy - map.y[0] * dx) / d];
+  const along = points.map((p) => [p[0] * u + p[1] * v, p]).sort((a, b) => b[0] - a[0]);
+  const count = Math.max(3, Math.round(points.length * TIP));
+  return [along.slice(0, count), along.slice(-count)].map((end) => {
+    const sum = (k) => end.reduce((total, [, p]) => total + p[k], 0) / end.length;
+    return angleOf(from[0] + sum(0), from[1] + sum(1));
+  });
 }
 function* assignments(spots, count, chosen = []) {
   if (chosen.length === count) {
@@ -127,7 +140,7 @@ function* assignments(spots, count, chosen = []) {
 function turnPointers(pointers, present) {
   let best = null;
   for (let turned = 0; turned < 1 << pointers.length; turned++) {
-    const at = pointers.map((p, i) => (p.angle / 36 + (turned >> i & 1 ? 5 : 0)) % 10);
+    const at = pointers.map((p, i) => p.ends[turned >> i & 1] / 36);
     let cost = 0;
     for (let i = 0; i + 1 < at.length; i++) {
       if (present[i + 1] !== present[i] + 1) continue;
@@ -161,14 +174,15 @@ function match(spots, type, present) {
   let axles;
   for (let i = 0; i < 6; i++) {
     const from = map;
-    pointers = best.group.map((s) => pointerAngle(s, from));
+    pointers = best.group.map((s) => pointerAxis(s, from));
     axles = best.group.map((s, k) => {
       const [u, v] = pointers[k].direction;
       return [s.centre[0] - offset * (from.x[0] * u + from.x[1] * v), s.centre[1] - offset * (from.y[0] * u + from.y[1] * v)];
     });
     map = fitMap(units, axles) || map;
   }
-  const { cost, at } = turnPointers(pointers, present);
+  const ends = pointers.map((p, k) => ({ skew: p.skew, ends: pointerEnds(p, best.group[k], toPixel(map, units[k]), map) }));
+  const { cost, at } = turnPointers(ends, present);
   const error = fitError(map, units, axles);
   return { map, at, present, error, mismatch: cost, score: best.cost + cost / 2, scale: scaleOf(map), ok: error <= MAX_ERROR && cost <= MAX_MISMATCH };
 }
@@ -186,6 +200,10 @@ function bestMatch(spotLists, type, present) {
 function findDials(spotLists, type) {
   const found = bestMatch(spotLists, type, type.dials.map((_, i) => i));
   return found?.ok ? found : null;
+}
+function findDialsInDoubt(spotLists, type) {
+  const found = bestMatch(spotLists, type, type.dials.map((_, i) => i));
+  return found && found.error <= MAX_ERROR ? found : null;
 }
 function findDialsWithoutOne(spotLists, type) {
   if (type.dials.length < 4) return [];
@@ -421,6 +439,11 @@ function dialDigits(at) {
   }
   return digits;
 }
+function hiddenDial(at, i, known) {
+  const below = Number(`0.${dialDigits(at.slice(i + 1)).join("")}`);
+  const about = known != null ? known * 10 ** (i + 1) % 10 : i ? at[i - 1] % 1 * 10 : below;
+  return (Math.round(about - below) + 10) % 10 + below;
+}
 function toValue(digits, decimals) {
   const scale = 10 ** decimals.length;
   return Math.round((Number(digits.join("")) + Number(decimals.join("")) / scale) * scale) / scale;
@@ -518,13 +541,22 @@ function learn(examples, marks) {
 // src/meter/index.js
 var PICTURE_WIDTH = 720;
 var PROOF = 0.55;
+var PLAIN = 0.7;
 var CLEAR = 0.05;
 var mean = (list) => list.reduce((sum, d) => sum + d.score, 0) / list.length;
-function whatIsWrong(photo, search, spots, type) {
-  const matches = (type.digits ? findDialsWithoutOne(spots, type) : []).map(({ missing, found }) => ({ missing, proof: mean(readDigits(photo, search, found.map, type.digits)) })).sort((a, b) => b.proof - a.proof);
-  if (!matches.length || matches[0].proof < PROOF) return { ok: false, reason: "none" };
+function bestGuess(photo, search, spots, type, known) {
+  if (!type.digits) return null;
+  const proof = (found2) => mean(readDigits(photo, search, found2.map, type.digits));
+  const all = type.dials.map((_, i) => i);
+  const whole = findDialsInDoubt(spots, type);
+  if (whole && proof(whole) >= PROOF) return { found: whole, doubt: all };
+  const matches = findDialsWithoutOne(spots, type).map(({ missing: missing2, found: found2 }) => ({ missing: missing2, found: found2, proof: proof(found2) })).sort((a, b) => b.proof - a.proof);
+  if (!matches.length || matches[0].proof < PROOF) return null;
+  const [{ missing, found }] = matches;
   const clear = !matches[1] || matches[0].proof - matches[1].proof >= CLEAR;
-  return { ok: false, reason: "dial", dial: clear ? type.dials[matches[0].missing].factor : null };
+  const at = [...found.at.slice(0, missing), 0, ...found.at.slice(missing)];
+  at[missing] = hiddenDial(at, missing, known);
+  return { found: { ...found, at }, doubt: clear ? [missing] : all };
 }
 function valueOf(marks) {
   const of = (kind) => marks.filter((m) => m.kind === kind).map((m) => m.digit);
@@ -533,9 +565,12 @@ function valueOf(marks) {
 function read(photo, type, known = null, examples = []) {
   const search = searchImage(photo);
   const spots = pointerSpots(search, type);
-  const found = findDials(spots, type);
-  if (!found) return whatIsWrong(photo, search, spots, type);
-  const rolls = type.digits ? readDigits(photo, search, found.map, type.digits, examples) : [];
+  const clear = findDials(spots, type);
+  const guess = clear ? { found: clear, doubt: [] } : bestGuess(photo, search, spots, type, known);
+  if (!guess) return { ok: false };
+  const { found, doubt } = guess;
+  const digits = type.digits ? readDigits(photo, search, found.map, type.digits, examples) : [];
+  const rolls = clear ? digits : digits.map((d) => ({ ...d, sure: d.sure && d.score >= PLAIN }));
   const decimals = dialDigits(found.at);
   const result = combine(rolls, decimals, known);
   const [left, top, right, bottom] = type.view;
@@ -543,9 +578,9 @@ function read(photo, type, known = null, examples = []) {
   const place = (x, y) => ({ x: (x - left) / (right - left), y: (y - top) / (bottom - top) });
   const marks = [
     ...result.digits.map((d, i) => ({ kind: "digit", digit: d.digit, sure: d.sure, read: rolls[i].digit, shape: rolls[i].shape, example: rolls[i].example, likeness: rolls[i].likeness, ...place(rolls[i].x, rolls[i].y), w: type.digits.height * 0.6 / (right - left), h: type.digits.height * 1.12 / (bottom - top) })),
-    ...type.dials.map((d, i) => ({ kind: "dial", digit: decimals[i], sure: true, ...place(d.x, d.y), w: 2 / (right - left), h: 2 / (bottom - top) }))
+    ...type.dials.map((d, i) => ({ kind: "dial", digit: decimals[i], sure: !doubt.includes(i), ...place(d.x, d.y), w: 2 / (right - left), h: 2 / (bottom - top) }))
   ];
-  return { ok: true, value: result.value, picture, marks, unsure: result.digits.some((d) => !d.sure), filled: result.filled };
+  return { ok: true, value: result.value, picture, marks, unsure: marks.some((m) => !m.sure), filled: result.filled };
 }
 export {
   learn,

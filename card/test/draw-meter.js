@@ -1,11 +1,11 @@
 // Draws an invented water meter from its description (src/meter/types/*.json),
 // so the reader can be tested and shown without photos of real meters. Loaded
 // into the page by meter.mjs.
-//   drawMeter(type, reading, { width, height, scale, angle, squeeze, blur, font, dark, cover })
+//   drawMeter(type, reading, { width, height, scale, angle, squeeze, blur, font, dark, cover, play })
 // scale: pixels per dial radius, angle in degrees, squeeze: tilt (1 = none),
-// cover: hides the dial with this index
+// cover: hides the dial with this index, play: digits each pointer is off
 window.drawMeter = (type, reading, options = {}) => {
-  const o = { width: 1200, height: 1600, scale: 62, angle: 0, squeeze: 1, blur: 0, font: "Liberation Sans, Arial", dark: 0, cover: null, ...options };
+  const o = { width: 1200, height: 1600, scale: 62, angle: 0, squeeze: 1, blur: 0, font: "Liberation Sans, Arial", dark: 0, cover: null, play: [0, 0, 0, 0], ...options };
   const canvas = document.createElement("canvas");
   canvas.width = o.width;
   canvas.height = o.height;
@@ -80,7 +80,7 @@ window.drawMeter = (type, reading, options = {}) => {
   // Dials: pointer first, the digits are printed on the glass above it
   type.dials.forEach((dial, i) => {
     circle(dial.x, dial.y, 1.12, "#e9ebec");
-    const turn = ((reading / dial.factor / 10) % 1) * 2 * Math.PI;
+    const turn = ((reading / dial.factor / 10 + o.play[i] / 10) % 1) * 2 * Math.PI;
     c.save();
     c.translate(dial.x, dial.y);
     c.rotate(turn);
