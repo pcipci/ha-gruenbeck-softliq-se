@@ -489,9 +489,13 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         stored = await self._refills_store.async_load() or {}
         log = stored.get("log")
         if isinstance(log, list):
-            self.salt_refill_log = [
-                e for e in log if isinstance(e, dict) and _parse_time(e.get("time"))
-            ]
+            # Versions 0.4.0 to 0.8.0 could store a detected refill many times
+            by_time: dict[str, dict[str, Any]] = {}
+            for entry in log:
+                if isinstance(entry, dict) and _parse_time(entry.get("time")):
+                    if entry["time"] not in by_time or "kg" in entry:
+                        by_time[entry["time"]] = entry
+            self.salt_refill_log = list(by_time.values())
         else:
             self.restore_salt_refills(stored.get("refills"))
 

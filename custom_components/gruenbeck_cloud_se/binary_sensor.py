@@ -98,9 +98,10 @@ class GruenbeckSaltWarningBinarySensor(
         on = self.is_on
         if on is None:
             return
-        if self._was_on and not on:
+        # Set first: recording updates all entities, this one included
+        was_on, self._was_on = self._was_on, on
+        if was_on and not on:
             self.coordinator.record_salt_refill()
-        self._was_on = on
 
     @callback
     def _handle_coordinator_update(self) -> None:

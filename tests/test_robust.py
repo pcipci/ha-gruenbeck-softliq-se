@@ -57,3 +57,22 @@ async def test_settings_do_not_show_the_password(hass, setup_integration):
     assert result["type"] == "create_entry"
     assert entry.data["password"] == "pass"
     assert entry.options["scan_interval"] == 15
+
+
+async def test_refill_is_recorded_once(hass, hass_storage, setup_integration, cloud_data):
+    """Recording updates the entities, which must not record it again."""
+    key = f"{DOMAIN}_{DEVICE_ID}_salt_refills"
+    twice = {"time": "2026-11-01T10:00+01:00", "detected": True}
+    hass_storage[key] = {
+        "version": 1, "key": key,
+        "data": {"log": [twice, dict(twice), {**twice, "kg": 25}, dict(twice)]},
+    }
+    cloud_data["update"]["msaltrange"] = False
+    entry = await setup_integration()
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+    # What earlier versions stored several times is cleaned up
+    assert coordinator.salt_refill_log == [{**twice, "kg": 25}]
+    cloud_data["update"]["msaltrange"] = True
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert len(coordinator.salt_refill_log) == 2

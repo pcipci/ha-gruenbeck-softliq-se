@@ -1,0 +1,5760 @@
+{
+ "SD": {
+  "binary_sensor.sd_plant_device_error": {
+   "attributes": {
+    "description": "On if the device reports an error. While an error is pending, the device stops sending new data.",
+    "device_class": "problem",
+    "friendly_name": ".SD Plant Device error",
+    "last_error": "OK"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "has_error",
+   "unique_id": "softliQ.SE/TEST_has_error"
+  },
+  "binary_sensor.sd_plant_no_data_change": {
+   "attributes": {
+    "description": "On if polls succeed but no device value has changed for 24 hours. Either no water was used (e.g. everyone away) or the cloud stopped delivering data (error on the device display, cloud rate limiting).",
+    "friendly_name": ".SD Plant No data change",
+    "since": "2026-11-05 12:40:00+00:00"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "no_data_change",
+   "unique_id": "softliQ.SE/TEST_no_data_change"
+  },
+  "binary_sensor.sd_plant_regeneration_running": {
+   "attributes": {
+    "description": "On while a regeneration is running. Only as accurate as the polling interval.",
+    "device_class": "running",
+    "friendly_name": ".SD Plant Regeneration running"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "on",
+    "on",
+    "off",
+    "unknown",
+    "off",
+    "off"
+   ],
+   "translation_key": "regeneration_running",
+   "unique_id": "softliQ.SE/TEST_regeneration_running"
+  },
+  "binary_sensor.sd_plant_salt_warning": {
+   "attributes": {
+    "description": "On if the salt supply needs attention.",
+    "device_class": "problem",
+    "friendly_name": ".SD Plant Salt warning",
+    "refills": [
+     "2026-11-05T13:40+01:00"
+    ]
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "unknown",
+    "on",
+    "off"
+   ],
+   "translation_key": "salt_warning",
+   "unique_id": "softliQ.SE/TEST_salt_warning"
+  },
+  "button.sd_maintenance_inspection_done": {
+   "attributes": {
+    "description": "Sets the date of the last inspection to today.",
+    "friendly_name": ".SD Maintenance Inspection done",
+    "icon": "mdi:wrench-check"
+   },
+   "category": null,
+   "device": [
+    ".SD Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "inspection_done",
+   "unique_id": "softliQ.SE/TEST_inspection_done"
+  },
+  "button.sd_maintenance_maintenance_done": {
+   "attributes": {
+    "description": "Sets the date of the last maintenance to today.",
+    "friendly_name": ".SD Maintenance Maintenance done",
+    "icon": "mdi:wrench-check"
+   },
+   "category": null,
+   "device": [
+    ".SD Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "maintenance_done",
+   "unique_id": "softliQ.SE/TEST_maintenance_done"
+  },
+  "button.sd_plant_fetch_settings_now": {
+   "attributes": {
+    "description": "Reads device info and settings from the cloud now. Does not wake the device, so it does not count against the rate limit.",
+    "friendly_name": ".SD Plant Fetch settings now",
+    "icon": "mdi:cloud-refresh"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "refresh_settings",
+   "unique_id": "softliQ.SE/TEST_refresh_settings"
+  },
+  "date.sd_maintenance_last_inspection": {
+   "attributes": {
+    "description": "Date of the last inspection. Stored in Home Assistant. Defaults to the start-up date; can be set freely.",
+    "friendly_name": ".SD Maintenance Last inspection"
+   },
+   "category": "config",
+   "device": [
+    ".SD Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15"
+   ],
+   "translation_key": "last_inspection",
+   "unique_id": "softliQ.SE/TEST_last_inspection"
+  },
+  "date.sd_maintenance_last_maintenance": {
+   "attributes": {
+    "description": "Date of the last maintenance. Stored in Home Assistant because the cloud does not know it. Defaults to the start-up date; can be set freely, also retroactively.",
+    "friendly_name": ".SD Maintenance Last maintenance"
+   },
+   "category": "config",
+   "device": [
+    ".SD Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15"
+   ],
+   "translation_key": "last_maintenance",
+   "unique_id": "softliQ.SE/TEST_last_maintenance"
+  },
+  "number.sd_consumption_adjust_water_meter": {
+   "attributes": {
+    "description": "Enter the reading of your real water meter in m³ to adjust the water meter sensor. After an exchange of the meter enter the new reading. Shows the current reading of the sensor.",
+    "friendly_name": ".SD Consumption Adjust water meter",
+    "icon": "mdi:counter",
+    "max": 99999999,
+    "min": 0,
+    "mode": "box",
+    "step": 0.001,
+    "unit_of_measurement": "m³"
+   },
+   "category": "config",
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "water_meter_adjust",
+   "unique_id": "softliQ.SE/TEST_water_meter_adjust"
+  },
+  "number.sd_settings_led_ring_brightness": {
+   "attributes": {
+    "description": "Brightness of the illuminated ring on the device. Changes take a moment to reach the device.",
+    "friendly_name": ".SD Settings LED ring brightness",
+    "icon": "mdi:led-on",
+    "max": 100,
+    "min": 0,
+    "mode": "slider",
+    "step": 10,
+    "unit_of_measurement": "%"
+   },
+   "category": "config",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100"
+   ],
+   "translation_key": "led_brightness",
+   "unique_id": "softliQ.SE/TEST_led_brightness"
+  },
+  "sensor.sd_consumption_average_flow_rate_last_interval": {
+   "attributes": {
+    "consumed_liters": 0.0,
+    "description": "Average soft water flow between the last two polls. Shows an average, not peaks.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": ".SD Consumption Average flow rate (last interval)",
+    "state_class": "measurement",
+    "unit_of_measurement": "L/min"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "5.05",
+    "2.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "10.0",
+    "0.0"
+   ],
+   "translation_key": "average_flow_rate",
+   "unique_id": "softliQ.SE/TEST_average_flow_rate"
+  },
+  "sensor.sd_consumption_calculated_water_consumption": {
+   "attributes": {
+    "description": "Running total of soft water, calculated from the decreasing remaining capacity. Suitable for the energy dashboard. Does not include blended raw water.",
+    "device_class": "water",
+    "friendly_name": ".SD Consumption Calculated water consumption",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.0",
+    "0.0",
+    "20.0",
+    "20.0",
+    "20.0",
+    "20.0",
+    "20.0",
+    "120.0",
+    "120.0"
+   ],
+   "translation_key": "calculated_water_consumption",
+   "unique_id": "softliQ.SE/TEST_calculated_water_consumption"
+  },
+  "sensor.sd_consumption_lime_retained_total": {
+   "attributes": {
+    "description": "Running total of the lime the softener kept out of the water, adds up the daily cloud values (completed days only, so it counts a day late).",
+    "device_class": "weight",
+    "friendly_name": ".SD Consumption Lime retained total",
+    "last_day": "2026-01-31",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "kg"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611"
+   ],
+   "translation_key": "lime_total",
+   "unique_id": "softliQ.SE/TEST_lime_total"
+  },
+  "sensor.sd_consumption_make_up_water": {
+   "attributes": {
+    "description": "Water the device used to refill the brine tank, in liters (\"make-up volume\" in the app).",
+    "device_class": "water",
+    "friendly_name": ".SD Consumption Make-up water",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2"
+   ],
+   "translation_key": "mcountwatertank",
+   "unique_id": "softliQ.SE/TEST_mcountwatertank"
+  },
+  "sensor.sd_consumption_salt_counter_of_the_unit_whole_kg": {
+   "attributes": {
+    "description": "Salt counter of the unit itself. It only counts whole kilograms, so it jumps in steps and can stay at 0 for a long time. For exact values use \"Salt usage total\".",
+    "device_class": "weight",
+    "friendly_name": ".SD Consumption Salt counter of the unit (whole kg)",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "kg"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0"
+   ],
+   "translation_key": "msaltusage",
+   "unique_id": "softliQ.SE/TEST_msaltusage"
+  },
+  "sensor.sd_consumption_salt_usage_total": {
+   "attributes": {
+    "description": "Running total of salt, adds up the daily cloud values (completed days only, so it counts a day late). Suitable for statistics and the energy dashboard.",
+    "device_class": "weight",
+    "friendly_name": ".SD Consumption Salt usage total",
+    "last_day": "2026-01-31",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "kg"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66"
+   ],
+   "translation_key": "salt_total",
+   "unique_id": "softliQ.SE/TEST_salt_total"
+  },
+  "sensor.sd_consumption_soft_water_meter_2": {
+   "attributes": {
+    "description": "Second soft water meter of the device in whole m³.",
+    "device_class": "water",
+    "friendly_name": ".SD Consumption Soft water meter 2",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "7",
+    "7",
+    "7",
+    "7",
+    "7",
+    "7",
+    "7",
+    "7",
+    "7"
+   ],
+   "translation_key": "mcountwater2",
+   "unique_id": "softliQ.SE/TEST_mcountwater2"
+  },
+  "sensor.sd_consumption_water_meter": {
+   "attributes": {
+    "description": "Reading of the real water meter: the calculated water consumption plus the difference from the last adjustment. Unknown until adjusted once. Not a statistics sensor, a jump after an adjustment or a meter exchange does not count as consumption. Adjust it with the entity Adjust water meter.",
+    "device_class": "water",
+    "friendly_name": ".SD Consumption Water meter",
+    "icon": "mdi:counter",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "water_meter",
+   "unique_id": "softliQ.SE/TEST_water_meter"
+  },
+  "sensor.sd_consumption_water_usage_total": {
+   "attributes": {
+    "description": "Running total of water, adds up the daily cloud values (completed days only, so it counts a day late). A cross-check for the calculated water consumption.",
+    "device_class": "water",
+    "friendly_name": ".SD Consumption Water usage total",
+    "last_day": "2026-01-31",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390"
+   ],
+   "translation_key": "water_total",
+   "unique_id": "softliQ.SE/TEST_water_total"
+  },
+  "sensor.sd_consumption_water_volume_0_degdh": {
+   "attributes": {
+    "description": "Soft water meter of the device in whole m³ (\"water volume 0 °dH\" in the app).",
+    "device_class": "water",
+    "friendly_name": ".SD Consumption Water volume 0 °dH",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    ".SD Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3"
+   ],
+   "translation_key": "mcountwater1",
+   "unique_id": "softliQ.SE/TEST_mcountwater1"
+  },
+  "sensor.sd_daily_values_cloud_lime_retained_yesterday": {
+   "attributes": {
+    "daily": {
+     "2026-01-25": 66,
+     "2026-01-26": 92,
+     "2026-01-27": 79,
+     "2026-01-28": 114,
+     "2026-01-29": 77,
+     "2026-01-30": 86,
+     "2026-01-31": 97
+    },
+    "description": "Lime the softener removed from the water yesterday, according to the cloud.",
+    "device_class": "weight",
+    "friendly_name": ".SD Daily values (cloud) Lime retained yesterday",
+    "unit_of_measurement": "g"
+   },
+   "category": null,
+   "device": [
+    ".SD Daily values (cloud)",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_daily"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "lime_retained_yesterday",
+   "unique_id": "softliQ.SE/TEST_lime_retained_yesterday"
+  },
+  "sensor.sd_daily_values_cloud_salt_usage_yesterday": {
+   "attributes": {
+    "daily": {
+     "2026-01-25": 0,
+     "2026-01-26": 180,
+     "2026-01-27": 0,
+     "2026-01-28": 150,
+     "2026-01-29": 160,
+     "2026-01-30": 0,
+     "2026-01-31": 170
+    },
+    "description": "Salt used yesterday according to the cloud. 0 on days without regeneration.",
+    "device_class": "weight",
+    "friendly_name": ".SD Daily values (cloud) Salt usage yesterday",
+    "unit_of_measurement": "g"
+   },
+   "category": null,
+   "device": [
+    ".SD Daily values (cloud)",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_daily"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "salt_yesterday",
+   "unique_id": "softliQ.SE/TEST_salt_yesterday"
+  },
+  "sensor.sd_daily_values_cloud_water_usage_yesterday": {
+   "attributes": {
+    "daily": {
+     "2026-01-25": 150,
+     "2026-01-26": 210,
+     "2026-01-27": 180,
+     "2026-01-28": 260,
+     "2026-01-29": 175,
+     "2026-01-30": 195,
+     "2026-01-31": 220
+    },
+    "description": "Water usage of yesterday according to the cloud. The cloud only provides completed days; the attribute lists the last days.",
+    "device_class": "water",
+    "friendly_name": ".SD Daily values (cloud) Water usage yesterday",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    ".SD Daily values (cloud)",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_daily"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "water_yesterday",
+   "unique_id": "softliQ.SE/TEST_water_yesterday"
+  },
+  "sensor.sd_maintenance_days_until_inspection": {
+   "attributes": {
+    "description": "Days until the next inspection. Negative when overdue.",
+    "device_class": "duration",
+    "friendly_name": ".SD Maintenance Days until inspection",
+    "icon": "mdi:calendar-clock",
+    "unit_of_measurement": "d"
+   },
+   "category": null,
+   "device": [
+    ".SD Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114"
+   ],
+   "translation_key": "inspection_days_remaining",
+   "unique_id": "softliQ.SE/TEST_inspection_days_remaining"
+  },
+  "sensor.sd_maintenance_days_until_maintenance": {
+   "attributes": {
+    "description": "Days until the next maintenance. Negative when overdue.",
+    "device_class": "duration",
+    "friendly_name": ".SD Maintenance Days until maintenance",
+    "icon": "mdi:calendar-clock",
+    "unit_of_measurement": "d"
+   },
+   "category": null,
+   "device": [
+    ".SD Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71"
+   ],
+   "translation_key": "maintenance_days_remaining",
+   "unique_id": "softliQ.SE/TEST_maintenance_days_remaining"
+  },
+  "sensor.sd_maintenance_maintenance_interval": {
+   "attributes": {
+    "description": "Configured interval between two maintenances.",
+    "device_class": "duration",
+    "friendly_name": ".SD Maintenance Maintenance interval",
+    "unit_of_measurement": "d"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365"
+   ],
+   "translation_key": "maintenance_interval",
+   "unique_id": "softliQ.SE/TEST_maintenance_interval"
+  },
+  "sensor.sd_maintenance_next_inspection": {
+   "attributes": {
+    "description": "Last inspection plus the inspection interval configured in the device.",
+    "device_class": "date",
+    "friendly_name": ".SD Maintenance Next inspection"
+   },
+   "category": null,
+   "device": [
+    ".SD Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14"
+   ],
+   "translation_key": "next_inspection",
+   "unique_id": "softliQ.SE/TEST_next_inspection"
+  },
+  "sensor.sd_maintenance_next_maintenance": {
+   "attributes": {
+    "description": "Last maintenance plus the maintenance interval configured in the device.",
+    "device_class": "date",
+    "friendly_name": ".SD Maintenance Next maintenance"
+   },
+   "category": null,
+   "device": [
+    ".SD Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15"
+   ],
+   "translation_key": "next_maintenance",
+   "unique_id": "softliQ.SE/TEST_next_maintenance"
+  },
+  "sensor.sd_plant_adsorber_exhausted": {
+   "attributes": {
+    "description": "How far the adsorber is exhausted.",
+    "friendly_name": ".SD Plant Adsorber exhausted",
+    "state_class": "measurement",
+    "unit_of_measurement": "%"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "80",
+    "80",
+    "80",
+    "80",
+    "80",
+    "80",
+    "80",
+    "80",
+    "80"
+   ],
+   "translation_key": "mlifeadsorb",
+   "unique_id": "softliQ.SE/TEST_mlifeadsorb"
+  },
+  "sensor.sd_plant_blended_flow": {
+   "attributes": null,
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": "integration",
+   "states": [],
+   "translation_key": "mflowblend",
+   "unique_id": "softliQ.SE/TEST_mflowblend"
+  },
+  "sensor.sd_plant_changed_settings": {
+   "attributes": {
+    "changes": [],
+    "description": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new). Settings are read hourly or with the button \"Fetch settings now\".",
+    "device_class": "timestamp",
+    "friendly_name": ".SD Plant Changed settings"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "setting_changes",
+   "unique_id": "softliQ.SE/TEST_setting_changes"
+  },
+  "sensor.sd_plant_chlorine_cell_current": {
+   "attributes": {
+    "description": "Current of the chlorine cell that disinfects the resin during regeneration. Only non-zero while it is active.",
+    "device_class": "current",
+    "friendly_name": ".SD Plant Chlorine cell current",
+    "state_class": "measurement",
+    "unit_of_measurement": "mA"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12"
+   ],
+   "translation_key": "mcurrent",
+   "unique_id": "softliQ.SE/TEST_mcurrent"
+  },
+  "sensor.sd_plant_data_last_changed": {
+   "attributes": {
+    "description": "When the device data last changed. If it stays the same for hours while water is used, the cloud data is frozen (device error or rate limiting).",
+    "device_class": "timestamp",
+    "friendly_name": ".SD Plant Data last changed"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-11-05T11:20:00+00:00",
+    "2026-11-05T11:30:00+00:00",
+    "2026-11-05T11:40:00+00:00",
+    "2026-11-05T11:50:00+00:00",
+    "2026-11-05T12:00:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:20:00+00:00",
+    "2026-11-05T12:30:00+00:00",
+    "2026-11-05T12:40:00+00:00"
+   ],
+   "translation_key": "data_last_changed",
+   "unique_id": "softliQ.SE/TEST_data_last_changed"
+  },
+  "sensor.sd_plant_flow_exchanger_2": {
+   "attributes": null,
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": "integration",
+   "states": [],
+   "translation_key": "mflow2",
+   "unique_id": "softliQ.SE/TEST_mflow2"
+  },
+  "sensor.sd_plant_flow_rate": {
+   "attributes": {
+    "description": "Current soft water flow. Only up to date in live mode or while a poll happens during water usage.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": ".SD Plant Flow rate",
+    "state_class": "measurement",
+    "unit_of_measurement": "L/min"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0"
+   ],
+   "translation_key": "mflow1",
+   "unique_id": "softliQ.SE/TEST_mflow1"
+  },
+  "sensor.sd_plant_last_error": {
+   "attributes": {
+    "description": "Newest unresolved error message from the cloud, 'OK' if there is none. All errors are listed in the attribute.",
+    "errors": [],
+    "friendly_name": ".SD Plant Last error"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK"
+   ],
+   "translation_key": "last_error",
+   "unique_id": "softliQ.SE/TEST_last_error"
+  },
+  "sensor.sd_plant_last_poll": {
+   "attributes": {
+    "description": "Time of the last successful poll of the live data, normally every polling interval (10 minutes by default). Unlike \"Data last changed\", it also moves when no value has changed.",
+    "device_class": "timestamp",
+    "friendly_name": ".SD Plant Last poll"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-11-05T11:20:00+00:00",
+    "2026-11-05T11:30:00+00:00",
+    "2026-11-05T11:40:00+00:00",
+    "2026-11-05T11:50:00+00:00",
+    "2026-11-05T12:00:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:20:00+00:00",
+    "2026-11-05T12:30:00+00:00",
+    "2026-11-05T12:40:00+00:00"
+   ],
+   "translation_key": "last_poll",
+   "unique_id": "softliQ.SE/TEST_last_poll"
+  },
+  "sensor.sd_plant_last_regeneration": {
+   "attributes": {
+    "description": "Time of day when the last regeneration ended.",
+    "friendly_name": ".SD Plant Last regeneration"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "02:10",
+    "02:10",
+    "02:10",
+    "02:10",
+    "02:10",
+    "02:10",
+    "02:10",
+    "02:10",
+    "02:10"
+   ],
+   "translation_key": "mendreg1",
+   "unique_id": "softliQ.SE/TEST_mendreg1"
+  },
+  "sensor.sd_plant_last_regeneration_2": {
+   "attributes": {
+    "description": "Time of day when the last regeneration of the second exchanger ended.",
+    "friendly_name": ".SD Plant Last regeneration 2"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "03:10",
+    "03:10",
+    "03:10",
+    "03:10",
+    "03:10",
+    "03:10",
+    "03:10",
+    "03:10",
+    "03:10"
+   ],
+   "translation_key": "mendreg2",
+   "unique_id": "softliQ.SE/TEST_mendreg2"
+  },
+  "sensor.sd_plant_last_regeneration_3": {
+   "attributes": {
+    "description": "When the last regeneration was detected (the regeneration counter increased). Accurate to the polling interval; unknown until the first regeneration after installing this version. The history attribute lists the last 20 regenerations with the remaining capacity before them.",
+    "device_class": "timestamp",
+    "friendly_name": ".SD Plant Last regeneration",
+    "history": [
+     {
+      "capacity_liters": 249.5,
+      "capacity_percent": 79,
+      "steps": [
+       {
+        "phase": "salting",
+        "time": "2026-11-05T12:50+01:00"
+       },
+       {
+        "phase": "backwashing",
+        "time": "2026-11-05T13:00+01:00"
+       }
+      ],
+      "time": "2026-11-05T13:10+01:00"
+     }
+    ],
+    "regeneration_count": 13
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:10:00+00:00"
+   ],
+   "translation_key": "last_regeneration",
+   "unique_id": "softliQ.SE/TEST_last_regeneration"
+  },
+  "sensor.sd_plant_next_regeneration_window": {
+   "attributes": {
+    "description": "Next of the configured regeneration times. In IQ mode the device decides itself whether it regenerates then, depending on the remaining capacity.",
+    "device_class": "timestamp",
+    "friendly_name": ".SD Plant Next regeneration window"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00"
+   ],
+   "translation_key": "next_regeneration_window",
+   "unique_id": "softliQ.SE/TEST_next_regeneration_window"
+  },
+  "sensor.sd_plant_next_service_in": {
+   "attributes": {
+    "description": "Days until the next maintenance is due.",
+    "device_class": "duration",
+    "friendly_name": ".SD Plant Next service in",
+    "unit_of_measurement": "d"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "30",
+    "30",
+    "30",
+    "30",
+    "30",
+    "30",
+    "30",
+    "30",
+    "30"
+   ],
+   "translation_key": "mmaint",
+   "unique_id": "softliQ.SE/TEST_mmaint"
+  },
+  "sensor.sd_plant_peak_flow_rate": {
+   "attributes": {
+    "description": "Highest flow rate the device has measured.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": ".SD Plant Peak flow rate",
+    "state_class": "measurement",
+    "unit_of_measurement": "L/min"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "33.5",
+    "33.5",
+    "33.5",
+    "33.5",
+    "33.5",
+    "33.5",
+    "33.5",
+    "33.5",
+    "33.5"
+   ],
+   "translation_key": "mflowmax",
+   "unique_id": "softliQ.SE/TEST_mflowmax"
+  },
+  "sensor.sd_plant_regeneration_count": {
+   "attributes": {
+    "description": "Number of regenerations since start-up.",
+    "friendly_name": ".SD Plant Regeneration count",
+    "state_class": "total_increasing"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "13",
+    "13",
+    "13",
+    "13"
+   ],
+   "translation_key": "mcountreg",
+   "unique_id": "softliQ.SE/TEST_mcountreg"
+  },
+  "sensor.sd_plant_regeneration_phase": {
+   "attributes": {
+    "description": "Current regeneration phase in plain text. The mapping comes from other Grünbeck models; unknown values show as 'Other' with the raw value as attribute.",
+    "device_class": "enum",
+    "friendly_name": ".SD Plant Regeneration phase",
+    "options": [
+     "inactive",
+     "fill_salt_tank",
+     "salting",
+     "displacement",
+     "backwashing",
+     "washing_out",
+     "other"
+    ],
+    "raw_value": 0
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "inactive",
+    "inactive",
+    "inactive",
+    "salting",
+    "backwashing",
+    "inactive",
+    "unknown",
+    "inactive",
+    "inactive"
+   ],
+   "translation_key": "regeneration_phase",
+   "unique_id": "softliQ.SE/TEST_regeneration_phase"
+  },
+  "sensor.sd_plant_regeneration_progress": {
+   "attributes": null,
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": "integration",
+   "states": [],
+   "translation_key": "mregpercent1",
+   "unique_id": "softliQ.SE/TEST_mregpercent1"
+  },
+  "sensor.sd_plant_regeneration_status": {
+   "attributes": null,
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": "integration",
+   "states": [],
+   "translation_key": "mregstatus",
+   "unique_id": "softliQ.SE/TEST_mregstatus"
+  },
+  "sensor.sd_plant_regeneration_step_remaining": {
+   "attributes": null,
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": "integration",
+   "states": [],
+   "translation_key": "mremregstep",
+   "unique_id": "softliQ.SE/TEST_mremregstep"
+  },
+  "sensor.sd_plant_remaining_capacity": {
+   "attributes": {
+    "description": "Soft water the exchanger can still deliver until the next regeneration.",
+    "device_class": "volume",
+    "friendly_name": ".SD Plant Remaining capacity",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "300.0",
+    "249.5",
+    "249.5",
+    "0",
+    "0",
+    "1200.0",
+    "unknown",
+    "1100.0",
+    "1100.0"
+   ],
+   "translation_key": "mrescapa1",
+   "unique_id": "softliQ.SE/TEST_mrescapa1"
+  },
+  "sensor.sd_plant_remaining_capacity_exchanger_2": {
+   "attributes": {
+    "device_class": "volume",
+    "friendly_name": ".SD Plant Remaining capacity exchanger 2",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "380.0",
+    "380.0",
+    "360.0",
+    "360.0",
+    "360.0",
+    "360.0",
+    "360.0",
+    "360.0",
+    "360.0"
+   ],
+   "translation_key": "mrescapa2",
+   "unique_id": "softliQ.SE/TEST_mRescapa2"
+  },
+  "sensor.sd_plant_remaining_capacity_exchanger_2_percent": {
+   "attributes": {
+    "description": "Remaining capacity of the second exchanger in percent. Only on devices with two exchangers.",
+    "friendly_name": ".SD Plant Remaining capacity exchanger 2 percent",
+    "state_class": "measurement",
+    "unit_of_measurement": "%"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100"
+   ],
+   "translation_key": "mresidcap2",
+   "unique_id": "softliQ.SE/TEST_mresidcap2"
+  },
+  "sensor.sd_plant_remaining_capacity_percent": {
+   "attributes": {
+    "description": "Remaining capacity of the exchanger in percent. 100 % right after a regeneration.",
+    "friendly_name": ".SD Plant Remaining capacity percent",
+    "state_class": "measurement",
+    "unit_of_measurement": "%"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79"
+   ],
+   "translation_key": "mresidcap1",
+   "unique_id": "softliQ.SE/TEST_mresidcap1"
+  },
+  "sensor.sd_plant_soft_water_hardness_actual": {
+   "attributes": {
+    "description": "Measured hardness of the soft water.",
+    "friendly_name": ".SD Plant Soft water hardness actual",
+    "state_class": "measurement",
+    "unit_of_measurement": "°dH"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "4",
+    "4",
+    "4",
+    "4",
+    "4",
+    "4",
+    "4",
+    "4",
+    "4"
+   ],
+   "translation_key": "mhardsoftw",
+   "unique_id": "softliQ.SE/TEST_mhardsoftw"
+  },
+  "sensor.sd_plant_software_version": {
+   "attributes": {
+    "description": "Firmware version of the device control.",
+    "friendly_name": ".SD Plant Software version"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230"
+   ],
+   "translation_key": "software_version",
+   "unique_id": "softliQ.SE/TEST_software_version"
+  },
+  "sensor.sd_plant_start_up_date": {
+   "attributes": {
+    "description": "Date the device was put into operation.",
+    "device_class": "date",
+    "friendly_name": ".SD Plant Start-up date"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15"
+   ],
+   "translation_key": "startup",
+   "unique_id": "softliQ.SE/TEST_startup"
+  },
+  "sensor.sd_settings_nominal_flow_rate": {
+   "attributes": {
+    "description": "Nominal flow rate of the device.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": ".SD Settings Nominal flow rate",
+    "unit_of_measurement": "m³/h"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1"
+   ],
+   "translation_key": "nominal_flow",
+   "unique_id": "softliQ.SE/TEST_nominal_flow"
+  },
+  "sensor.sd_settings_raw_water_hardness": {
+   "attributes": {
+    "description": "Hardness of the incoming tap water as configured in the device.",
+    "friendly_name": ".SD Settings Raw water hardness",
+    "unit_of_measurement": "°dH"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0"
+   ],
+   "translation_key": "raw_water_hardness",
+   "unique_id": "softliQ.SE/TEST_raw_water_hardness"
+  },
+  "sensor.sd_settings_regeneration_capacity": {
+   "attributes": {
+    "description": "Nominal capacity of the device (m³ × °dH) the softener uses to plan regenerations.",
+    "device_class": "volume",
+    "friendly_name": ".SD Settings Regeneration capacity",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0"
+   ],
+   "translation_key": "mcapacity",
+   "unique_id": "softliQ.SE/TEST_mcapacity"
+  },
+  "sensor.sd_settings_regeneration_times": {
+   "attributes": {
+    "description": "Configured regeneration times. In IQ mode the device may choose other times.",
+    "friendly_name": ".SD Settings Regeneration times"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00"
+   ],
+   "translation_key": "regeneration_time",
+   "unique_id": "softliQ.SE/TEST_regeneration_time"
+  },
+  "sensor.sd_settings_soft_water_hardness_setpoint": {
+   "attributes": {
+    "description": "Target hardness after the softener. The device blends raw water to reach it.",
+    "friendly_name": ".SD Settings Soft water hardness setpoint",
+    "unit_of_measurement": "°dH"
+   },
+   "category": "diagnostic",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0"
+   ],
+   "translation_key": "soft_water_hardness",
+   "unique_id": "softliQ.SE/TEST_soft_water_hardness"
+  },
+  "switch.sd_plant_live_mode_5_min": {
+   "attributes": {
+    "description": "Polls every 30 seconds for 5 minutes, then switches off by itself. For a quick look at the current flow.",
+    "friendly_name": ".SD Plant Live mode (5 min)",
+    "icon": "mdi:timer-sand"
+   },
+   "category": null,
+   "device": [
+    ".SD Plant",
+    "softliQ.SD",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "live_mode",
+   "unique_id": "softliQ.SE/TEST_live_mode"
+  },
+  "switch.sd_settings_iq_mode": {
+   "attributes": {
+    "description": "iQ-Mode: the device decides itself when to regenerate, based on the learned water usage. Off = regeneration at the fixed times only.",
+    "friendly_name": ".SD Settings iQ-Mode",
+    "icon": "mdi:brain"
+   },
+   "category": "config",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "iq_mode",
+   "unique_id": "softliQ.SE/TEST_iq_mode"
+  },
+  "switch.sd_settings_led_ring_on_failure": {
+   "attributes": {
+    "description": "LED ring lights up on failures. Switching it off also switches off \"on message\" and \"on flow\".",
+    "friendly_name": ".SD Settings LED ring on failure",
+    "icon": "mdi:circle-outline",
+    "raw_value": 8
+   },
+   "category": "config",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "led_ring_failure",
+   "unique_id": "softliQ.SE/TEST_led_ring_failure"
+  },
+  "switch.sd_settings_led_ring_on_flow": {
+   "attributes": {
+    "description": "LED ring lights up while water flows. Also switches on \"on message\" and \"on failure\".",
+    "friendly_name": ".SD Settings LED ring on flow",
+    "icon": "mdi:circle-outline",
+    "raw_value": 8
+   },
+   "category": "config",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "led_ring_flow",
+   "unique_id": "softliQ.SE/TEST_led_ring_flow"
+  },
+  "switch.sd_settings_led_ring_on_message": {
+   "attributes": {
+    "description": "LED ring lights up on messages. The device stores this together with \"on failure\", so that is switched on as well.",
+    "friendly_name": ".SD Settings LED ring on message",
+    "icon": "mdi:circle-outline",
+    "raw_value": 8
+   },
+   "category": "config",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "led_ring_message",
+   "unique_id": "softliQ.SE/TEST_led_ring_message"
+  },
+  "switch.sd_settings_led_ring_permanently_on": {
+   "attributes": {
+    "description": "LED ring lights up permanently. Switches the other LED ring options off, as in the app.",
+    "friendly_name": ".SD Settings LED ring permanently on",
+    "icon": "mdi:circle-outline",
+    "raw_value": 8
+   },
+   "category": "config",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "led_ring_permanent",
+   "unique_id": "softliQ.SE/TEST_led_ring_permanent"
+  },
+  "switch.sd_settings_signal_on_failure": {
+   "attributes": {
+    "description": "Acoustic signal of the device on errors (\"signal on failure\" in the app). Changes take effect once the device has picked them up.",
+    "friendly_name": ".SD Settings Signal on failure",
+    "icon": "mdi:bell-alert"
+   },
+   "category": "config",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "buzzer",
+   "unique_id": "softliQ.SE/TEST_buzzer"
+  },
+  "switch.sd_settings_track_regeneration_live": {
+   "attributes": {
+    "description": "When a running regeneration is detected, polls every minute until it ends (max. 60 minutes), then returns to the normal interval.",
+    "friendly_name": ".SD Settings Track regeneration live",
+    "icon": "mdi:magnify-scan"
+   },
+   "category": "config",
+   "device": [
+    ".SD Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "track_regeneration",
+   "unique_id": "softliQ.SE/TEST_track_regeneration"
+  }
+ },
+ "SE18": {
+  "binary_sensor.se18_plant_device_error": {
+   "attributes": {
+    "description": "On if the device reports an error. While an error is pending, the device stops sending new data.",
+    "device_class": "problem",
+    "friendly_name": "SE18 Plant Device error",
+    "last_error": "OK"
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "has_error",
+   "unique_id": "softliQ.SE/TEST_has_error"
+  },
+  "binary_sensor.se18_plant_no_data_change": {
+   "attributes": {
+    "description": "On if polls succeed but no device value has changed for 24 hours. Either no water was used (e.g. everyone away) or the cloud stopped delivering data (error on the device display, cloud rate limiting).",
+    "friendly_name": "SE18 Plant No data change",
+    "since": "2026-11-05 12:40:00+00:00"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "no_data_change",
+   "unique_id": "softliQ.SE/TEST_no_data_change"
+  },
+  "binary_sensor.se18_plant_regeneration_running": {
+   "attributes": {
+    "description": "On while a regeneration is running. Only as accurate as the polling interval.",
+    "device_class": "running",
+    "friendly_name": "SE18 Plant Regeneration running"
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "on",
+    "on",
+    "off",
+    "unknown",
+    "off",
+    "off"
+   ],
+   "translation_key": "regeneration_running",
+   "unique_id": "softliQ.SE/TEST_regeneration_running"
+  },
+  "button.se18_maintenance_inspection_done": {
+   "attributes": {
+    "description": "Sets the date of the last inspection to today.",
+    "friendly_name": "SE18 Maintenance Inspection done",
+    "icon": "mdi:wrench-check"
+   },
+   "category": null,
+   "device": [
+    "SE18 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "inspection_done",
+   "unique_id": "softliQ.SE/TEST_inspection_done"
+  },
+  "button.se18_maintenance_maintenance_done": {
+   "attributes": {
+    "description": "Sets the date of the last maintenance to today.",
+    "friendly_name": "SE18 Maintenance Maintenance done",
+    "icon": "mdi:wrench-check"
+   },
+   "category": null,
+   "device": [
+    "SE18 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "maintenance_done",
+   "unique_id": "softliQ.SE/TEST_maintenance_done"
+  },
+  "button.se18_plant_fetch_settings_now": {
+   "attributes": {
+    "description": "Reads device info and settings from the cloud now. Does not wake the device, so it does not count against the rate limit.",
+    "friendly_name": "SE18 Plant Fetch settings now",
+    "icon": "mdi:cloud-refresh"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "refresh_settings",
+   "unique_id": "softliQ.SE/TEST_refresh_settings"
+  },
+  "date.se18_maintenance_last_inspection": {
+   "attributes": {
+    "description": "Date of the last inspection. Stored in Home Assistant. Defaults to the start-up date; can be set freely.",
+    "friendly_name": "SE18 Maintenance Last inspection"
+   },
+   "category": "config",
+   "device": [
+    "SE18 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15"
+   ],
+   "translation_key": "last_inspection",
+   "unique_id": "softliQ.SE/TEST_last_inspection"
+  },
+  "date.se18_maintenance_last_maintenance": {
+   "attributes": {
+    "description": "Date of the last maintenance. Stored in Home Assistant because the cloud does not know it. Defaults to the start-up date; can be set freely, also retroactively.",
+    "friendly_name": "SE18 Maintenance Last maintenance"
+   },
+   "category": "config",
+   "device": [
+    "SE18 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15"
+   ],
+   "translation_key": "last_maintenance",
+   "unique_id": "softliQ.SE/TEST_last_maintenance"
+  },
+  "number.se18_consumption_adjust_water_meter": {
+   "attributes": {
+    "description": "Enter the reading of your real water meter in m³ to adjust the water meter sensor. After an exchange of the meter enter the new reading. Shows the current reading of the sensor.",
+    "friendly_name": "SE18 Consumption Adjust water meter",
+    "icon": "mdi:counter",
+    "max": 99999999,
+    "min": 0,
+    "mode": "box",
+    "step": 0.001,
+    "unit_of_measurement": "m³"
+   },
+   "category": "config",
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "water_meter_adjust",
+   "unique_id": "softliQ.SE/TEST_water_meter_adjust"
+  },
+  "sensor.se18_consumption_average_flow_rate_last_interval": {
+   "attributes": {
+    "consumed_liters": 0.0,
+    "description": "Average soft water flow between the last two polls. Shows an average, not peaks.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": "SE18 Consumption Average flow rate (last interval)",
+    "state_class": "measurement",
+    "unit_of_measurement": "L/min"
+   },
+   "category": null,
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "5.05",
+    "2.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "10.0",
+    "0.0"
+   ],
+   "translation_key": "average_flow_rate",
+   "unique_id": "softliQ.SE/TEST_average_flow_rate"
+  },
+  "sensor.se18_consumption_calculated_water_consumption": {
+   "attributes": {
+    "description": "Running total of soft water, calculated from the decreasing remaining capacity. Suitable for the energy dashboard. Does not include blended raw water.",
+    "device_class": "water",
+    "friendly_name": "SE18 Consumption Calculated water consumption",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.0",
+    "0.0",
+    "20.0",
+    "20.0",
+    "20.0",
+    "20.0",
+    "20.0",
+    "120.0",
+    "120.0"
+   ],
+   "translation_key": "calculated_water_consumption",
+   "unique_id": "softliQ.SE/TEST_calculated_water_consumption"
+  },
+  "sensor.se18_consumption_lime_retained_total": {
+   "attributes": {
+    "description": "Running total of the lime the softener kept out of the water, adds up the daily cloud values (completed days only, so it counts a day late).",
+    "device_class": "weight",
+    "friendly_name": "SE18 Consumption Lime retained total",
+    "last_day": "2026-01-31",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "kg"
+   },
+   "category": null,
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611"
+   ],
+   "translation_key": "lime_total",
+   "unique_id": "softliQ.SE/TEST_lime_total"
+  },
+  "sensor.se18_consumption_make_up_water": {
+   "attributes": {
+    "description": "Water the device used to refill the brine tank, in liters (\"make-up volume\" in the app).",
+    "device_class": "water",
+    "friendly_name": "SE18 Consumption Make-up water",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2"
+   ],
+   "translation_key": "mcountwatertank",
+   "unique_id": "softliQ.SE/TEST_mcountwatertank"
+  },
+  "sensor.se18_consumption_salt_counter_of_the_unit_whole_kg": {
+   "attributes": {
+    "description": "Salt counter of the unit itself. It only counts whole kilograms, so it jumps in steps and can stay at 0 for a long time. For exact values use \"Salt usage total\".",
+    "device_class": "weight",
+    "friendly_name": "SE18 Consumption Salt counter of the unit (whole kg)",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "kg"
+   },
+   "category": null,
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0"
+   ],
+   "translation_key": "msaltusage",
+   "unique_id": "softliQ.SE/TEST_msaltusage"
+  },
+  "sensor.se18_consumption_salt_usage_total": {
+   "attributes": {
+    "description": "Running total of salt, adds up the daily cloud values (completed days only, so it counts a day late). Suitable for statistics and the energy dashboard.",
+    "device_class": "weight",
+    "friendly_name": "SE18 Consumption Salt usage total",
+    "last_day": "2026-01-31",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "kg"
+   },
+   "category": null,
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66"
+   ],
+   "translation_key": "salt_total",
+   "unique_id": "softliQ.SE/TEST_salt_total"
+  },
+  "sensor.se18_consumption_water_meter": {
+   "attributes": {
+    "description": "Reading of the real water meter: the calculated water consumption plus the difference from the last adjustment. Unknown until adjusted once. Not a statistics sensor, a jump after an adjustment or a meter exchange does not count as consumption. Adjust it with the entity Adjust water meter.",
+    "device_class": "water",
+    "friendly_name": "SE18 Consumption Water meter",
+    "icon": "mdi:counter",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "water_meter",
+   "unique_id": "softliQ.SE/TEST_water_meter"
+  },
+  "sensor.se18_consumption_water_usage_total": {
+   "attributes": {
+    "description": "Running total of water, adds up the daily cloud values (completed days only, so it counts a day late). A cross-check for the calculated water consumption.",
+    "device_class": "water",
+    "friendly_name": "SE18 Consumption Water usage total",
+    "last_day": "2026-01-31",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390"
+   ],
+   "translation_key": "water_total",
+   "unique_id": "softliQ.SE/TEST_water_total"
+  },
+  "sensor.se18_consumption_water_volume_0_degdh": {
+   "attributes": {
+    "description": "Soft water meter of the device in whole m³ (\"water volume 0 °dH\" in the app).",
+    "device_class": "water",
+    "friendly_name": "SE18 Consumption Water volume 0 °dH",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    "SE18 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3"
+   ],
+   "translation_key": "mcountwater1",
+   "unique_id": "softliQ.SE/TEST_mcountwater1"
+  },
+  "sensor.se18_daily_values_cloud_lime_retained_yesterday": {
+   "attributes": {
+    "daily": {
+     "2026-01-25": 66,
+     "2026-01-26": 92,
+     "2026-01-27": 79,
+     "2026-01-28": 114,
+     "2026-01-29": 77,
+     "2026-01-30": 86,
+     "2026-01-31": 97
+    },
+    "description": "Lime the softener removed from the water yesterday, according to the cloud.",
+    "device_class": "weight",
+    "friendly_name": "SE18 Daily values (cloud) Lime retained yesterday",
+    "unit_of_measurement": "g"
+   },
+   "category": null,
+   "device": [
+    "SE18 Daily values (cloud)",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_daily"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "lime_retained_yesterday",
+   "unique_id": "softliQ.SE/TEST_lime_retained_yesterday"
+  },
+  "sensor.se18_daily_values_cloud_salt_usage_yesterday": {
+   "attributes": {
+    "daily": {
+     "2026-01-25": 0,
+     "2026-01-26": 180,
+     "2026-01-27": 0,
+     "2026-01-28": 150,
+     "2026-01-29": 160,
+     "2026-01-30": 0,
+     "2026-01-31": 170
+    },
+    "description": "Salt used yesterday according to the cloud. 0 on days without regeneration.",
+    "device_class": "weight",
+    "friendly_name": "SE18 Daily values (cloud) Salt usage yesterday",
+    "unit_of_measurement": "g"
+   },
+   "category": null,
+   "device": [
+    "SE18 Daily values (cloud)",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_daily"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "salt_yesterday",
+   "unique_id": "softliQ.SE/TEST_salt_yesterday"
+  },
+  "sensor.se18_daily_values_cloud_water_usage_yesterday": {
+   "attributes": {
+    "daily": {
+     "2026-01-25": 150,
+     "2026-01-26": 210,
+     "2026-01-27": 180,
+     "2026-01-28": 260,
+     "2026-01-29": 175,
+     "2026-01-30": 195,
+     "2026-01-31": 220
+    },
+    "description": "Water usage of yesterday according to the cloud. The cloud only provides completed days; the attribute lists the last days.",
+    "device_class": "water",
+    "friendly_name": "SE18 Daily values (cloud) Water usage yesterday",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE18 Daily values (cloud)",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_daily"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "water_yesterday",
+   "unique_id": "softliQ.SE/TEST_water_yesterday"
+  },
+  "sensor.se18_maintenance_days_until_inspection": {
+   "attributes": {
+    "description": "Days until the next inspection. Negative when overdue.",
+    "device_class": "duration",
+    "friendly_name": "SE18 Maintenance Days until inspection",
+    "icon": "mdi:calendar-clock",
+    "unit_of_measurement": "d"
+   },
+   "category": null,
+   "device": [
+    "SE18 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114"
+   ],
+   "translation_key": "inspection_days_remaining",
+   "unique_id": "softliQ.SE/TEST_inspection_days_remaining"
+  },
+  "sensor.se18_maintenance_days_until_maintenance": {
+   "attributes": {
+    "description": "Days until the next maintenance. Negative when overdue.",
+    "device_class": "duration",
+    "friendly_name": "SE18 Maintenance Days until maintenance",
+    "icon": "mdi:calendar-clock",
+    "unit_of_measurement": "d"
+   },
+   "category": null,
+   "device": [
+    "SE18 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71"
+   ],
+   "translation_key": "maintenance_days_remaining",
+   "unique_id": "softliQ.SE/TEST_maintenance_days_remaining"
+  },
+  "sensor.se18_maintenance_maintenance_interval": {
+   "attributes": {
+    "description": "Configured interval between two maintenances.",
+    "device_class": "duration",
+    "friendly_name": "SE18 Maintenance Maintenance interval",
+    "unit_of_measurement": "d"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365"
+   ],
+   "translation_key": "maintenance_interval",
+   "unique_id": "softliQ.SE/TEST_maintenance_interval"
+  },
+  "sensor.se18_maintenance_next_inspection": {
+   "attributes": {
+    "description": "Last inspection plus the inspection interval configured in the device.",
+    "device_class": "date",
+    "friendly_name": "SE18 Maintenance Next inspection"
+   },
+   "category": null,
+   "device": [
+    "SE18 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14"
+   ],
+   "translation_key": "next_inspection",
+   "unique_id": "softliQ.SE/TEST_next_inspection"
+  },
+  "sensor.se18_maintenance_next_maintenance": {
+   "attributes": {
+    "description": "Last maintenance plus the maintenance interval configured in the device.",
+    "device_class": "date",
+    "friendly_name": "SE18 Maintenance Next maintenance"
+   },
+   "category": null,
+   "device": [
+    "SE18 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15"
+   ],
+   "translation_key": "next_maintenance",
+   "unique_id": "softliQ.SE/TEST_next_maintenance"
+  },
+  "sensor.se18_plant_changed_settings": {
+   "attributes": {
+    "changes": [],
+    "description": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new). Settings are read hourly or with the button \"Fetch settings now\".",
+    "device_class": "timestamp",
+    "friendly_name": "SE18 Plant Changed settings"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "setting_changes",
+   "unique_id": "softliQ.SE/TEST_setting_changes"
+  },
+  "sensor.se18_plant_data_last_changed": {
+   "attributes": {
+    "description": "When the device data last changed. If it stays the same for hours while water is used, the cloud data is frozen (device error or rate limiting).",
+    "device_class": "timestamp",
+    "friendly_name": "SE18 Plant Data last changed"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-11-05T11:20:00+00:00",
+    "2026-11-05T11:30:00+00:00",
+    "2026-11-05T11:40:00+00:00",
+    "2026-11-05T11:50:00+00:00",
+    "2026-11-05T12:00:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:20:00+00:00",
+    "2026-11-05T12:30:00+00:00",
+    "2026-11-05T12:40:00+00:00"
+   ],
+   "translation_key": "data_last_changed",
+   "unique_id": "softliQ.SE/TEST_data_last_changed"
+  },
+  "sensor.se18_plant_flow_rate": {
+   "attributes": {
+    "description": "Current soft water flow. Only up to date in live mode or while a poll happens during water usage.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": "SE18 Plant Flow rate",
+    "state_class": "measurement",
+    "unit_of_measurement": "L/min"
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0"
+   ],
+   "translation_key": "mflow1",
+   "unique_id": "softliQ.SE/TEST_mflow1"
+  },
+  "sensor.se18_plant_last_error": {
+   "attributes": {
+    "description": "Newest unresolved error message from the cloud, 'OK' if there is none. All errors are listed in the attribute.",
+    "errors": [],
+    "friendly_name": "SE18 Plant Last error"
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK"
+   ],
+   "translation_key": "last_error",
+   "unique_id": "softliQ.SE/TEST_last_error"
+  },
+  "sensor.se18_plant_last_poll": {
+   "attributes": {
+    "description": "Time of the last successful poll of the live data, normally every polling interval (10 minutes by default). Unlike \"Data last changed\", it also moves when no value has changed.",
+    "device_class": "timestamp",
+    "friendly_name": "SE18 Plant Last poll"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-11-05T11:20:00+00:00",
+    "2026-11-05T11:30:00+00:00",
+    "2026-11-05T11:40:00+00:00",
+    "2026-11-05T11:50:00+00:00",
+    "2026-11-05T12:00:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:20:00+00:00",
+    "2026-11-05T12:30:00+00:00",
+    "2026-11-05T12:40:00+00:00"
+   ],
+   "translation_key": "last_poll",
+   "unique_id": "softliQ.SE/TEST_last_poll"
+  },
+  "sensor.se18_plant_last_regeneration": {
+   "attributes": {
+    "description": "When the last regeneration was detected (the regeneration counter increased). Accurate to the polling interval; unknown until the first regeneration after installing this version. The history attribute lists the last 20 regenerations with the remaining capacity before them.",
+    "device_class": "timestamp",
+    "friendly_name": "SE18 Plant Last regeneration",
+    "history": [
+     {
+      "capacity_liters": 249.5,
+      "capacity_percent": 79,
+      "steps": [
+       {
+        "phase": "salting",
+        "time": "2026-11-05T12:50+01:00"
+       },
+       {
+        "phase": "backwashing",
+        "time": "2026-11-05T13:00+01:00"
+       }
+      ],
+      "time": "2026-11-05T13:10+01:00"
+     }
+    ],
+    "regeneration_count": 13
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:10:00+00:00"
+   ],
+   "translation_key": "last_regeneration",
+   "unique_id": "softliQ.SE/TEST_last_regeneration"
+  },
+  "sensor.se18_plant_next_regeneration_window": {
+   "attributes": {
+    "description": "Next of the configured regeneration times. In IQ mode the device decides itself whether it regenerates then, depending on the remaining capacity.",
+    "device_class": "timestamp",
+    "friendly_name": "SE18 Plant Next regeneration window"
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00"
+   ],
+   "translation_key": "next_regeneration_window",
+   "unique_id": "softliQ.SE/TEST_next_regeneration_window"
+  },
+  "sensor.se18_plant_regeneration_count": {
+   "attributes": {
+    "description": "Number of regenerations since start-up.",
+    "friendly_name": "SE18 Plant Regeneration count",
+    "state_class": "total_increasing"
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "13",
+    "13",
+    "13",
+    "13"
+   ],
+   "translation_key": "mcountreg",
+   "unique_id": "softliQ.SE/TEST_mcountreg"
+  },
+  "sensor.se18_plant_regeneration_phase": {
+   "attributes": {
+    "description": "Current regeneration phase in plain text. The mapping comes from other Grünbeck models; unknown values show as 'Other' with the raw value as attribute.",
+    "device_class": "enum",
+    "friendly_name": "SE18 Plant Regeneration phase",
+    "options": [
+     "inactive",
+     "fill_salt_tank",
+     "salting",
+     "displacement",
+     "backwashing",
+     "washing_out",
+     "other"
+    ],
+    "raw_value": 0
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "inactive",
+    "inactive",
+    "inactive",
+    "salting",
+    "backwashing",
+    "inactive",
+    "unknown",
+    "inactive",
+    "inactive"
+   ],
+   "translation_key": "regeneration_phase",
+   "unique_id": "softliQ.SE/TEST_regeneration_phase"
+  },
+  "sensor.se18_plant_regeneration_status": {
+   "attributes": null,
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": "integration",
+   "states": [],
+   "translation_key": "mregstatus",
+   "unique_id": "softliQ.SE/TEST_mregstatus"
+  },
+  "sensor.se18_plant_remaining_capacity": {
+   "attributes": {
+    "description": "Soft water the exchanger can still deliver until the next regeneration.",
+    "device_class": "volume",
+    "friendly_name": "SE18 Plant Remaining capacity",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "300.0",
+    "249.5",
+    "249.5",
+    "0",
+    "0",
+    "1200.0",
+    "unknown",
+    "1100.0",
+    "1100.0"
+   ],
+   "translation_key": "mrescapa1",
+   "unique_id": "softliQ.SE/TEST_mrescapa1"
+  },
+  "sensor.se18_plant_remaining_capacity_percent": {
+   "attributes": {
+    "description": "Remaining capacity of the exchanger in percent. 100 % right after a regeneration.",
+    "friendly_name": "SE18 Plant Remaining capacity percent",
+    "state_class": "measurement",
+    "unit_of_measurement": "%"
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79"
+   ],
+   "translation_key": "mresidcap1",
+   "unique_id": "softliQ.SE/TEST_mresidcap1"
+  },
+  "sensor.se18_plant_software_version": {
+   "attributes": {
+    "description": "Firmware version of the device control.",
+    "friendly_name": "SE18 Plant Software version"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230"
+   ],
+   "translation_key": "software_version",
+   "unique_id": "softliQ.SE/TEST_software_version"
+  },
+  "sensor.se18_plant_start_up_date": {
+   "attributes": {
+    "description": "Date the device was put into operation.",
+    "device_class": "date",
+    "friendly_name": "SE18 Plant Start-up date"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15"
+   ],
+   "translation_key": "startup",
+   "unique_id": "softliQ.SE/TEST_startup"
+  },
+  "sensor.se18_settings_nominal_flow_rate": {
+   "attributes": {
+    "description": "Nominal flow rate of the device.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": "SE18 Settings Nominal flow rate",
+    "unit_of_measurement": "m³/h"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1"
+   ],
+   "translation_key": "nominal_flow",
+   "unique_id": "softliQ.SE/TEST_nominal_flow"
+  },
+  "sensor.se18_settings_raw_water_hardness": {
+   "attributes": {
+    "description": "Hardness of the incoming tap water as configured in the device.",
+    "friendly_name": "SE18 Settings Raw water hardness",
+    "unit_of_measurement": "°dH"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0"
+   ],
+   "translation_key": "raw_water_hardness",
+   "unique_id": "softliQ.SE/TEST_raw_water_hardness"
+  },
+  "sensor.se18_settings_regeneration_capacity": {
+   "attributes": {
+    "description": "Nominal capacity of the device (m³ × °dH) the softener uses to plan regenerations.",
+    "device_class": "volume",
+    "friendly_name": "SE18 Settings Regeneration capacity",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    "SE18 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0"
+   ],
+   "translation_key": "mcapacity",
+   "unique_id": "softliQ.SE/TEST_mcapacity"
+  },
+  "sensor.se18_settings_regeneration_times": {
+   "attributes": {
+    "description": "Configured regeneration times. In IQ mode the device may choose other times.",
+    "friendly_name": "SE18 Settings Regeneration times"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00"
+   ],
+   "translation_key": "regeneration_time",
+   "unique_id": "softliQ.SE/TEST_regeneration_time"
+  },
+  "sensor.se18_settings_soft_water_hardness_setpoint": {
+   "attributes": {
+    "description": "Target hardness after the softener. The device blends raw water to reach it.",
+    "friendly_name": "SE18 Settings Soft water hardness setpoint",
+    "unit_of_measurement": "°dH"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE18 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0"
+   ],
+   "translation_key": "soft_water_hardness",
+   "unique_id": "softliQ.SE/TEST_soft_water_hardness"
+  },
+  "switch.se18_plant_live_mode_5_min": {
+   "attributes": {
+    "description": "Polls every 30 seconds for 5 minutes, then switches off by itself. For a quick look at the current flow.",
+    "friendly_name": "SE18 Plant Live mode (5 min)",
+    "icon": "mdi:timer-sand"
+   },
+   "category": null,
+   "device": [
+    "SE18 Plant",
+    "softliQ SE18",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "live_mode",
+   "unique_id": "softliQ.SE/TEST_live_mode"
+  },
+  "switch.se18_settings_iq_mode": {
+   "attributes": {
+    "description": "iQ-Mode: the device decides itself when to regenerate, based on the learned water usage. Off = regeneration at the fixed times only.",
+    "friendly_name": "SE18 Settings iQ-Mode",
+    "icon": "mdi:brain"
+   },
+   "category": "config",
+   "device": [
+    "SE18 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "iq_mode",
+   "unique_id": "softliQ.SE/TEST_iq_mode"
+  },
+  "switch.se18_settings_signal_on_failure": {
+   "attributes": {
+    "description": "Acoustic signal of the device on errors (\"signal on failure\" in the app). Changes take effect once the device has picked them up.",
+    "friendly_name": "SE18 Settings Signal on failure",
+    "icon": "mdi:bell-alert"
+   },
+   "category": "config",
+   "device": [
+    "SE18 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "buzzer",
+   "unique_id": "softliQ.SE/TEST_buzzer"
+  },
+  "switch.se18_settings_track_regeneration_live": {
+   "attributes": {
+    "description": "When a running regeneration is detected, polls every minute until it ends (max. 60 minutes), then returns to the normal interval.",
+    "friendly_name": "SE18 Settings Track regeneration live",
+    "icon": "mdi:magnify-scan"
+   },
+   "category": "config",
+   "device": [
+    "SE18 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "track_regeneration",
+   "unique_id": "softliQ.SE/TEST_track_regeneration"
+  }
+ },
+ "SE21": {
+  "binary_sensor.se21_plant_device_error": {
+   "attributes": {
+    "description": "On if the device reports an error. While an error is pending, the device stops sending new data.",
+    "device_class": "problem",
+    "friendly_name": "SE21 Plant Device error",
+    "last_error": "OK"
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "has_error",
+   "unique_id": "softliQ.SE/TEST_has_error"
+  },
+  "binary_sensor.se21_plant_no_data_change": {
+   "attributes": {
+    "description": "On if polls succeed but no device value has changed for 24 hours. Either no water was used (e.g. everyone away) or the cloud stopped delivering data (error on the device display, cloud rate limiting).",
+    "friendly_name": "SE21 Plant No data change",
+    "since": "2026-11-05 12:40:00+00:00"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "no_data_change",
+   "unique_id": "softliQ.SE/TEST_no_data_change"
+  },
+  "binary_sensor.se21_plant_regeneration_running": {
+   "attributes": {
+    "description": "On while a regeneration is running. Only as accurate as the polling interval.",
+    "device_class": "running",
+    "friendly_name": "SE21 Plant Regeneration running"
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "on",
+    "on",
+    "off",
+    "unknown",
+    "off",
+    "off"
+   ],
+   "translation_key": "regeneration_running",
+   "unique_id": "softliQ.SE/TEST_regeneration_running"
+  },
+  "binary_sensor.se21_plant_salt_warning": {
+   "attributes": {
+    "description": "On if the salt supply needs attention.",
+    "device_class": "problem",
+    "friendly_name": "SE21 Plant Salt warning",
+    "refills": [
+     "2026-11-05T13:40+01:00"
+    ]
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "unknown",
+    "on",
+    "off"
+   ],
+   "translation_key": "salt_warning",
+   "unique_id": "softliQ.SE/TEST_salt_warning"
+  },
+  "button.se21_maintenance_inspection_done": {
+   "attributes": {
+    "description": "Sets the date of the last inspection to today.",
+    "friendly_name": "SE21 Maintenance Inspection done",
+    "icon": "mdi:wrench-check"
+   },
+   "category": null,
+   "device": [
+    "SE21 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "inspection_done",
+   "unique_id": "softliQ.SE/TEST_inspection_done"
+  },
+  "button.se21_maintenance_maintenance_done": {
+   "attributes": {
+    "description": "Sets the date of the last maintenance to today.",
+    "friendly_name": "SE21 Maintenance Maintenance done",
+    "icon": "mdi:wrench-check"
+   },
+   "category": null,
+   "device": [
+    "SE21 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "maintenance_done",
+   "unique_id": "softliQ.SE/TEST_maintenance_done"
+  },
+  "button.se21_plant_fetch_settings_now": {
+   "attributes": {
+    "description": "Reads device info and settings from the cloud now. Does not wake the device, so it does not count against the rate limit.",
+    "friendly_name": "SE21 Plant Fetch settings now",
+    "icon": "mdi:cloud-refresh"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "refresh_settings",
+   "unique_id": "softliQ.SE/TEST_refresh_settings"
+  },
+  "date.se21_maintenance_last_inspection": {
+   "attributes": {
+    "description": "Date of the last inspection. Stored in Home Assistant. Defaults to the start-up date; can be set freely.",
+    "friendly_name": "SE21 Maintenance Last inspection"
+   },
+   "category": "config",
+   "device": [
+    "SE21 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15"
+   ],
+   "translation_key": "last_inspection",
+   "unique_id": "softliQ.SE/TEST_last_inspection"
+  },
+  "date.se21_maintenance_last_maintenance": {
+   "attributes": {
+    "description": "Date of the last maintenance. Stored in Home Assistant because the cloud does not know it. Defaults to the start-up date; can be set freely, also retroactively.",
+    "friendly_name": "SE21 Maintenance Last maintenance"
+   },
+   "category": "config",
+   "device": [
+    "SE21 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15"
+   ],
+   "translation_key": "last_maintenance",
+   "unique_id": "softliQ.SE/TEST_last_maintenance"
+  },
+  "number.se21_consumption_adjust_water_meter": {
+   "attributes": {
+    "description": "Enter the reading of your real water meter in m³ to adjust the water meter sensor. After an exchange of the meter enter the new reading. Shows the current reading of the sensor.",
+    "friendly_name": "SE21 Consumption Adjust water meter",
+    "icon": "mdi:counter",
+    "max": 99999999,
+    "min": 0,
+    "mode": "box",
+    "step": 0.001,
+    "unit_of_measurement": "m³"
+   },
+   "category": "config",
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "water_meter_adjust",
+   "unique_id": "softliQ.SE/TEST_water_meter_adjust"
+  },
+  "number.se21_settings_led_ring_brightness": {
+   "attributes": {
+    "description": "Brightness of the illuminated ring on the device. Changes take a moment to reach the device.",
+    "friendly_name": "SE21 Settings LED ring brightness",
+    "icon": "mdi:led-on",
+    "max": 100,
+    "min": 0,
+    "mode": "slider",
+    "step": 10,
+    "unit_of_measurement": "%"
+   },
+   "category": "config",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100",
+    "100"
+   ],
+   "translation_key": "led_brightness",
+   "unique_id": "softliQ.SE/TEST_led_brightness"
+  },
+  "sensor.se21_consumption_average_flow_rate_last_interval": {
+   "attributes": {
+    "consumed_liters": 0.0,
+    "description": "Average soft water flow between the last two polls. Shows an average, not peaks.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": "SE21 Consumption Average flow rate (last interval)",
+    "state_class": "measurement",
+    "unit_of_measurement": "L/min"
+   },
+   "category": null,
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "5.05",
+    "2.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "10.0",
+    "0.0"
+   ],
+   "translation_key": "average_flow_rate",
+   "unique_id": "softliQ.SE/TEST_average_flow_rate"
+  },
+  "sensor.se21_consumption_calculated_water_consumption": {
+   "attributes": {
+    "description": "Running total of soft water, calculated from the decreasing remaining capacity. Suitable for the energy dashboard. Does not include blended raw water.",
+    "device_class": "water",
+    "friendly_name": "SE21 Consumption Calculated water consumption",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.0",
+    "0.0",
+    "20.0",
+    "20.0",
+    "20.0",
+    "20.0",
+    "20.0",
+    "120.0",
+    "120.0"
+   ],
+   "translation_key": "calculated_water_consumption",
+   "unique_id": "softliQ.SE/TEST_calculated_water_consumption"
+  },
+  "sensor.se21_consumption_lime_retained_total": {
+   "attributes": {
+    "description": "Running total of the lime the softener kept out of the water, adds up the daily cloud values (completed days only, so it counts a day late).",
+    "device_class": "weight",
+    "friendly_name": "SE21 Consumption Lime retained total",
+    "last_day": "2026-01-31",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "kg"
+   },
+   "category": null,
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611",
+    "0.611"
+   ],
+   "translation_key": "lime_total",
+   "unique_id": "softliQ.SE/TEST_lime_total"
+  },
+  "sensor.se21_consumption_make_up_water": {
+   "attributes": {
+    "description": "Water the device used to refill the brine tank, in liters (\"make-up volume\" in the app).",
+    "device_class": "water",
+    "friendly_name": "SE21 Consumption Make-up water",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2",
+    "2"
+   ],
+   "translation_key": "mcountwatertank",
+   "unique_id": "softliQ.SE/TEST_mcountwatertank"
+  },
+  "sensor.se21_consumption_salt_counter_of_the_unit_whole_kg": {
+   "attributes": {
+    "description": "Salt counter of the unit itself. It only counts whole kilograms, so it jumps in steps and can stay at 0 for a long time. For exact values use \"Salt usage total\".",
+    "device_class": "weight",
+    "friendly_name": "SE21 Consumption Salt counter of the unit (whole kg)",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "kg"
+   },
+   "category": null,
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0"
+   ],
+   "translation_key": "msaltusage",
+   "unique_id": "softliQ.SE/TEST_msaltusage"
+  },
+  "sensor.se21_consumption_salt_usage_total": {
+   "attributes": {
+    "description": "Running total of salt, adds up the daily cloud values (completed days only, so it counts a day late). Suitable for statistics and the energy dashboard.",
+    "device_class": "weight",
+    "friendly_name": "SE21 Consumption Salt usage total",
+    "last_day": "2026-01-31",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "kg"
+   },
+   "category": null,
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66",
+    "0.66"
+   ],
+   "translation_key": "salt_total",
+   "unique_id": "softliQ.SE/TEST_salt_total"
+  },
+  "sensor.se21_consumption_water_meter": {
+   "attributes": {
+    "description": "Reading of the real water meter: the calculated water consumption plus the difference from the last adjustment. Unknown until adjusted once. Not a statistics sensor, a jump after an adjustment or a meter exchange does not count as consumption. Adjust it with the entity Adjust water meter.",
+    "device_class": "water",
+    "friendly_name": "SE21 Consumption Water meter",
+    "icon": "mdi:counter",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "water_meter",
+   "unique_id": "softliQ.SE/TEST_water_meter"
+  },
+  "sensor.se21_consumption_water_usage_total": {
+   "attributes": {
+    "description": "Running total of water, adds up the daily cloud values (completed days only, so it counts a day late). A cross-check for the calculated water consumption.",
+    "device_class": "water",
+    "friendly_name": "SE21 Consumption Water usage total",
+    "last_day": "2026-01-31",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390",
+    "1390"
+   ],
+   "translation_key": "water_total",
+   "unique_id": "softliQ.SE/TEST_water_total"
+  },
+  "sensor.se21_consumption_water_volume_0_degdh": {
+   "attributes": {
+    "description": "Soft water meter of the device in whole m³ (\"water volume 0 °dH\" in the app).",
+    "device_class": "water",
+    "friendly_name": "SE21 Consumption Water volume 0 °dH",
+    "state_class": "total_increasing",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    "SE21 Consumption",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_consumption"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3",
+    "3"
+   ],
+   "translation_key": "mcountwater1",
+   "unique_id": "softliQ.SE/TEST_mcountwater1"
+  },
+  "sensor.se21_daily_values_cloud_lime_retained_yesterday": {
+   "attributes": {
+    "daily": {
+     "2026-01-25": 66,
+     "2026-01-26": 92,
+     "2026-01-27": 79,
+     "2026-01-28": 114,
+     "2026-01-29": 77,
+     "2026-01-30": 86,
+     "2026-01-31": 97
+    },
+    "description": "Lime the softener removed from the water yesterday, according to the cloud.",
+    "device_class": "weight",
+    "friendly_name": "SE21 Daily values (cloud) Lime retained yesterday",
+    "unit_of_measurement": "g"
+   },
+   "category": null,
+   "device": [
+    "SE21 Daily values (cloud)",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_daily"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "lime_retained_yesterday",
+   "unique_id": "softliQ.SE/TEST_lime_retained_yesterday"
+  },
+  "sensor.se21_daily_values_cloud_salt_usage_yesterday": {
+   "attributes": {
+    "daily": {
+     "2026-01-25": 0,
+     "2026-01-26": 180,
+     "2026-01-27": 0,
+     "2026-01-28": 150,
+     "2026-01-29": 160,
+     "2026-01-30": 0,
+     "2026-01-31": 170
+    },
+    "description": "Salt used yesterday according to the cloud. 0 on days without regeneration.",
+    "device_class": "weight",
+    "friendly_name": "SE21 Daily values (cloud) Salt usage yesterday",
+    "unit_of_measurement": "g"
+   },
+   "category": null,
+   "device": [
+    "SE21 Daily values (cloud)",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_daily"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "salt_yesterday",
+   "unique_id": "softliQ.SE/TEST_salt_yesterday"
+  },
+  "sensor.se21_daily_values_cloud_water_usage_yesterday": {
+   "attributes": {
+    "daily": {
+     "2026-01-25": 150,
+     "2026-01-26": 210,
+     "2026-01-27": 180,
+     "2026-01-28": 260,
+     "2026-01-29": 175,
+     "2026-01-30": 195,
+     "2026-01-31": 220
+    },
+    "description": "Water usage of yesterday according to the cloud. The cloud only provides completed days; the attribute lists the last days.",
+    "device_class": "water",
+    "friendly_name": "SE21 Daily values (cloud) Water usage yesterday",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE21 Daily values (cloud)",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_daily"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "water_yesterday",
+   "unique_id": "softliQ.SE/TEST_water_yesterday"
+  },
+  "sensor.se21_maintenance_days_until_inspection": {
+   "attributes": {
+    "description": "Days until the next inspection. Negative when overdue.",
+    "device_class": "duration",
+    "friendly_name": "SE21 Maintenance Days until inspection",
+    "icon": "mdi:calendar-clock",
+    "unit_of_measurement": "d"
+   },
+   "category": null,
+   "device": [
+    "SE21 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114",
+    "-114"
+   ],
+   "translation_key": "inspection_days_remaining",
+   "unique_id": "softliQ.SE/TEST_inspection_days_remaining"
+  },
+  "sensor.se21_maintenance_days_until_maintenance": {
+   "attributes": {
+    "description": "Days until the next maintenance. Negative when overdue.",
+    "device_class": "duration",
+    "friendly_name": "SE21 Maintenance Days until maintenance",
+    "icon": "mdi:calendar-clock",
+    "unit_of_measurement": "d"
+   },
+   "category": null,
+   "device": [
+    "SE21 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71",
+    "71"
+   ],
+   "translation_key": "maintenance_days_remaining",
+   "unique_id": "softliQ.SE/TEST_maintenance_days_remaining"
+  },
+  "sensor.se21_maintenance_maintenance_interval": {
+   "attributes": {
+    "description": "Configured interval between two maintenances.",
+    "device_class": "duration",
+    "friendly_name": "SE21 Maintenance Maintenance interval",
+    "unit_of_measurement": "d"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365",
+    "365"
+   ],
+   "translation_key": "maintenance_interval",
+   "unique_id": "softliQ.SE/TEST_maintenance_interval"
+  },
+  "sensor.se21_maintenance_next_inspection": {
+   "attributes": {
+    "description": "Last inspection plus the inspection interval configured in the device.",
+    "device_class": "date",
+    "friendly_name": "SE21 Maintenance Next inspection"
+   },
+   "category": null,
+   "device": [
+    "SE21 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14",
+    "2026-07-14"
+   ],
+   "translation_key": "next_inspection",
+   "unique_id": "softliQ.SE/TEST_next_inspection"
+  },
+  "sensor.se21_maintenance_next_maintenance": {
+   "attributes": {
+    "description": "Last maintenance plus the maintenance interval configured in the device.",
+    "device_class": "date",
+    "friendly_name": "SE21 Maintenance Next maintenance"
+   },
+   "category": null,
+   "device": [
+    "SE21 Maintenance",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_maintenance"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15",
+    "2027-01-15"
+   ],
+   "translation_key": "next_maintenance",
+   "unique_id": "softliQ.SE/TEST_next_maintenance"
+  },
+  "sensor.se21_plant_changed_settings": {
+   "attributes": {
+    "changes": [],
+    "description": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new). Settings are read hourly or with the button \"Fetch settings now\".",
+    "device_class": "timestamp",
+    "friendly_name": "SE21 Plant Changed settings"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown"
+   ],
+   "translation_key": "setting_changes",
+   "unique_id": "softliQ.SE/TEST_setting_changes"
+  },
+  "sensor.se21_plant_data_last_changed": {
+   "attributes": {
+    "description": "When the device data last changed. If it stays the same for hours while water is used, the cloud data is frozen (device error or rate limiting).",
+    "device_class": "timestamp",
+    "friendly_name": "SE21 Plant Data last changed"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-11-05T11:20:00+00:00",
+    "2026-11-05T11:30:00+00:00",
+    "2026-11-05T11:40:00+00:00",
+    "2026-11-05T11:50:00+00:00",
+    "2026-11-05T12:00:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:20:00+00:00",
+    "2026-11-05T12:30:00+00:00",
+    "2026-11-05T12:40:00+00:00"
+   ],
+   "translation_key": "data_last_changed",
+   "unique_id": "softliQ.SE/TEST_data_last_changed"
+  },
+  "sensor.se21_plant_flow_rate": {
+   "attributes": {
+    "description": "Current soft water flow. Only up to date in live mode or while a poll happens during water usage.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": "SE21 Plant Flow rate",
+    "state_class": "measurement",
+    "unit_of_measurement": "L/min"
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0"
+   ],
+   "translation_key": "mflow1",
+   "unique_id": "softliQ.SE/TEST_mflow1"
+  },
+  "sensor.se21_plant_last_error": {
+   "attributes": {
+    "description": "Newest unresolved error message from the cloud, 'OK' if there is none. All errors are listed in the attribute.",
+    "errors": [],
+    "friendly_name": "SE21 Plant Last error"
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK"
+   ],
+   "translation_key": "last_error",
+   "unique_id": "softliQ.SE/TEST_last_error"
+  },
+  "sensor.se21_plant_last_poll": {
+   "attributes": {
+    "description": "Time of the last successful poll of the live data, normally every polling interval (10 minutes by default). Unlike \"Data last changed\", it also moves when no value has changed.",
+    "device_class": "timestamp",
+    "friendly_name": "SE21 Plant Last poll"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-11-05T11:20:00+00:00",
+    "2026-11-05T11:30:00+00:00",
+    "2026-11-05T11:40:00+00:00",
+    "2026-11-05T11:50:00+00:00",
+    "2026-11-05T12:00:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:20:00+00:00",
+    "2026-11-05T12:30:00+00:00",
+    "2026-11-05T12:40:00+00:00"
+   ],
+   "translation_key": "last_poll",
+   "unique_id": "softliQ.SE/TEST_last_poll"
+  },
+  "sensor.se21_plant_last_regeneration": {
+   "attributes": {
+    "description": "When the last regeneration was detected (the regeneration counter increased). Accurate to the polling interval; unknown until the first regeneration after installing this version. The history attribute lists the last 20 regenerations with the remaining capacity before them.",
+    "device_class": "timestamp",
+    "friendly_name": "SE21 Plant Last regeneration",
+    "history": [
+     {
+      "capacity_liters": 249.5,
+      "capacity_percent": 79,
+      "steps": [
+       {
+        "phase": "salting",
+        "time": "2026-11-05T12:50+01:00"
+       },
+       {
+        "phase": "backwashing",
+        "time": "2026-11-05T13:00+01:00"
+       }
+      ],
+      "time": "2026-11-05T13:10+01:00"
+     }
+    ],
+    "regeneration_count": 13
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "unknown",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:10:00+00:00",
+    "2026-11-05T12:10:00+00:00"
+   ],
+   "translation_key": "last_regeneration",
+   "unique_id": "softliQ.SE/TEST_last_regeneration"
+  },
+  "sensor.se21_plant_next_regeneration_window": {
+   "attributes": {
+    "description": "Next of the configured regeneration times. In IQ mode the device decides itself whether it regenerates then, depending on the remaining capacity.",
+    "device_class": "timestamp",
+    "friendly_name": "SE21 Plant Next regeneration window"
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00",
+    "2026-11-05T17:00:00+00:00"
+   ],
+   "translation_key": "next_regeneration_window",
+   "unique_id": "softliQ.SE/TEST_next_regeneration_window"
+  },
+  "sensor.se21_plant_regeneration_count": {
+   "attributes": {
+    "description": "Number of regenerations since start-up.",
+    "friendly_name": "SE21 Plant Regeneration count",
+    "state_class": "total_increasing"
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "13",
+    "13",
+    "13",
+    "13"
+   ],
+   "translation_key": "mcountreg",
+   "unique_id": "softliQ.SE/TEST_mcountreg"
+  },
+  "sensor.se21_plant_regeneration_phase": {
+   "attributes": {
+    "description": "Current regeneration phase in plain text. The mapping comes from other Grünbeck models; unknown values show as 'Other' with the raw value as attribute.",
+    "device_class": "enum",
+    "friendly_name": "SE21 Plant Regeneration phase",
+    "options": [
+     "inactive",
+     "fill_salt_tank",
+     "salting",
+     "displacement",
+     "backwashing",
+     "washing_out",
+     "other"
+    ],
+    "raw_value": 0
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "inactive",
+    "inactive",
+    "inactive",
+    "salting",
+    "backwashing",
+    "inactive",
+    "unknown",
+    "inactive",
+    "inactive"
+   ],
+   "translation_key": "regeneration_phase",
+   "unique_id": "softliQ.SE/TEST_regeneration_phase"
+  },
+  "sensor.se21_plant_regeneration_status": {
+   "attributes": null,
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": "integration",
+   "states": [],
+   "translation_key": "mregstatus",
+   "unique_id": "softliQ.SE/TEST_mregstatus"
+  },
+  "sensor.se21_plant_remaining_capacity": {
+   "attributes": {
+    "description": "Soft water the exchanger can still deliver until the next regeneration.",
+    "device_class": "volume",
+    "friendly_name": "SE21 Plant Remaining capacity",
+    "unit_of_measurement": "L"
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "300.0",
+    "249.5",
+    "249.5",
+    "0",
+    "0",
+    "1200.0",
+    "unknown",
+    "1100.0",
+    "1100.0"
+   ],
+   "translation_key": "mrescapa1",
+   "unique_id": "softliQ.SE/TEST_mrescapa1"
+  },
+  "sensor.se21_plant_remaining_capacity_percent": {
+   "attributes": {
+    "description": "Remaining capacity of the exchanger in percent. 100 % right after a regeneration.",
+    "friendly_name": "SE21 Plant Remaining capacity percent",
+    "state_class": "measurement",
+    "unit_of_measurement": "%"
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79",
+    "79"
+   ],
+   "translation_key": "mresidcap1",
+   "unique_id": "softliQ.SE/TEST_mresidcap1"
+  },
+  "sensor.se21_plant_software_version": {
+   "attributes": {
+    "description": "Firmware version of the device control.",
+    "friendly_name": "SE21 Plant Software version"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230",
+    "0004.0230"
+   ],
+   "translation_key": "software_version",
+   "unique_id": "softliQ.SE/TEST_software_version"
+  },
+  "sensor.se21_plant_start_up_date": {
+   "attributes": {
+    "description": "Date the device was put into operation.",
+    "device_class": "date",
+    "friendly_name": "SE21 Plant Start-up date"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15",
+    "2026-01-15"
+   ],
+   "translation_key": "startup",
+   "unique_id": "softliQ.SE/TEST_startup"
+  },
+  "sensor.se21_settings_nominal_flow_rate": {
+   "attributes": {
+    "description": "Nominal flow rate of the device.",
+    "device_class": "volume_flow_rate",
+    "friendly_name": "SE21 Settings Nominal flow rate",
+    "unit_of_measurement": "m³/h"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1",
+    "2.1"
+   ],
+   "translation_key": "nominal_flow",
+   "unique_id": "softliQ.SE/TEST_nominal_flow"
+  },
+  "sensor.se21_settings_raw_water_hardness": {
+   "attributes": {
+    "description": "Hardness of the incoming tap water as configured in the device.",
+    "friendly_name": "SE21 Settings Raw water hardness",
+    "unit_of_measurement": "°dH"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0",
+    "25.0"
+   ],
+   "translation_key": "raw_water_hardness",
+   "unique_id": "softliQ.SE/TEST_raw_water_hardness"
+  },
+  "sensor.se21_settings_regeneration_capacity": {
+   "attributes": {
+    "description": "Nominal capacity of the device (m³ × °dH) the softener uses to plan regenerations.",
+    "device_class": "volume",
+    "friendly_name": "SE21 Settings Regeneration capacity",
+    "unit_of_measurement": "m³"
+   },
+   "category": null,
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0",
+    "8.0"
+   ],
+   "translation_key": "mcapacity",
+   "unique_id": "softliQ.SE/TEST_mcapacity"
+  },
+  "sensor.se21_settings_regeneration_times": {
+   "attributes": {
+    "description": "Configured regeneration times. In IQ mode the device may choose other times.",
+    "friendly_name": "SE21 Settings Regeneration times"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00",
+    "02:00, 10:00, 18:00"
+   ],
+   "translation_key": "regeneration_time",
+   "unique_id": "softliQ.SE/TEST_regeneration_time"
+  },
+  "sensor.se21_settings_soft_water_hardness_setpoint": {
+   "attributes": {
+    "description": "Target hardness after the softener. The device blends raw water to reach it.",
+    "friendly_name": "SE21 Settings Soft water hardness setpoint",
+    "unit_of_measurement": "°dH"
+   },
+   "category": "diagnostic",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0",
+    "4.0"
+   ],
+   "translation_key": "soft_water_hardness",
+   "unique_id": "softliQ.SE/TEST_soft_water_hardness"
+  },
+  "switch.se21_plant_live_mode_5_min": {
+   "attributes": {
+    "description": "Polls every 30 seconds for 5 minutes, then switches off by itself. For a quick look at the current flow.",
+    "friendly_name": "SE21 Plant Live mode (5 min)",
+    "icon": "mdi:timer-sand"
+   },
+   "category": null,
+   "device": [
+    "SE21 Plant",
+    "softliQ SE21",
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "live_mode",
+   "unique_id": "softliQ.SE/TEST_live_mode"
+  },
+  "switch.se21_settings_iq_mode": {
+   "attributes": {
+    "description": "iQ-Mode: the device decides itself when to regenerate, based on the learned water usage. Off = regeneration at the fixed times only.",
+    "friendly_name": "SE21 Settings iQ-Mode",
+    "icon": "mdi:brain"
+   },
+   "category": "config",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "iq_mode",
+   "unique_id": "softliQ.SE/TEST_iq_mode"
+  },
+  "switch.se21_settings_led_ring_on_failure": {
+   "attributes": {
+    "description": "LED ring lights up on failures. Switching it off also switches off \"on message\" and \"on flow\".",
+    "friendly_name": "SE21 Settings LED ring on failure",
+    "icon": "mdi:circle-outline",
+    "raw_value": 8
+   },
+   "category": "config",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "led_ring_failure",
+   "unique_id": "softliQ.SE/TEST_led_ring_failure"
+  },
+  "switch.se21_settings_led_ring_on_flow": {
+   "attributes": {
+    "description": "LED ring lights up while water flows. Also switches on \"on message\" and \"on failure\".",
+    "friendly_name": "SE21 Settings LED ring on flow",
+    "icon": "mdi:circle-outline",
+    "raw_value": 8
+   },
+   "category": "config",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "led_ring_flow",
+   "unique_id": "softliQ.SE/TEST_led_ring_flow"
+  },
+  "switch.se21_settings_led_ring_on_message": {
+   "attributes": {
+    "description": "LED ring lights up on messages. The device stores this together with \"on failure\", so that is switched on as well.",
+    "friendly_name": "SE21 Settings LED ring on message",
+    "icon": "mdi:circle-outline",
+    "raw_value": 8
+   },
+   "category": "config",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "led_ring_message",
+   "unique_id": "softliQ.SE/TEST_led_ring_message"
+  },
+  "switch.se21_settings_led_ring_permanently_on": {
+   "attributes": {
+    "description": "LED ring lights up permanently. Switches the other LED ring options off, as in the app.",
+    "friendly_name": "SE21 Settings LED ring permanently on",
+    "icon": "mdi:circle-outline",
+    "raw_value": 8
+   },
+   "category": "config",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "led_ring_permanent",
+   "unique_id": "softliQ.SE/TEST_led_ring_permanent"
+  },
+  "switch.se21_settings_signal_on_failure": {
+   "attributes": {
+    "description": "Acoustic signal of the device on errors (\"signal on failure\" in the app). Changes take effect once the device has picked them up.",
+    "friendly_name": "SE21 Settings Signal on failure",
+    "icon": "mdi:bell-alert"
+   },
+   "category": "config",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on",
+    "on"
+   ],
+   "translation_key": "buzzer",
+   "unique_id": "softliQ.SE/TEST_buzzer"
+  },
+  "switch.se21_settings_track_regeneration_live": {
+   "attributes": {
+    "description": "When a running regeneration is detected, polls every minute until it ends (max. 60 minutes), then returns to the normal interval.",
+    "friendly_name": "SE21 Settings Track regeneration live",
+    "icon": "mdi:magnify-scan"
+   },
+   "category": "config",
+   "device": [
+    "SE21 Settings",
+    null,
+    [
+     [
+      "gruenbeck_cloud_se",
+      "softliQ.SE/TEST_settings"
+     ]
+    ]
+   ],
+   "disabled": null,
+   "states": [
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off",
+    "off"
+   ],
+   "translation_key": "track_regeneration",
+   "unique_id": "softliQ.SE/TEST_track_regeneration"
+  }
+ }
+}
