@@ -2,18 +2,18 @@
   "config": {
     "step": {
       "user": {
-        "title": "Grünbeck Cloud Authentication",
-        "description": "Please enter your Grünbeck Cloud username and password to connect your softliQ SE or SD water softener.\n\nNotes:\n1. The login is sensitive to your email domain (e.g. @googlemail.com vs @gmail.com). Please use the exact email address associated with your Grünbeck Cloud account.\n2. To avoid dependency conflicts, please ensure you have uninstalled any other Grünbeck integrations from HACS and restarted Home Assistant before continuing.",
+        "title": "Connect to the Grünbeck cloud",
+        "description": "Sign in with the account you use in the Grünbeck app.\n\nSpell the address exactly as registered: for the cloud, @googlemail.com and @gmail.com are two different accounts.\n\nAnother Grünbeck integration cannot run at the same time. Remove it in HACS and restart Home Assistant first.",
         "data": {
-          "username": "Email Address",
+          "username": "E-mail",
           "password": "Password"
         }
       },
       "device": {
-        "title": "Select Device",
-        "description": "Select the Grünbeck water softener device you wish to integrate.",
+        "title": "Which softener?",
+        "description": "These softeners belong to the account. You can add more of them the same way later.",
         "data": {
-          "device_id": "Softener Device"
+          "device_id": "Softener"
         }
       },
       "old_statistics": {
@@ -25,12 +25,12 @@
       }
     },
     "error": {
-      "invalid_auth": "Invalid username or password. Please verify your credentials (check @googlemail.com vs @gmail.com).",
-      "cannot_connect": "Failed to connect to the Grünbeck Cloud API. Please check your internet connection and try again.",
-      "no_devices": "No registered Grünbeck water softeners were found in this cloud account."
+      "invalid_auth": "The cloud rejected the login. Check address and password, including the ending (@googlemail.com or @gmail.com).",
+      "cannot_connect": "The Grünbeck cloud does not answer. Try again in a few minutes.",
+      "no_devices": "No softener belongs to this account. Connect it in the Grünbeck app first."
     },
     "abort": {
-      "already_configured": "This Grünbeck device is already configured in Home Assistant."
+      "already_configured": "This softener is set up already."
     }
   },
   "options": {
@@ -43,14 +43,14 @@
         }
       },
       "settings": {
-        "title": "Grünbeck Cloud SE Settings",
-        "description": "Configure dynamic settings for your water softener integration. You can update your cloud password or adjust the polling interval.",
+        "title": "Settings",
+        "description": "Change the stored password and how often new values are fetched.",
         "data": {
-          "password": "Cloud Password",
-          "scan_interval": "Polling Interval (minutes, range 10-60)"
+          "password": "New password",
+          "scan_interval": "Minutes between two polls (10 to 60)"
         },
         "data_description": {
-          "password": "Leave empty to keep the current password."
+          "password": "Leave empty to keep the present one."
         }
       },
       "old_statistics": {
@@ -59,8 +59,8 @@
       }
     },
     "error": {
-      "invalid_auth": "Invalid username or password. Please verify your new credentials.",
-      "cannot_connect": "Failed to connect to the Grünbeck Cloud API. Please check your internet connection."
+      "invalid_auth": "The cloud rejected the login. Check address and password, including the ending (@googlemail.com or @gmail.com).",
+      "cannot_connect": "The Grünbeck cloud does not answer. Try again in a few minutes."
     },
     "abort": {
       "old_statistics_done": "Done. Old curves continued: {count}.",

@@ -26,8 +26,8 @@ With one softener the card needs no configuration. It finds the entities of the 
 
 | Tap on | Opens |
 |---|---|
-| A statistics block or row | Bar charts per day, month and year; the *Total* tab shows figures instead of a single bar: total, average per day and, for water, the water meter, the calculated value against the cloud daily values and the deviation. With a [meter type](#read-the-water-meter-from-a-photo) chosen, it draws your water meter with the current reading. **Adjust water meter** in this tab takes the reading of your real meter, shows the difference and lists the previous adjustments. It can also be [read from a photo](#read-the-water-meter-from-a-photo) |
-| Water meter, upper counter | Total water usage. Shows the reading of the *Water meter* sensor once you adjusted it (see the README), otherwise the calculated consumption |
+| A statistics block or row | Bar charts per day, month and year; the *Total* tab shows figures instead of a single bar: total, average per day and, for water, the water meter, the calculated value against the cloud daily values and the deviation. With a [meter type](#read-the-water-meter-from-a-photo) chosen, it draws your water meter with the current reading. See [Adjust the water meter](#adjust-the-water-meter) |
+| Water meter, upper counter | Total water usage. Shows the reading of the *Water meter* sensor once you [adjusted it](#adjust-the-water-meter), otherwise the calculated consumption |
 | Water meter, lower counter | Water usage of today (ⓘ shows the flow history) |
 | Salt in the tank | Salt used since the last refill on a scale up to 35 kg, last refill and, if you entered its amount, an estimate of what is left. **Salt refilled** enters a refill with day and amount |
 | Salt lamp | List of the refills with the usage before each one; your own entries can be removed |
@@ -48,6 +48,14 @@ The water charts show the calculated consumption. The average over 30 days on th
 |---|---|---|
 | <img src="../images/card-meter-total.png" alt="Total with the drawn water meter" width="320"> | <img src="../images/card-meter.png" alt="Adjust the water meter" width="320"> | <img src="../images/card-refill.png" alt="Salt refilled" width="320"> |
 
+## Adjust the water meter
+
+Tap the water meter in the card, tab **Total**, **Adjust water meter**. Enter the reading of your real meter or [take a photo](#read-the-water-meter-from-a-photo). The window shows how far the card was off before you save.
+
+**Meter adjusted** in the same tab opens the list of all adjustments (the last 20): date, reading, and the deviation in m³ and in percent of the water used since the adjustment before. The list only informs. The consumption is not corrected afterwards.
+
+<img src="../images/card-meter-log.png" alt="List of the adjustments with their deviation" width="320">
+
 ## Read the water meter from a photo
 
 <img src="../images/card-meter-photo.png" alt="Reading taken from a photo" width="320">
@@ -55,7 +63,7 @@ The water charts show the calculated consumption. The average over 30 days on th
 *(drawn example meter)*
 
 1. Choose your meter in the card editor under **Water meter**. So far there is *PIPERSBERG, 5 digits + 4 dials*; how to add another one is described in [water-meter-types.md](water-meter-types.md). Without a meter type the reading is typed.
-2. Tap the water meter in the card, tab **Total**, **Adjust water meter**, **Take a photo**. The button next to it takes a picture that already exists. Whether the camera opens directly depends on the app or browser; if not, take the photo with the camera app and choose it.
+2. In the window [Adjust water meter](#adjust-the-water-meter) tap **Take a photo**. The button next to it takes a picture that already exists. Whether the camera opens directly depends on the app or browser; if not, take the photo with the camera app and choose it.
 3. The card turns the photo upright and shows next to each digit and dial what it read. Below is the reading, still editable, and how much it differs from the card. Nothing is saved before you tap the check mark.
 
 * **Orange** digits were not clearly readable. If the rest agrees with the known reading, they are filled from it. The same goes for a dial that is hidden, for example because the photo was taken from the side: please check it and tap it to correct it.

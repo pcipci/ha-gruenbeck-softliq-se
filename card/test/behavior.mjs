@@ -322,10 +322,16 @@ const tests = [
       same("remove", () => card._openPanel("refills"), "[data-remove]", ".remove-cancel");
       same("refill", () => card._openForm("refill"), '[data-day="yesterday"]', '[data-day="date"]', '[data-amount="other"]', '[data-amount="10"]');
       card._openPanel("chart:water:total");
+      same("log", () => card._openPanel("chart:water:total"), ".open-meterlog", ".back");
+      root.querySelector(".open-meterlog").click();
+      out.entries = [...root.querySelectorAll(".log li")].map((l) => l.textContent.replace(/\s+/g, " ").trim().slice(-60)).join("|");
+      root.querySelector(".back").click();
+      out.again = text(".seg .on");
       out.face = [root.querySelectorAll(".face text").length, text(".bigtotal")];
       return out;
     });
-    check("windows keep place and size", Object.entries(r).every(([k, v]) => k === "face" || v === 1), r);
+    check("windows keep place and size", Object.entries(r).every(([k, v]) => ["face", "entries", "again"].includes(k) || v === 1), r);
+    check("all adjustments with m³ and percent, and back", r.entries.includes("409,100 m³") && r.entries.includes("+0,025 m³ · +0,4 %") && r.entries.includes("Erster Abgleich") && r.again === "Gesamt", r);
     check("total tab draws the chosen meter", r.face[0] === 10 && r.face[1] === "412,388 m³", r.face);
   },
   async () => {
@@ -336,7 +342,7 @@ const tests = [
         for (const meter_type of ["", "pipersberg-5-4"]) {
           card.setConfig({ language: "de", meter_type });
           const panels = new Set([...root.querySelectorAll("[data-panel]")].map((el) => el.dataset.panel));
-          for (const p of [...panels, "form:meteradjust", "form:refill"]) {
+          for (const p of [...panels, "meterlog", "form:meteradjust", "form:refill"]) {
             if (p.startsWith("form:")) card._openForm(p.slice(5));
             else card._openPanel(p);
             await wait(20);

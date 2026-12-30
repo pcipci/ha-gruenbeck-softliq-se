@@ -2,18 +2,18 @@
   "config": {
     "step": {
       "user": {
-        "title": "Grünbeck Cloud Authentifizierung",
-        "description": "Bitte geben Sie Ihre Grünbeck Cloud Zugangsdaten ein, um Ihre softliQ SE- oder SD-Wasserenthärtungsanlage zu verbinden.\n\nHinweise:\n1. Die Anmeldung unterscheidet strikt zwischen E-Mail-Endungen (z. B. @googlemail.com vs. @gmail.com). Bitte nutzen Sie die exakte E-Mail-Adresse Ihres Grünbeck-Kontos.\n2. Um Abhängigkeitskonflikte zu vermeiden, stellen Sie bitte sicher, dass andere Grünbeck-Integrationen aus HACS deinstalliert wurden und Home Assistant neu gestartet wurde, bevor Sie fortfahren.",
+        "title": "Mit der Grünbeck-Cloud verbinden",
+        "description": "Melde dich mit dem Konto an, das du auch in der Grünbeck-App benutzt.\n\nSchreibe die Adresse genau so wie bei der Registrierung: @googlemail.com und @gmail.com sind für die Cloud zwei verschiedene Konten.\n\nEine andere Grünbeck-Integration kann nicht gleichzeitig laufen. Entferne sie vorher in HACS und starte Home Assistant neu.",
         "data": {
-          "username": "E-Mail-Adresse",
+          "username": "E-Mail",
           "password": "Passwort"
         }
       },
       "device": {
-        "title": "Gerät auswählen",
-        "description": "Wählen Sie die Grünbeck Wasserenthärtungsanlage aus, die Sie integrieren möchten.",
+        "title": "Welche Anlage?",
+        "description": "Zu diesem Konto gehören diese Anlagen. Weitere kannst du danach auf demselben Weg hinzufügen.",
         "data": {
-          "device_id": "Enthärtungsanlage"
+          "device_id": "Anlage"
         }
       },
       "old_statistics": {
@@ -25,12 +25,12 @@
       }
     },
     "error": {
-      "invalid_auth": "Ungültiger Benutzername oder Passwort. Bitte überprüfen Sie Ihre Zugangsdaten (insbesondere @googlemail.com vs. @gmail.com).",
-      "cannot_connect": "Verbindung mit der Grünbeck Cloud API fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung.",
-      "no_devices": "Es wurden keine registrierten Grünbeck Geräte in diesem Cloud-Konto gefunden."
+      "invalid_auth": "Die Cloud hat die Anmeldung abgelehnt. Prüfe Adresse und Passwort, auch die Endung (@googlemail.com oder @gmail.com).",
+      "cannot_connect": "Die Grünbeck-Cloud antwortet nicht. Versuche es in ein paar Minuten noch einmal.",
+      "no_devices": "Zu diesem Konto gehört keine Anlage. Verbinde sie zuerst in der Grünbeck-App."
     },
     "abort": {
-      "already_configured": "Dieses Grünbeck-Gerät ist bereits in Home Assistant konfiguriert."
+      "already_configured": "Diese Anlage ist schon eingerichtet."
     }
   },
   "options": {
@@ -43,14 +43,14 @@
         }
       },
       "settings": {
-        "title": "Grünbeck Cloud SE Einstellungen",
-        "description": "Konfigurieren Sie dynamische Einstellungen für Ihre Wasserenthärtungsanlage. Sie können Ihr Cloud-Passwort aktualisieren oder das Abfrageintervall anpassen.",
+        "title": "Einstellungen",
+        "description": "Hier änderst du das gespeicherte Passwort und wie oft neue Werte geholt werden.",
         "data": {
-          "password": "Cloud-Passwort",
-          "scan_interval": "Abfrageintervall (Minuten, Bereich 10-60)"
+          "password": "Neues Passwort",
+          "scan_interval": "Abstand der Abfragen in Minuten (10 bis 60)"
         },
         "data_description": {
-          "password": "Leer lassen, um das aktuelle Passwort zu behalten."
+          "password": "Leer lassen, wenn es gleich bleibt."
         }
       },
       "old_statistics": {
@@ -59,8 +59,8 @@
       }
     },
     "error": {
-      "invalid_auth": "Ungültiger Benutzername oder Passwort. Bitte überprüfen Sie Ihre neuen Zugangsdaten.",
-      "cannot_connect": "Verbindung mit der Grünbeck Cloud API fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung."
+      "invalid_auth": "Die Cloud hat die Anmeldung abgelehnt. Prüfe Adresse und Passwort, auch die Endung (@googlemail.com oder @gmail.com).",
+      "cannot_connect": "Die Grünbeck-Cloud antwortet nicht. Versuche es in ein paar Minuten noch einmal."
     },
     "abort": {
       "old_statistics_done": "Fertig. Weitergeführte alte Kurven: {count}.",

@@ -5,13 +5,15 @@
  */
 import { GREEN, METER_TYPES } from "../constants.js";
 import { esc, isoDay, zonedParts, zonedTime } from "../util.js";
-import { CHECK, CROSS, ICONS, svgIcon } from "../icons.js";
+import { ARROW, CHECK, CROSS, ICONS, svgIcon } from "../icons.js";
 import { meterFace } from "../meter-face.js";
 
 // Fixed heights in px, so nothing moves when the tab or the state changes.
 // The chart, the figure or the photo takes the space the rest leaves
 const HEIGHTS = { water: 440, salt: 390, lime: 390, flow: 330, photo: 530 };
 const row = (name, value) => `<li><span>${esc(name)}</span><span>${esc(value)}</span></li>`;
+// A row that opens another window
+const linkRow = (name, value, cls) => `<li class="link"><button class="${cls}"><span>${esc(name)}</span><span>${esc(value)}</span><i></i></button></li>`;
 const list = (rows) => (rows.length ? `<ul class="list">${rows.join("")}</ul>` : "");
 
 export const panelsMethods = {
@@ -116,6 +118,12 @@ export const panelsMethods = {
       body = now + (refills.length
         ? list(refills.map(line))
         : `<div class="note"><b>${esc(t.refills_none)}</b><br>${esc(t.refills_none_hint)}</div>`) + this._refillButton();
+    } else if (p.kind === "meterlog") {
+      // As high as the window it was opened from
+      title = t.meter_log;
+      more = "water_meter";
+      height = HEIGHTS.water;
+      body = this._meterLog();
     } else if (p.kind === "meteradjust") {
       title = t.meter_adjust;
       if (this._meterType()) height = HEIGHTS.photo;
@@ -172,8 +180,10 @@ export const panelsMethods = {
     }
     const info = more && this._entityId(more)
       ? `<button class="icon info" title="${esc(t.details)}" aria-label="${esc(t.details)}">${svgIcon(ICONS.info, "#5b6478", 20)}</button>` : "";
+    const back = p.kind === "meterlog" && p.from
+      ? `<button class="icon back" title="${esc(t.back)}" aria-label="${esc(t.back)}">${svgIcon(ARROW, "#5b6478", 20)}</button>` : "";
     return `<div class="dialog-bg panel-bg"><div class="dialog panel${height ? " fixed" : ""}"${height ? ` style="height:${height}px"` : ""} role="dialog" aria-label="${esc(title)}">
-      <div class="head"><span class="title">${esc(title)}</span>${info}<button class="icon close" title="${esc(t.close)}" aria-label="${esc(t.close)}">${svgIcon(CROSS, "#5b6478", 20)}</button></div>
+      <div class="head">${back}<span class="title">${esc(title)}</span>${info}<button class="icon close" title="${esc(t.close)}" aria-label="${esc(t.close)}">${svgIcon(CROSS, "#5b6478", 20)}</button></div>
       ${body}
     </div></div>`;
   },
@@ -186,9 +196,14 @@ export const panelsMethods = {
     });
     root.querySelector(".panel")?.addEventListener("click", (ev) => ev.stopPropagation());
     root.querySelector(".panel .close")?.addEventListener("click", () => this._closePanel());
+    root.querySelector(".panel .back")?.addEventListener("click", () => this._formBack());
+    root.querySelector(".panel .open-meterlog")?.addEventListener("click", () => {
+      this._panel = { kind: "meterlog", from: this._panel };
+      this._update();
+    });
     root.querySelector(".panel .info")?.addEventListener("click", () => {
       const p = this._panel;
-      const key = { regen: "last_regeneration", error: "last_error", service: `next_${p.what}`, chart: p.info || { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what], saltstat: "salt_warning", lastregen: "last_regeneration", status: "last_poll", refills: "salt_warning" }[p.kind];
+      const key = { regen: "last_regeneration", error: "last_error", service: `next_${p.what}`, chart: p.info || { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what], saltstat: "salt_warning", lastregen: "last_regeneration", status: "last_poll", refills: "salt_warning", meterlog: "water_meter" }[p.kind];
       this._closePanel();
       this._moreInfo(key);
     });
@@ -360,6 +375,27 @@ export const panelsMethods = {
     return `<div class="hero">${type ? meterFace(type, meter, `${t.water_meter}: ${text}`, (v) => this._inputNumber(v, 4)) : ""}<div class="bigtotal">${esc(text)}</div>${meter == null || type ? "" : `<div class="dim center">${esc(t.water_meter)}</div>`}${button}</div>`;
   },
 
+  // All adjustments, the newest first: when, the reading entered and how far
+  // the card was off, in m³ and in percent of the water used since the one before
+  _meterLog() {
+    const t = this._t;
+    const log = this._state("water_meter")?.attributes?.adjustments || [];
+    if (!log.length) return `<div class="empty">${esc(t.no_history)}</div>`;
+    const line = (a) => {
+      const off = [];
+      if (typeof a.deviation_m3 === "number") off.push(`${this._signed(a.deviation_m3, 3)} m³`);
+      if (typeof a.deviation_percent === "number") off.push(`${this._signed(a.deviation_percent, 1)} %`);
+      return `<li class="two"><div><span>${esc(this._logTime(a.time))}</span><b>${esc(`${this._number(a.entered_m3, 3)} m³`)}</b></div>
+        <div class="dim"><span>${esc(off.length ? t.meter_off : t.meter_first)}</span><span>${esc(off.join(" · "))}</span></div></li>`;
+    };
+    return `<div class="log">${list(log.map(line))}</div><div class="todonote">${esc(t.meter_log_note)}</div>`;
+  },
+
+  // With the year once the day alone could be mistaken
+  _logTime(time) {
+    return Date.now() - new Date(time).getTime() > 300 * 864e5 ? this._formatDay(time) : this._formatDate(time);
+  },
+
   // Type to draw in the total tab
   _shownMeter() {
     return this._panel.what === "water" && this._num("water_meter") != null ? METER_TYPES.find((type) => type.id === this._meterType()) : null;
@@ -382,7 +418,7 @@ export const panelsMethods = {
       if (this._num("water_meter") != null) {
         if (!short) rows.push(row(t.calc_total, this._totalText("water")));
         const { last_adjustment: at, last_deviation: dev } = meter.attributes || {};
-        if (at) rows.push(row(t.meter_adjusted, this._formatDate(at)));
+        if (at) rows.push(linkRow(t.meter_adjusted, this._formatDate(at), "open-meterlog"));
         if (!short && typeof dev === "number") rows.push(row(t.meter_deviation, `${this._signed(dev, 3)} m³`));
       }
       // While loading the rows are there already

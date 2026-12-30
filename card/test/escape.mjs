@@ -41,7 +41,7 @@ const result = await page.evaluate(async () => {
     await wait(15);
     look(name);
   };
-  const panels = ["regen", "lastregen", "status", "saltstat", "refills", "service:inspection", "service:maintenance", "error",
+  const panels = ["regen", "lastregen", "status", "saltstat", "refills", "meterlog", "service:inspection", "service:maintenance", "error",
     ...["day", "days", "month", "year", "total"].map((x) => `chart:water:${x}`), ...["days", "month", "year", "total"].flatMap((x) => [`chart:salt:${x}`, `chart:lime:${x}`]),
     "chart:flow:day", "chart:flow:days"];
   // What is spoiled: only texts, texts and numbers, only attributes, only states

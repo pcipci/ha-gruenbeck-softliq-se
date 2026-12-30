@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 8 1032 494">
+  <image href="icon.svg" x="0" y="0" width="512" height="512"/>
+  <g font-family="Inter, 'DejaVu Sans', sans-serif">
+    <text x="490" y="262" font-size="122" font-weight="700" fill="#1f78c8">Soft water</text>
+    <text x="494" y="356" font-size="66" font-weight="500" fill="#6b7785">for Home Assistant</text>
+  </g>
+</svg>

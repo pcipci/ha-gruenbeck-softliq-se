@@ -4,7 +4,7 @@
   var define_METER_TYPES_default = [{ id: "pipersberg-5-4", name: { en: "PIPERSBERG, 5 digits + 4 dials", de: "PIPERSBERG, 5 Ziffern + 4 Zeiger" }, dials: [{ factor: 0.1, x: -0.01, y: -0.01, label: [1.75, 0.2] }, { factor: 0.01, x: -1.18, y: 2.31, label: [0.6, 1.7] }, { factor: 1e-3, x: -3.3, y: 3.18 }, { factor: 1e-4, x: -6.13, y: 2.06, label: [0.5, 1.7] }], digits: { count: 5, x: -6.13, y: -3.62, pitch: 1.13, slope: 0.06, height: 0.87, reach: [0.55, 0.45] }, star: [-5.15, 0.05] }];
 
   // src/constants.js
-  var CARD_VERSION = "0.8.1";
+  var CARD_VERSION = "0.9.0";
   var FLOW_UNITS = {
     "L/min": 1,
     "L/h": 1 / 60,
@@ -201,6 +201,10 @@
     meter_diff: "Unterschied",
     meter_warn: "Großer Unterschied. Tippfehler oder neue Wasseruhr?",
     meter_log: "Bisherige Abgleiche",
+    meter_off: "Abweichung der Karte",
+    meter_first: "Erster Abgleich",
+    meter_log_note: "Prozent vom Wasser, das seit dem vorigen Abgleich verbraucht wurde. Plus heißt: Die Wasseruhr zeigte mehr als die Karte.",
+    back: "Zurück",
     calc_total: "Berechnet gesamt",
     refill_when: "Wann?",
     refill_amount: "Wie viel?",
@@ -414,6 +418,10 @@
     meter_diff: "Difference",
     meter_warn: "Large difference. Typing error or a new meter?",
     meter_log: "Previous adjustments",
+    meter_off: "Deviation of the card",
+    meter_first: "First adjustment",
+    meter_log_note: "Percent of the water used since the adjustment before. Plus means that the meter showed more than the card.",
+    back: "Back",
     calc_total: "Calculated total",
     refill_when: "When?",
     refill_amount: "How much?",
@@ -568,6 +576,14 @@
   .panel .list { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; font-size: 13px; }
   .panel .list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 2px; border-bottom: 1px solid #e3e8e2; }
   .panel .list li:last-child { border-bottom: 0; }
+  .panel .list li.link { padding: 0; }
+  .panel .link button { width: 100%; height: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 2px; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; }
+  .panel .link button span:first-child { flex: 1; }
+  .panel .link button:focus-visible { outline: 2px solid #1565c0; outline-offset: -2px; }
+  .panel .link i { flex: none; width: 6px; height: 6px; margin: 0 3px 0 -6px; border: solid #8a96a3; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .panel .list li.two { display: block; line-height: 1.45; }
+  .panel .two div { display: flex; justify-content: space-between; gap: 12px; }
+  .panel .back svg { transform: scaleX(-1); }
   .panel .dim { color: #6b7785; }
   .panel .list .wrap { text-align: right; max-width: 70%; overflow-wrap: anywhere; }
   .panel .saltlist { margin-top: 10px; }
@@ -1759,6 +1775,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
   // src/methods/panels.js
   var HEIGHTS = { water: 440, salt: 390, lime: 390, flow: 330, photo: 530 };
   var row = (name, value) => `<li><span>${esc(name)}</span><span>${esc(value)}</span></li>`;
+  var linkRow = (name, value, cls) => `<li class="link"><button class="${cls}"><span>${esc(name)}</span><span>${esc(value)}</span><i></i></button></li>`;
   var list = (rows) => rows.length ? `<ul class="list">${rows.join("")}</ul>` : "";
   var panelsMethods = {
     // --- panels -----------------------------------------------------------
@@ -1848,6 +1865,11 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         };
         const now = this._on("salt_warning") ? `<div class="ask warn">${esc(t.refills_now)}</div>` : "";
         body = now + (refills.length ? list(refills.map(line)) : `<div class="note"><b>${esc(t.refills_none)}</b><br>${esc(t.refills_none_hint)}</div>`) + this._refillButton();
+      } else if (p.kind === "meterlog") {
+        title = t.meter_log;
+        more = "water_meter";
+        height = HEIGHTS.water;
+        body = this._meterLog();
       } else if (p.kind === "meteradjust") {
         title = t.meter_adjust;
         if (this._meterType()) height = HEIGHTS.photo;
@@ -1900,8 +1922,9 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         if (p.what === "water" && ["days", "month", "year"].includes(p.period)) body += `<div class="todonote">${esc(t.water_source)}</div>`;
       }
       const info = more && this._entityId(more) ? `<button class="icon info" title="${esc(t.details)}" aria-label="${esc(t.details)}">${svgIcon(ICONS.info, "#5b6478", 20)}</button>` : "";
+      const back = p.kind === "meterlog" && p.from ? `<button class="icon back" title="${esc(t.back)}" aria-label="${esc(t.back)}">${svgIcon(ARROW, "#5b6478", 20)}</button>` : "";
       return `<div class="dialog-bg panel-bg"><div class="dialog panel${height ? " fixed" : ""}"${height ? ` style="height:${height}px"` : ""} role="dialog" aria-label="${esc(title)}">
-      <div class="head"><span class="title">${esc(title)}</span>${info}<button class="icon close" title="${esc(t.close)}" aria-label="${esc(t.close)}">${svgIcon(CROSS, "#5b6478", 20)}</button></div>
+      <div class="head">${back}<span class="title">${esc(title)}</span>${info}<button class="icon close" title="${esc(t.close)}" aria-label="${esc(t.close)}">${svgIcon(CROSS, "#5b6478", 20)}</button></div>
       ${body}
     </div></div>`;
     },
@@ -1913,9 +1936,14 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       });
       root.querySelector(".panel")?.addEventListener("click", (ev) => ev.stopPropagation());
       root.querySelector(".panel .close")?.addEventListener("click", () => this._closePanel());
+      root.querySelector(".panel .back")?.addEventListener("click", () => this._formBack());
+      root.querySelector(".panel .open-meterlog")?.addEventListener("click", () => {
+        this._panel = { kind: "meterlog", from: this._panel };
+        this._update();
+      });
       root.querySelector(".panel .info")?.addEventListener("click", () => {
         const p = this._panel;
-        const key = { regen: "last_regeneration", error: "last_error", service: `next_${p.what}`, chart: p.info || { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what], saltstat: "salt_warning", lastregen: "last_regeneration", status: "last_poll", refills: "salt_warning" }[p.kind];
+        const key = { regen: "last_regeneration", error: "last_error", service: `next_${p.what}`, chart: p.info || { water: "calculated_water_consumption", salt: "salt_total", lime: "lime_total", flow: "mflow1" }[p.what], saltstat: "salt_warning", lastregen: "last_regeneration", status: "last_poll", refills: "salt_warning", meterlog: "water_meter" }[p.kind];
         this._closePanel();
         this._moreInfo(key);
       });
@@ -2075,6 +2103,25 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       const text2 = meter == null ? this._totalText(what) : `${this._number(meter, 3)} m³`;
       return `<div class="hero">${type ? meterFace(type, meter, `${t.water_meter}: ${text2}`, (v) => this._inputNumber(v, 4)) : ""}<div class="bigtotal">${esc(text2)}</div>${meter == null || type ? "" : `<div class="dim center">${esc(t.water_meter)}</div>`}${button}</div>`;
     },
+    // All adjustments, the newest first: when, the reading entered and how far
+    // the card was off, in m³ and in percent of the water used since the one before
+    _meterLog() {
+      const t = this._t;
+      const log = this._state("water_meter")?.attributes?.adjustments || [];
+      if (!log.length) return `<div class="empty">${esc(t.no_history)}</div>`;
+      const line = (a) => {
+        const off = [];
+        if (typeof a.deviation_m3 === "number") off.push(`${this._signed(a.deviation_m3, 3)} m³`);
+        if (typeof a.deviation_percent === "number") off.push(`${this._signed(a.deviation_percent, 1)} %`);
+        return `<li class="two"><div><span>${esc(this._logTime(a.time))}</span><b>${esc(`${this._number(a.entered_m3, 3)} m³`)}</b></div>
+        <div class="dim"><span>${esc(off.length ? t.meter_off : t.meter_first)}</span><span>${esc(off.join(" · "))}</span></div></li>`;
+      };
+      return `<div class="log">${list(log.map(line))}</div><div class="todonote">${esc(t.meter_log_note)}</div>`;
+    },
+    // With the year once the day alone could be mistaken
+    _logTime(time) {
+      return Date.now() - new Date(time).getTime() > 300 * 864e5 ? this._formatDay(time) : this._formatDate(time);
+    },
     // Type to draw in the total tab
     _shownMeter() {
       return this._panel.what === "water" && this._num("water_meter") != null ? METER_TYPES.find((type) => type.id === this._meterType()) : null;
@@ -2095,7 +2142,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
         if (this._num("water_meter") != null) {
           if (!short) rows.push(row(t.calc_total, this._totalText("water")));
           const { last_adjustment: at, last_deviation: dev } = meter.attributes || {};
-          if (at) rows.push(row(t.meter_adjusted, this._formatDate(at)));
+          if (at) rows.push(linkRow(t.meter_adjusted, this._formatDate(at), "open-meterlog"));
           if (!short && typeof dev === "number") rows.push(row(t.meter_deviation, `${this._signed(dev, 3)} m³`));
         }
         const cmp = data ? data.compare : { n: 30 };
@@ -2609,7 +2656,7 @@ ${t.last_refill}: ${this._formatDate(l.time)}` + (l.kg == null ? "" : ` (${t.usa
       this._update();
     },
     async _loadReader(id) {
-      const version = `?v=${"0.8.1"}`;
+      const version = `?v=${"0.9.0"}`;
       const [reader, answer] = await Promise.all([import(`${METER_URL}/reader.js${version}`), fetch(`${METER_URL}/types/${id}.json${version}`)]);
       if (!answer.ok) throw new Error(`meter type ${id}: ${answer.status}`);
       return { reader, type: await answer.json() };

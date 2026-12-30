@@ -2,18 +2,18 @@
   "config": {
     "step": {
       "user": {
-        "title": "Authentification Grünbeck Cloud",
-        "description": "Veuillez saisir votre nom d'utilisateur et votre mot de passe Grünbeck Cloud pour connecter votre adoucisseur d'eau softliQ SE ou SD.\n\nRemarques :\n1. La connexion est sensible au domaine de votre e-mail (ex: @googlemail.com vs @gmail.com). Utilisez l'adresse exacte de votre compte.\n2. Pour éviter tout conflit de dépendances, désinstallez toute autre intégration Grünbeck HACS et redémarrez Home Assistant avant de continuer.",
+        "title": "Se connecter au cloud Grünbeck",
+        "description": "Connectez-vous avec le compte que vous utilisez dans l'application Grünbeck.\n\nÉcrivez l'adresse exactement comme à l'inscription : pour le cloud, @googlemail.com et @gmail.com sont deux comptes différents.\n\nUne autre intégration Grünbeck ne peut pas fonctionner en même temps. Retirez-la d'abord dans HACS et redémarrez Home Assistant.",
         "data": {
-          "username": "Adresse e-mail",
+          "username": "E-mail",
           "password": "Mot de passe"
         }
       },
       "device": {
-        "title": "Sélectionner l'appareil",
-        "description": "Sélectionnez l'adoucisseur d'eau Grünbeck que vous souhaitez intégrer.",
+        "title": "Quel adoucisseur ?",
+        "description": "Ces adoucisseurs appartiennent au compte. Vous pourrez en ajouter d'autres de la même façon.",
         "data": {
-          "device_id": "Adoucisseur d'eau"
+          "device_id": "Adoucisseur"
         }
       },
       "old_statistics": {
@@ -25,12 +25,12 @@
       }
     },
     "error": {
-      "invalid_auth": "Nom d'utilisateur ou mot de passe invalide. Veuillez vérifier vos identifiants (vérifiez @googlemail.com vs @gmail.com).",
-      "cannot_connect": "Échec de connexion à l'API Grünbeck Cloud. Veuillez vérifier votre connexion Internet et réessayer.",
-      "no_devices": "Aucun adoucisseur d'eau Grünbeck enregistré n'a été trouvé sur ce compte cloud."
+      "invalid_auth": "Le cloud a refusé la connexion. Vérifiez l'adresse et le mot de passe, ainsi que la terminaison (@googlemail.com ou @gmail.com).",
+      "cannot_connect": "Le cloud Grünbeck ne répond pas. Réessayez dans quelques minutes.",
+      "no_devices": "Aucun adoucisseur n'appartient à ce compte. Reliez-le d'abord dans l'application Grünbeck."
     },
     "abort": {
-      "already_configured": "Cet appareil Grünbeck est déjà configuré dans Home Assistant."
+      "already_configured": "Cet adoucisseur est déjà configuré."
     }
   },
   "options": {
@@ -43,14 +43,14 @@
         }
       },
       "settings": {
-        "title": "Paramètres Grünbeck Cloud SE",
-        "description": "Configurez les paramètres dynamiques de votre adoucisseur d'eau. Vous pouvez mettre à jour votre mot de passe cloud ou ajuster l'intervalle de mise à jour.",
+        "title": "Paramètres",
+        "description": "Changez ici le mot de passe enregistré et la fréquence des nouvelles valeurs.",
         "data": {
-          "password": "Mot de passe Cloud",
-          "scan_interval": "Intervalle de mise à jour (minutes, plage 10-60)"
+          "password": "Nouveau mot de passe",
+          "scan_interval": "Minutes entre deux interrogations (10 à 60)"
         },
         "data_description": {
-          "password": "Laisser vide pour conserver le mot de passe actuel."
+          "password": "Laisser vide pour garder l'actuel."
         }
       },
       "old_statistics": {
@@ -59,8 +59,8 @@
       }
     },
     "error": {
-      "invalid_auth": "Nom d'utilisateur ou mot de passe invalide. Veuillez vérifier vos nouveaux identifiants.",
-      "cannot_connect": "Échec de connexion à l'API Grünbeck Cloud. Veuillez vérifier votre connexion Internet."
+      "invalid_auth": "Le cloud a refusé la connexion. Vérifiez l'adresse et le mot de passe, ainsi que la terminaison (@googlemail.com ou @gmail.com).",
+      "cannot_connect": "Le cloud Grünbeck ne répond pas. Réessayez dans quelques minutes."
     },
     "abort": {
       "old_statistics_done": "Terminé. Anciennes courbes poursuivies : {count}.",

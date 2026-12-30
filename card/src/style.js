@@ -65,6 +65,14 @@ export const STYLE = `
   .panel .list { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; font-size: 13px; }
   .panel .list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 2px; border-bottom: 1px solid #e3e8e2; }
   .panel .list li:last-child { border-bottom: 0; }
+  .panel .list li.link { padding: 0; }
+  .panel .link button { width: 100%; height: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 2px; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; }
+  .panel .link button span:first-child { flex: 1; }
+  .panel .link button:focus-visible { outline: 2px solid #1565c0; outline-offset: -2px; }
+  .panel .link i { flex: none; width: 6px; height: 6px; margin: 0 3px 0 -6px; border: solid #8a96a3; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .panel .list li.two { display: block; line-height: 1.45; }
+  .panel .two div { display: flex; justify-content: space-between; gap: 12px; }
+  .panel .back svg { transform: scaleX(-1); }
   .panel .dim { color: #6b7785; }
   .panel .list .wrap { text-align: right; max-width: 70%; overflow-wrap: anywhere; }
   .panel .saltlist { margin-top: 10px; }

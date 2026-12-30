@@ -1,76 +1,53 @@
-# Installation and Setup Guide
+# Installation
 
-This guide explains how to install and configure the **Grünbeck softliQ SE** custom Home Assistant integration.
+## Before you start
 
-> [!IMPORTANT]
-> **Prerequisites & Incompatibilities**
-> 1. **Uninstall Legacy Integrations First**: Home Assistant can only load one version of the underlying `pygruenbeck_cloud` library. If you have any other Grünbeck HACS integrations installed (such as the general-purpose `hagruenbeck_cloud` integration), you **must uninstall them completely and restart Home Assistant** before setting up this integration. Failure to do so will cause library version conflicts and result in `Unable to login` / connection failures. Your long-term statistics are kept by Home Assistant and can be taken over during setup, see [docs/OLD_STATISTICS.md](docs/OLD_STATISTICS.md).
-> 2. **Email Domain Sensitivity**: The Grünbeck Cloud API is strictly domain-sensitive. You **must** use the exact email domain your account was registered with (e.g., `@googlemail.com` vs `@gmail.com`).
+* **Only one Grünbeck integration at a time.** Two integrations that need different versions of the library `pygruenbeck_cloud` cannot run in the same Home Assistant. If you use another one, read [Switching](#switching-from-another-integration) first.
+* **Have your Grünbeck login ready**, the one of the Grünbeck app. The address must be spelled exactly as registered: for the cloud, `@googlemail.com` and `@gmail.com` are two accounts.
 
----
+## Install
 
+**With HACS**
 
-## Step 1: Add the Custom Repository to HACS
+1. Open this repository in HACS with the button, or add `https://github.com/pcipci/ha-gruenbeck-softliq-se` under **⋮ → Custom repositories** as an **Integration**.
 
-1. Open your **Home Assistant** frontend.
-2. Click on **HACS** in the sidebar.
-3. Click the **three dots** in the top-right corner and select **Custom repositories**.
-4. In the **Repository** field, paste your GitHub repository URL:
-   ```text
-   https://github.com/pcipci/ha-gruenbeck-softliq-se
-   ```
-5. In the **Category** dropdown, select **Integration**.
-6. Click **Add** and close the dialog.
+   [![Open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pcipci&repository=ha-gruenbeck-softliq-se&category=integration)
+2. **Download**, then restart Home Assistant.
 
----
+**By hand**
 
-## Step 2: Download the Integration
+Copy the folder `custom_components/gruenbeck_cloud_se` into `config/custom_components` and restart Home Assistant.
 
-1. You should now see the **Grünbeck softliQ SE** integration card in the HACS dashboard (or search for it under Integrations).
-2. Click on the integration card.
-3. Click the **Download** button in the bottom-right corner.
-4. Keep the default version selected and click **Download** to confirm.
+## Set up
 
----
+1. **Settings → Devices & services → Add integration → Grünbeck softliQ SE**, or this button:
 
-## Step 3: Restart Home Assistant
+   [![Add the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=gruenbeck_cloud_se)
+2. Sign in and choose your softener. For a second softener add the integration once more.
+3. If curves of an earlier integration are found, the dialog offers to [take them over](docs/OLD_STATISTICS.md).
 
-1. In the Home Assistant sidebar, go to **Settings** -> **System**.
-2. Click the **Restart** button in the top-right corner.
-3. Select **Restart Home Assistant** to reload your custom components.
+Password and polling interval can be changed later under **Configure**.
 
----
+Then:
 
-## Step 4: Add the Integration in Devices & Services
+* **Card:** reload the browser once, edit a dashboard and add the card **Grünbeck softener**. See [docs/card.md](docs/card.md).
+* **Energy dashboard:** under **Settings → Dashboards → Energy → Water consumption** add *Calculated water consumption*. For a counter that starts at zero every day or week, create a **Utility meter** helper with the same sensor.
+* **Notifications:** create an automation from the blueprint. See [docs/notifications.md](docs/notifications.md).
 
-1. Once Home Assistant has restarted, go to **Settings** -> **Devices & Services**.
-2. Click the **Add Integration** button in the bottom-right corner.
-3. Search for **Grünbeck softliQ SE** and select it.
-4. Enter your Grünbeck Cloud credentials:
-   * **Username**: Your Grünbeck Cloud login email
-   * **Password**: Your Grünbeck Cloud login password
-5. The integration will automatically contact the cloud API, discover your water softeners, and display them.
-6. Select your discovered device from the dropdown and complete setup!
-*By default, the integration will poll every **10 minutes** to maintain API connection stability. You can adjust this interval between 10 and 60 minutes at any time by clicking the **Configure** button on the integration's card under Settings -> Devices & Services.*
+## Switching from another integration
 
----
+Make a backup of Home Assistant first.
 
-## Post-Setup: Tracking Water Consumption
+| From | What to do |
+|---|---|
+| [hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud) | Delete the integration, remove it in HACS, restart. Then install and set up this one |
+| [gruenbeck_cloud_se](https://github.com/sventiffe/gruenbeck_cloud_se) | Only replace the repository in HACS and restart. Entry, entities and statistics stay |
 
-Once the integration is configured, it will expose the **Calculated Water Consumption** sensor. Because it behaves like a standard utility meter and has `total_increasing` metrics, you can configure beautiful water usage dashboards.
+How the old long-term curves get to the new sensors, also later, is described in [docs/OLD_STATISTICS.md](docs/OLD_STATISTICS.md).
 
-### Method A: Built-in Energy/Water Dashboard (Recommended)
-1. Go to **Settings** -> **Dashboards** -> **Energy** (German: *Einstellungen* -> *Dashboards* -> *Energie*).
-2. Scroll to the **Water Consumption** (*Wasserverbrauch*) section.
-3. Click **Add Water Source** (*Wasserquelle hinzufügen*).
-4. Select **Calculated Water Consumption** from the list and save.
-*Home Assistant will start compiling and presenting gorgeous hourly/daily bar graphs of your water usage.*
+## Updating from an old version
 
-### Method B: Lovelace Resets (Daily/Weekly Resets)
-If you want exact numeric values on your main dashboard that reset at midnight or the weekend:
-1. Go to **Settings** -> **Devices & Services** -> **Helpers** (*Einstellungen* -> *Geräte & Dienste* -> *Helfer*).
-2. Click **Create Helper** -> Select **Utility Meter** (*Verbrauchszähler*).
-3. Name it `Daily Water Consumption`, choose `Calculated Water Consumption` as input, and set the cycle to `Daily`. Click **Create**.
-4. Repeat to create a `Weekly Water Consumption` sensor with a `Weekly` cycle.
-*You can now display these new daily/weekly resetting sensors on any dashboard card (Gauge, Stat, or History Graph)!*
+Entity ids do not change with an update.
 
+* **From 0.2.0:** the devices are named after the model now. If the entity ids should follow, use **Recreate entity IDs** on the device page. *Salt usage total* replaces *Salt usage sum of daily values*.
+* **From 0.1.x:** entities that never had a value on the SE series disappear at the first start. *Make-up water* counts in `L` instead of `m³`, and *Regeneration status* is no longer a measurement. Home Assistant may report both under **Developer tools → Statistics**; you can accept the suggestion there.

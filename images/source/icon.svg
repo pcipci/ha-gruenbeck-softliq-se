@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icon of this project: a drop of soft water with salt tablets in it -->
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd3f4"/><stop offset="1" stop-color="#1f78c8"/>
+    </linearGradient>
+    <clipPath id="drop"><path d="M256 16C256 16 88 206 88 326a168 168 0 0 0 336 0C424 206 256 16 256 16Z"/></clipPath>
+  </defs>
+  <path d="M256 16C256 16 88 206 88 326a168 168 0 0 0 336 0C424 206 256 16 256 16Z" fill="url(#water)"/>
+  <g clip-path="url(#drop)">
+    <path d="M60 300q49-34 98 0t98 0 98 0 98 0V512H60Z" fill="#1560a8" opacity=".55"/>
+    <g fill="#fff" stroke="#1560a8" stroke-width="6" transform="translate(256 420) scale(1.22) translate(-233 -414)">
+      <g id="t"><path d="M136 414v20a46 22 0 0 0 92 0v-20Z"/><ellipse cx="182" cy="414" rx="46" ry="22"/></g>
+      <use href="#t" x="102"/><use href="#t" x="51" y="-40"/>
+    </g>
+  </g>
+  <path d="M196 158c-34 48-62 100-66 146" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".6"/>
+</svg>
