@@ -15,6 +15,19 @@
 |:---:|:---:|:---:|
 | <img src="images/card.png" alt="Der Enthärter auf einen Blick" width="260"> | <img src="images/card-chart.png" alt="Wasser, Salz und Kalk im Verlauf" width="260"> | <img src="images/card-meter-total.png" alt="Deine Wasseruhr, abgelesen vom Foto" width="260"> |
 
+## Was dir diese Integration bringt
+
+* 🖼️ **Alles in einem Bild.** Die Karte zeigt deinen Enthärter mit Restkapazität, Durchfluss, Salz, Warnungen und den nächsten Terminen. Ein Tipp auf ein Teil öffnet Diagramme und Einzelheiten. Sie findet ihre Entitäten selbst, ganz ohne YAML.
+* 💧 **Du weißt, was dein Haus verbraucht.** Wasser in Litern pro Tag, Monat und Jahr und im Energie-Dashboard, obwohl das Gerät selbst nur ganze m³ zählt.
+* 📷 **Abgleich mit deiner echten Wasseruhr.** Stand eintippen oder [fotografieren](docs/card.md#read-the-water-meter-from-a-photo). Das Foto geht bisher bei [einem Uhrentyp](docs/water-meter-types.md) und wird nicht hochgeladen. Jeder Abgleich steht mit seiner Abweichung in einer Liste, so siehst du, wie gut die Werte sind.
+* 🧂 **Keine Überraschung beim Salz.** Eine Meldung, wenn es knapp wird, und nach eingetragenem Nachfüllen eine Schätzung, wie lange es reicht.
+* 🔧 **Wartung zur rechten Zeit.** Termine, eine Liste der Arbeiten, ein Knopf für „Erledigt“ und eine Erinnerung.
+* 🔔 **Meldet sich, wenn etwas nicht stimmt.** Fehler, langer Wasserfluss, Cloud nicht erreichbar und auch eingefrorene Werte, die sonst normal aussehen. Alles aus einer [fertigen Vorlage](docs/notifications.md).
+* 🎛️ **Die Bedienung der App für deine Automationen.** iQ-Mode, Signalton und LED-Ring als Schalter.
+* 🔄 **Merkt sich, was die Cloud nicht liefert.** Die letzten 20 Regenerationen, Nachfüllungen und Summen für Salz und Kalk.
+* 🛡️ **Geht schonend mit der Cloud um.** Die Abfragen bleiben weit unter ihrer Grenze, und der schnellere *Live-Modus* endet von selbst.
+* 📈 **Dein Verlauf bleibt.** Beim [Umstieg](#umstieg-von-einer-anderen-integration) von einer anderen Grünbeck-Integration laufen die alten Langzeitkurven weiter.
+
 ## Auf einen Blick
 
 | | |
@@ -25,17 +38,6 @@
 | **Du bekommst** | rund 55 Entitäten, eine Dashboard-Karte, Benachrichtigungen und einen Sensor für das Energie-Dashboard |
 | **Du brauchst** | Home Assistant mit HACS und einen Enthärter, der mit der Grünbeck-App verbunden ist |
 | **Sprachen** | Deutsch und Englisch |
-
-## Funktionen
-
-* **Messwerte:** Restkapazität, Durchfluss, Regeneration, Fehler und Salzwarnung, dazu die Tageswerte für Wasser, Salz und Kalk.
-* **Wasserverbrauch** für das Energie-Dashboard, abgeleitet aus der Restkapazität.
-* **Einstellungen** wie in der App: iQ-Mode, Signalton, LED-Ring.
-* **Wartung, Inspektion und Salz nachgefüllt:** Termine, Verlauf und geschätzte Reichweite des Salzes.
-* **Wasseruhr:** mit der echten Uhr abgleichen, auf Wunsch per Foto. Das Foto wird im Browser gelesen und nicht hochgeladen. Alle Abgleiche stehen mit ihrer Abweichung in einer Liste.
-* **Dashboard-Karte** `custom:gruenbeck-card` mit Bild des Geräts, Diagrammen und Bedienung, ohne Konfiguration.
-* **Benachrichtigungen** über eine mitgelieferte Automatisierungsvorlage.
-* **Alte Statistik übernehmen:** Beim Umstieg von einer anderen Grünbeck-Integration laufen die Langzeitkurven weiter.
 
 ## Installation
 

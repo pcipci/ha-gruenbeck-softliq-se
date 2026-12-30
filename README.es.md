@@ -15,6 +15,19 @@
 |:---:|:---:|:---:|
 | <img src="images/card.png" alt="El descalcificador de un vistazo" width="260"> | <img src="images/card-chart.png" alt="Agua, sal y cal a lo largo del tiempo" width="260"> | <img src="images/card-meter-total.png" alt="Tu contador de agua, leído en una foto" width="260"> |
 
+## Qué te aporta esta integración
+
+* 🖼️ **Todo en una imagen.** La tarjeta muestra el descalcificador con su capacidad restante, el caudal, la sal, los avisos y las próximas fechas. Al tocar una parte se abren gráficos y detalles. Encuentra sus entidades sola, sin YAML.
+* 💧 **Sabes cuánto consume tu casa.** Agua en litros por día, mes y año y en el panel de Energía, aunque el equipo solo cuenta m³ enteros.
+* 📷 **Comparado con tu contador real.** Escribe la lectura o [haz una foto](docs/card.md#read-the-water-meter-from-a-photo). La foto funciona por ahora con [un tipo de contador](docs/water-meter-types.md) y no se sube. Cada ajuste aparece en una lista con su desviación, así ves lo buenos que son los valores.
+* 🧂 **Sin sorpresas con la sal.** Un aviso cuando queda poca y, tras anotar un relleno, una estimación de cuánto dura.
+* 🔧 **Mantenimiento a tiempo.** Fechas, lista de tareas, un botón de «hecho» y un recordatorio.
+* 🔔 **Avisa cuando algo va mal.** Errores, flujo de agua prolongado, nube inaccesible y también valores congelados que parecerían normales. Todo con una sola [plantilla lista para usar](docs/notifications.md).
+* 🎛️ **Los controles de la aplicación para tus automatizaciones.** iQ-Mode, señal acústica y anillo LED como interruptores.
+* 🔄 **Recuerda lo que la nube no ofrece.** Las últimas 20 regeneraciones, los rellenos y los totales de sal y cal.
+* 🛡️ **Cuida la nube.** El intervalo se mantiene lejos de su límite y el *Live mode*, más rápido, termina solo.
+* 📈 **Tu historial se conserva.** Al [cambiar](#cambiar-desde-otra-integración) desde otra integración de Grünbeck, las curvas antiguas a largo plazo continúan.
+
 ## De un vistazo
 
 | | |
@@ -25,17 +38,6 @@
 | **Obtienes** | unas 55 entidades, una tarjeta, notificaciones y un sensor para el panel de Energía |
 | **Necesitas** | Home Assistant con HACS y un descalcificador conectado a la aplicación de Grünbeck |
 | **Idiomas** | inglés y alemán |
-
-## Funciones
-
-* **Mediciones:** capacidad restante, caudal, regeneración, errores y aviso de sal, además de los valores diarios de agua, sal y cal.
-* **Consumo de agua** para el panel de Energía, calculado a partir de la capacidad restante.
-* **Ajustes** como en la aplicación: iQ-Mode, señal acústica, anillo LED.
-* **Mantenimiento, inspección y relleno de sal:** fechas, historial y duración estimada de la sal.
-* **Contador de agua:** se ajusta al contador real, si se desea con una foto. La foto se lee en el navegador y no se sube. Todos los ajustes aparecen en una lista con su desviación.
-* **Tarjeta** `custom:gruenbeck-card` con una imagen del equipo, gráficos y controles, sin configuración.
-* **Notificaciones** con una plantilla de automatización incluida.
-* **Conservar las estadísticas antiguas:** al cambiar desde otra integración de Grünbeck, las curvas a largo plazo continúan.
 
 ## Instalación
 

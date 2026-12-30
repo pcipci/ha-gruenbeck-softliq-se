@@ -15,6 +15,19 @@
 |:---:|:---:|:---:|
 | <img src="images/card.png" alt="L'addolcitore a colpo d'occhio" width="260"> | <img src="images/card-chart.png" alt="Acqua, sale e calcare nel tempo" width="260"> | <img src="images/card-meter-total.png" alt="Il tuo contatore, letto da una foto" width="260"> |
 
+## Che cosa ti offre questa integrazione
+
+* 🖼️ **Tutto in un'immagine.** La scheda mostra l'addolcitore con la capacità residua, la portata, il sale, gli avvisi e le prossime scadenze. Toccando una parte si aprono grafici e dettagli. Trova da sola le sue entità, senza YAML.
+* 💧 **Sai quanto consuma la casa.** Acqua in litri per giorno, mese e anno e nella plancia Energia, anche se l'apparecchio conta solo m³ interi.
+* 📷 **Confrontato con il contatore reale.** Scrivi la lettura o [scatta una foto](docs/card.md#read-the-water-meter-from-a-photo). La foto funziona per ora con [un tipo di contatore](docs/water-meter-types.md) e non viene caricata. Ogni allineamento è in un elenco con lo scostamento, così vedi quanto sono buoni i valori.
+* 🧂 **Nessuna sorpresa con il sale.** Un avviso quando ne resta poco e, dopo un rabbocco registrato, una stima di quanto dura.
+* 🔧 **Manutenzione al momento giusto.** Scadenze, elenco dei lavori, un pulsante «fatto» e un promemoria.
+* 🔔 **Ti avvisa quando qualcosa non va.** Errori, flusso d'acqua prolungato, cloud irraggiungibile e anche valori bloccati che sembrerebbero normali. Tutto con un solo [modello pronto](docs/notifications.md).
+* 🎛️ **I comandi dell'app per le tue automazioni.** iQ-Mode, segnale acustico e anello LED come interruttori.
+* 🔄 **Ricorda ciò che il cloud non fornisce.** Le ultime 20 rigenerazioni, i rabbocchi e i totali di sale e calcare.
+* 🛡️ **Rispetta il cloud.** L'intervallo resta lontano dal suo limite e il *Live mode*, più veloce, termina da solo.
+* 📈 **La cronologia resta.** [Passando](#passare-da-unaltra-integrazione) da un'altra integrazione Grünbeck, le vecchie curve a lungo termine continuano.
+
 ## In breve
 
 | | |
@@ -25,17 +38,6 @@
 | **Ottieni** | circa 55 entità, una scheda, notifiche e un sensore per la plancia Energia |
 | **Ti serve** | Home Assistant con HACS e un addolcitore collegato all'app Grünbeck |
 | **Lingue** | inglese e tedesco |
-
-## Funzioni
-
-* **Misure:** capacità residua, portata, rigenerazione, errori e avviso sale, oltre ai valori giornalieri di acqua, sale e calcare.
-* **Consumo d'acqua** per la plancia Energia, calcolato dalla capacità residua.
-* **Impostazioni** come nell'app: iQ-Mode, segnale acustico, anello LED.
-* **Manutenzione, ispezione e rabbocco del sale:** scadenze, cronologia e durata stimata del sale.
-* **Contatore dell'acqua:** allineamento al contatore reale, se si vuole con una foto. La foto viene letta nel browser e non viene caricata. Tutti gli allineamenti sono in un elenco con lo scostamento.
-* **Scheda** `custom:gruenbeck-card` con un'immagine dell'apparecchio, grafici e comandi, senza configurazione.
-* **Notifiche** con un modello di automazione incluso.
-* **Vecchie statistiche conservate:** passando da un'altra integrazione Grünbeck, le curve a lungo termine continuano.
 
 ## Installazione
 

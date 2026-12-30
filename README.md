@@ -15,6 +15,19 @@
 |:---:|:---:|:---:|
 | <img src="images/card.png" alt="Dashboard card" width="260"> | <img src="images/card-chart.png" alt="Water usage as a chart" width="260"> | <img src="images/card-meter-total.png" alt="Drawn water meter with the current reading" width="260"> |
 
+## Why this integration
+
+* 🖼️ **Everything in one picture.** The card draws your softener with its remaining capacity, the flow, salt, warnings and the next dates. Tap a part for charts and details. It finds its entities by itself, without any YAML.
+* 💧 **Know what your house uses.** Water in litres per day, month and year and in the Energy dashboard, although the softener itself only counts whole m³.
+* 📷 **Check it against your real water meter.** Type its reading or [take a photo](docs/card.md#read-the-water-meter-from-a-photo). The photo works for [one meter type](docs/water-meter-types.md) so far and is not uploaded. Every adjustment is listed with its deviation, so you see how good the figures are.
+* 🧂 **No surprise with the salt.** A message when it runs low, and after an entered refill an estimate of how long it lasts.
+* 🔧 **Maintenance on time.** Due dates, a list of what to do, a button for "done" and a reminder.
+* 🔔 **Tells you when something is wrong.** Errors, long water flow, an unreachable cloud, and also frozen values that would otherwise look normal. All from one [ready-made blueprint](docs/notifications.md).
+* 🎛️ **The controls of the app, for your automations.** iQ-Mode, signal tone and LED ring as switches.
+* 🔄 **Remembers what the cloud does not.** The last 20 regenerations, refills, and totals of salt and lime.
+* 🛡️ **Careful with the cloud.** The interval keeps clear of its limit, and the faster *Live mode* ends by itself.
+* 📈 **Keeps your history.** When you [switch](INSTALL.md#switching-from-another-integration) from another Grünbeck integration, the old long-term curves go on.
+
 ## At a glance
 
 | | |
@@ -25,17 +38,6 @@
 | **You get** | about 55 entities, a dashboard card, notifications and a sensor for the Energy dashboard |
 | **You need** | Home Assistant with HACS, a softener that is connected to the Grünbeck app |
 | **Languages** | English and German |
-
-## What it does
-
-* 💧 **Water:** remaining capacity, flow, daily usage and a total for the Energy dashboard.
-* 🧂 **Salt and lime:** usage per day and in total. Enter a refill, and the card estimates how long the salt lasts.
-* 🔄 **Regeneration:** current step, last 20 regenerations and the next time slot.
-* 🔧 **Maintenance and inspection:** when they are due, what to do, and a button for "done".
-* 🎛️ **Controls as in the app:** iQ-Mode, signal tone, LED ring.
-* 📷 **Water meter:** adjust it to your real one, by hand or [by photo](docs/card.md#read-the-water-meter-from-a-photo). The photo stays in your browser.
-* 🔔 **Notifications** for errors, salt, maintenance, frozen data and more, from a [ready-made blueprint](docs/notifications.md).
-* 📈 **Keeps your history:** when you [switch](INSTALL.md#switching-from-another-integration) from another Grünbeck integration, the old long-term curves go on.
 
 ## Quick start
 

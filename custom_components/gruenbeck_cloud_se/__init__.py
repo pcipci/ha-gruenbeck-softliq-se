@@ -87,9 +87,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
     )
     try:
-        await api.login()
+        if not await api.login():
+            # Also tried again: the password may be changed under "Configure"
+            raise ConfigEntryNotReady("The cloud rejected e-mail or password")
         await coordinator.async_load_stored()
         await coordinator.async_config_entry_first_refresh()
+    except ConfigEntryNotReady:
+        await coordinator.async_close()
+        raise
     except Exception as err:  # noqa: BLE001 - the library raises many kinds
         await coordinator.async_close()
         # Home Assistant tries again by itself, e.g. after an internet outage

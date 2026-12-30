@@ -757,7 +757,7 @@ class GruenbeckAverageFlowSensor(GruenbeckEntity, SensorEntity):
         super().__init__(coordinator, "average_flow_rate")
         self._capacity = CapacityDecrease()
         self._capacity.used(coordinator.data)
-        self._since = dt_util.utcnow()
+        self._last_poll = coordinator.last_poll
         self._used: float | None = None
 
     @property
@@ -767,14 +767,19 @@ class GruenbeckAverageFlowSensor(GruenbeckEntity, SensorEntity):
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Divide what was used by the time since the last poll."""
-        now = dt_util.utcnow()
-        used = self._capacity.used(self.coordinator.data)
-        minutes = (now - self._since).total_seconds() / 60
-        self._since = now
-        if used is not None and minutes > 0:
-            self._used = round(used, 1)
-            self._attr_native_value = round(used / minutes, 2)
+        """Divide what was used by the time since the last poll.
+
+        Updates without a poll, e.g. after a setting was changed or while the
+        cloud is unreachable, say nothing about the flow.
+        """
+        poll = self.coordinator.last_poll
+        if poll != self._last_poll:
+            used = self._capacity.used(self.coordinator.data)
+            if used is not None and self._last_poll is not None:
+                minutes = (poll - self._last_poll).total_seconds() / 60
+                self._used = round(used, 1)
+                self._attr_native_value = round(used / minutes, 2)
+            self._last_poll = poll
         super()._handle_coordinator_update()
 
 

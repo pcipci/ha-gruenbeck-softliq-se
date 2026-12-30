@@ -1,5 +1,6 @@
 """Outages, personal data and the settings dialog."""
 
+from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
@@ -22,6 +23,43 @@ async def test_login_failure_is_tried_again(hass):
         await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.SETUP_RETRY
     api.close.assert_awaited_once()
+
+
+async def test_rejected_password_is_named(hass):
+    api = MagicMock()
+    api.login = AsyncMock(return_value=False)
+    api.close = AsyncMock()
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"username": "user", "password": "pass", "device_id": DEVICE_ID},
+    )
+    entry.add_to_hass(hass)
+    with patch(f"custom_components.{DOMAIN}.PyGruenbeckCloud", return_value=api):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert "password" in entry.reason
+    api.close.assert_awaited_once()
+
+
+async def test_average_flow_only_counts_polls(
+    hass, setup_integration, cloud, cloud_data, freezer
+):
+    """A changed setting or an outage in between does not shorten the time."""
+    entry = await setup_integration()
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+    entity_id = "sensor.se21_consumption_average_flow_rate_last_interval"
+    freezer.tick(timedelta(minutes=5))
+    await coordinator.async_set_parameter("pbuzzer", True)
+    assert hass.states.get(entity_id).state == "unknown"
+    good, cloud.request = cloud.request, MagicMock(side_effect=OSError)
+    await coordinator.async_refresh()
+    cloud.request = good
+    freezer.tick(timedelta(minutes=5))
+    cloud_data["update"]["mrescapa1"] -= 50
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert float(hass.states.get(entity_id).state) == 5.0
 
 
 async def test_diagnostics_without_personal_data(hass, setup_integration, cloud):

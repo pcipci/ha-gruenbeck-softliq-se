@@ -31,6 +31,8 @@ An SE21 gets 55 entities. Which ones you see depends on the model, because entit
 
 On devices with two exchangers (not the softliQ SE) the main device also has *Remaining capacity exchanger 2*, *Remaining capacity exchanger 2 percent*, *Flow exchanger 2* and *Blended flow*.
 
+Some models report more, for example a second soft water meter, the actual soft water hardness, the peak flow or the days until the next service. These sensors appear by themselves if the cloud has the values.
+
 ## Consumption
 
 | Platform | Entity | Description |
@@ -72,7 +74,7 @@ The cloud only provides completed days, so there is no value for today.
 |---|---|---|
 | `switch` | iQ-Mode | On: the device chooses the regeneration time itself. Off: regeneration at the fixed times only |
 | `switch` | Signal on failure | Acoustic signal on failures, leakage and frost warnings |
-| `switch` | LED ring permanently on / on failure / on message / on flow | As in the app. The device stores one value, so the switches depend on each other: *permanently on* switches the others off, *on message* includes *on failure*, *on flow* includes both |
+| `switch` | LED ring permanently on, LED ring on failure, LED ring on message, LED ring on flow | As in the app. The device stores one value, so the switches depend on each other: *permanently on* switches the others off, *on message* includes *on failure*, *on flow* includes both |
 | `number` | LED ring brightness | 0–100 % |
 | `switch` | Track regeneration live | Off by default, see [Why every 10 minutes?](../FAQ.md#why-only-every-10-minutes) |
 | `sensor` | Raw water hardness, Soft water hardness setpoint, Regeneration times, Nominal flow rate, Regeneration capacity | From the device settings |

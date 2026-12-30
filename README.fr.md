@@ -15,6 +15,19 @@
 |:---:|:---:|:---:|
 | <img src="images/card.png" alt="L'adoucisseur en un coup d'œil" width="260"> | <img src="images/card-chart.png" alt="Eau, sel et calcaire dans le temps" width="260"> | <img src="images/card-meter-total.png" alt="Votre compteur d'eau, lu sur une photo" width="260"> |
 
+## Ce que cette intégration vous apporte
+
+* 🖼️ **Tout en une image.** La carte montre l'adoucisseur avec sa capacité restante, le débit, le sel, les alertes et les prochaines échéances. Un appui sur un élément ouvre graphiques et détails. Elle trouve ses entités seule, sans YAML.
+* 💧 **Vous savez ce que consomme la maison.** L'eau en litres par jour, mois et année et dans le tableau de bord Énergie, alors que l'appareil ne compte que des m³ entiers.
+* 📷 **Comparé à votre vrai compteur.** Saisissez son relevé ou [prenez une photo](docs/card.md#read-the-water-meter-from-a-photo). La photo fonctionne pour [un seul type de compteur](docs/water-meter-types.md) pour l'instant et n'est pas envoyée. Chaque alignement figure dans une liste avec son écart, vous voyez ainsi la qualité des valeurs.
+* 🧂 **Pas de surprise avec le sel.** Un message quand il en reste peu et, après un ajout enregistré, une estimation de sa durée.
+* 🔧 **L'entretien à temps.** Échéances, liste des travaux, bouton « fait » et rappel.
+* 🔔 **Vous prévient quand quelque chose ne va pas.** Erreurs, écoulement prolongé, cloud injoignable, et aussi des valeurs figées qui auraient l'air normales. Le tout avec un seul [modèle prêt à l'emploi](docs/notifications.md).
+* 🎛️ **Les commandes de l'application pour vos automatisations.** iQ-Mode, signal sonore et anneau lumineux sous forme d'interrupteurs.
+* 🔄 **Retient ce que le cloud ne fournit pas.** Les 20 dernières régénérations, les ajouts de sel, les totaux de sel et de calcaire.
+* 🛡️ **Ménage le cloud.** L'intervalle reste à distance de sa limite et le *Live mode*, plus rapide, s'arrête seul.
+* 📈 **Votre historique reste.** En [venant d'une autre intégration](#changer-dintégration) Grünbeck, les anciennes courbes à long terme continuent.
+
 ## En bref
 
 | | |
@@ -25,17 +38,6 @@
 | **Vous obtenez** | environ 55 entités, une carte, des notifications et un capteur pour le tableau de bord Énergie |
 | **Il vous faut** | Home Assistant avec HACS et un adoucisseur relié à l'application Grünbeck |
 | **Langues** | anglais et allemand |
-
-## Fonctions
-
-* **Mesures :** capacité restante, débit, régénération, erreurs et alerte de sel, ainsi que les valeurs journalières d'eau, de sel et de calcaire.
-* **Consommation d'eau** pour le tableau de bord Énergie, calculée à partir de la capacité restante.
-* **Réglages** comme dans l'application : iQ-Mode, signal sonore, anneau lumineux.
-* **Entretien, inspection et ajout de sel :** échéances, historique et autonomie estimée du sel.
-* **Compteur d'eau :** alignement sur le compteur réel, au besoin avec une photo. Elle est lue dans le navigateur et n'est pas envoyée. Tous les alignements figurent dans une liste avec leur écart.
-* **Carte** `custom:gruenbeck-card` avec une image de l'appareil, des graphiques et les commandes, sans configuration.
-* **Notifications** grâce à un modèle d'automatisation fourni.
-* **Reprise des anciennes statistiques :** en venant d'une autre intégration Grünbeck, les courbes à long terme continuent.
 
 ## Installation
 
