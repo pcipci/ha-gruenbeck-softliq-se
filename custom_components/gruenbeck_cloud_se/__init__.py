@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import (
     config_validation as cv,
     device_registry as dr,
@@ -16,6 +16,7 @@ from pygruenbeck_cloud import PyGruenbeckCloud
 
 from .blueprint import async_install_blueprint
 from .card import async_register_card
+from .cloud import LoginRejected
 from .const import (
     CONF_DEVICE_ID,
     CONF_SCAN_INTERVAL,
@@ -87,14 +88,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
     )
     try:
-        if not await api.login():
-            # Also tried again: the password may be changed under "Configure"
-            raise ConfigEntryNotReady("The cloud rejected e-mail or password")
+        await coordinator.cloud.async_login()
         await coordinator.async_load_stored()
         await coordinator.async_config_entry_first_refresh()
-    except ConfigEntryNotReady:
+    except (ConfigEntryAuthFailed, ConfigEntryNotReady):
         await coordinator.async_close()
         raise
+    except LoginRejected as err:
+        await coordinator.async_close()
+        # Home Assistant stops trying and asks for the new password
+        raise ConfigEntryAuthFailed(str(err)) from err
     except Exception as err:  # noqa: BLE001 - the library raises many kinds
         await coordinator.async_close()
         # Home Assistant tries again by itself, e.g. after an internet outage

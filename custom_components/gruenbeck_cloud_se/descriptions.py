@@ -246,8 +246,8 @@ DESCRIPTIONS.update({
         "de": "Zeitpunkt der letzten erfolgreichen Abfrage der Live-Daten, normalerweise im eingestellten Abfrageintervall (Standard 10 Minuten). Anders als \"Daten zuletzt geändert\" läuft er auch weiter, wenn sich kein Wert geändert hat.",
     },
     "setting_changes": {
-        "en": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new). Settings are read hourly or with the button \"Fetch settings now\".",
-        "de": "Zeitpunkt der letzten geänderten Einstellung in der Cloud. Das Attribut listet die letzten Änderungen (Parameter: alt → neu). Einstellungen werden stündlich gelesen oder mit dem Button \"Einstellungen jetzt abrufen\".",
+        "en": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new; for name, phone and e-mail only that they changed). Settings are read hourly or with the button \"Fetch settings now\".",
+        "de": "Zeitpunkt der letzten geänderten Einstellung in der Cloud. Das Attribut listet die letzten Änderungen (Parameter: alt → neu; bei Name, Telefon und E-Mail nur, dass sie geändert wurden). Einstellungen werden stündlich gelesen oder mit dem Button \"Einstellungen jetzt abrufen\".",
     },
     "refresh_settings": {
         "en": "Reads device info and settings from the cloud now. Does not wake the device, so it does not count against the rate limit.",

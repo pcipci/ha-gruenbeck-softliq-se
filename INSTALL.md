@@ -26,7 +26,7 @@ Copy the folder `custom_components/gruenbeck_cloud_se` into `config/custom_compo
 2. Sign in and choose your softener. For a second softener add the integration once more.
 3. If curves of an earlier integration are found, the dialog offers to [take them over](docs/OLD_STATISTICS.md).
 
-Password and polling interval can be changed later under **Configure**.
+Password and polling interval can be changed later under **Configure**. If the cloud no longer accepts the password, Home Assistant asks for the new one by itself.
 
 Then:
 

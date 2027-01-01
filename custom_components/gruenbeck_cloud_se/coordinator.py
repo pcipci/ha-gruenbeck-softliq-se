@@ -6,20 +6,25 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    HomeAssistantError,
+    ServiceValidationError,
+)
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 from pygruenbeck_cloud import PyGruenbeckCloud
 
-from .cloud import GruenbeckCloud
+from .cloud import GruenbeckCloud, LoginRejected
 from .const import (
     DOMAIN,
     EXTRA_SCAN_INTERVAL,
     LIVE_MODE_DURATION,
     LIVE_MODE_INTERVAL,
     LOGGER,
+    PERSONAL_KEYS,
     REGENERATION_TRACKING_INTERVAL,
     REGENERATION_TRACKING_MAX,
 )
@@ -61,6 +66,13 @@ def _command_failed(error: str) -> HomeAssistantError:
         translation_key="command_failed",
         translation_placeholders={"error": error},
     )
+
+
+def _without_personal_values(change: dict[str, Any]) -> dict[str, Any]:
+    """Return a changed setting, of personal data only that it changed."""
+    if change.get("key") not in PERSONAL_KEYS:
+        return change
+    return {k: v for k, v in change.items() if k not in ("old", "new")}
 
 
 class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -172,16 +184,14 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for key in sorted(set(old) | set(new)):
             if key in IGNORED_SETTING_KEYS or old.get(key) == new.get(key):
                 continue
-            self.setting_changes.insert(
-                0,
-                {
-                    "time": time,
-                    "source": source.lstrip("_"),
-                    "key": key,
-                    "old": old.get(key),
-                    "new": new.get(key),
-                },
-            )
+            change = {
+                "time": time,
+                "source": source.lstrip("_"),
+                "key": key,
+                "old": old.get(key),
+                "new": new.get(key),
+            }
+            self.setting_changes.insert(0, _without_personal_values(change))
             LOGGER.info("Setting %s changed", key)
             self._changes_dirty = True
         del self.setting_changes[MAX_SETTING_CHANGES:]
@@ -191,7 +201,13 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         stored = await self._changes_store.async_load() or {}
         changes = stored.get("changes")
         if isinstance(changes, list):
-            self.setting_changes = changes[:MAX_SETTING_CHANGES]
+            self.setting_changes = [
+                _without_personal_values(change)
+                for change in changes[:MAX_SETTING_CHANGES]
+            ]
+            # Versions up to 0.9.0 stored the values too
+            if self.setting_changes != changes:
+                await self._changes_store.async_save({"changes": self.setting_changes})
 
     async def async_refresh_settings(self) -> None:
         """Read device info and settings now, without waking the device."""
@@ -208,6 +224,9 @@ class GruenbeckDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Return the live values together with the data read once an hour."""
         try:
             live = await self.cloud.async_live_values()
+        except LoginRejected as err:
+            # Home Assistant stops polling and asks for the new password
+            raise ConfigEntryAuthFailed(str(err)) from err
         except Exception as err:
             raise UpdateFailed(f"Grünbeck cloud not reachable: {err}") from err
         if not live or not isinstance(live, dict):

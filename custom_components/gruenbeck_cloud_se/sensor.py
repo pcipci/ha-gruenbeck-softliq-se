@@ -814,7 +814,8 @@ class GruenbeckSettingChangesSensor(GruenbeckEntity, SensorEntity):
         return {
             **attributes,
             "changes": [
-                f"{c['time'][:16].replace('T', ' ')} {c['key']}: {c['old']} → {c['new']}"
+                f"{c['time'][:16].replace('T', ' ')} {c['key']}: "
+                + (f"{c['old']} → {c['new']}" if "new" in c else "changed")
                 for c in self.coordinator.setting_changes[:20]
             ],
         }

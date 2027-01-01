@@ -21,7 +21,7 @@ An SE21 gets 55 entities. Which ones you see depends on the model, because entit
 | `sensor` | Regeneration status | Raw status code (disabled by default) |
 | `sensor` | Last poll | Time of the last successful poll of the telemetry (diagnostic) |
 | `sensor` | Data last changed | Time of the last change in the telemetry (diagnostic) |
-| `sensor` | Changed settings | Time of the last changed setting, attribute `changes` with the last changes (diagnostic) |
+| `sensor` | Changed settings | Time of the last changed setting, attribute `changes` with the last changes, of name, phone and e-mail only that they changed (diagnostic) |
 | `binary_sensor` | Device error | On if the device reports an error. Attribute `last_error`: message and time of the newest open error |
 | `binary_sensor` | Salt warning | On if the salt supply is low (not on the SE18). Attribute `refills`: times of the last 20 refills, detected when the warning went away or entered by hand |
 | `binary_sensor` | No data change | On if the telemetry has not changed for a long time, e.g. because the cloud stopped forwarding. Attribute `since` |

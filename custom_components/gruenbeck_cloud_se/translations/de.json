@@ -22,6 +22,13 @@
         "data": {
           "take_over": "Alte Langzeitstatistik übernehmen"
         }
+      },
+      "reauth_confirm": {
+        "title": "Neues Passwort nötig",
+        "description": "Die Grünbeck-Cloud nimmt das Passwort von {username} nicht mehr an. Gib das Passwort ein, das du jetzt in der Grünbeck-App benutzt.",
+        "data": {
+          "password": "Passwort"
+        }
       }
     },
     "error": {
@@ -30,7 +37,8 @@
       "no_devices": "Zu diesem Konto gehört keine Anlage. Verbinde sie zuerst in der Grünbeck-App."
     },
     "abort": {
-      "already_configured": "Diese Anlage ist schon eingerichtet."
+      "already_configured": "Diese Anlage ist schon eingerichtet.",
+      "reauth_successful": "Das neue Passwort ist gespeichert."
     }
   },
   "options": {

@@ -102,6 +102,10 @@ const callWS = async (msg) => {
 window.hass = { language: "en", locale: { language: "en" }, states, entities: {}, devices: {}, themes: { darkMode: false }, callWS, callService: async () => {} };
 
 // Load the card given as ?card=..., default: the built file of the integration
+// A block like the real one: windows are placed inside it
+customElements.define("ha-card", class extends HTMLElement {
+  constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = "<style>:host { display: block; }</style><slot></slot>"; }
+});
 const script = document.createElement("script");
 script.src = new URLSearchParams(location.search).get("card") || "../../custom_components/gruenbeck_cloud_se/frontend/gruenbeck-card.js";
 script.onload = () => {

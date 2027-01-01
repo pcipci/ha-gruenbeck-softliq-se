@@ -1053,7 +1053,7 @@
   "sensor.sd_plant_changed_settings": {
    "attributes": {
     "changes": [],
-    "description": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new). Settings are read hourly or with the button \"Fetch settings now\".",
+    "description": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new; for name, phone and e-mail only that they changed). Settings are read hourly or with the button \"Fetch settings now\".",
     "device_class": "timestamp",
     "friendly_name": ".SD Plant Changed settings"
    },
@@ -3150,7 +3150,7 @@
   "sensor.se18_plant_changed_settings": {
    "attributes": {
     "changes": [],
-    "description": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new). Settings are read hourly or with the button \"Fetch settings now\".",
+    "description": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new; for name, phone and e-mail only that they changed). Settings are read hourly or with the button \"Fetch settings now\".",
     "device_class": "timestamp",
     "friendly_name": "SE18 Plant Changed settings"
    },
@@ -4872,7 +4872,7 @@
   "sensor.se21_plant_changed_settings": {
    "attributes": {
     "changes": [],
-    "description": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new). Settings are read hourly or with the button \"Fetch settings now\".",
+    "description": "Time of the last changed setting in the cloud. The attribute lists the last changes (parameter: old → new; for name, phone and e-mail only that they changed). Settings are read hourly or with the button \"Fetch settings now\".",
     "device_class": "timestamp",
     "friendly_name": "SE21 Plant Changed settings"
    },

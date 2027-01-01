@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.1
+
+Changes from the review for the HACS default list. Nothing changes in the card, the entities or the statistics.
+
+### Added
+* If the cloud rejects the password, Home Assistant asks for the new one instead of trying the old one again and again. That also works when the password changes while Home Assistant is running. Without internet the integration still tries again by itself.
+
+### Fixed
+* Your own changes to the notification blueprint are kept. Until now every start of Home Assistant replaced the file. Only a file nobody has edited is updated.
+* If the cloud refuses to renew the login, the integration logs in again with the stored password instead of failing at every poll until the next restart.
+
+### Security and privacy
+* *Changed settings* no longer shows old and new values of name, phone number, e-mail and serial number, only that they changed. Entries already stored are cleaned at the first start. Home Assistant's own history keeps former states until it deletes them, after 10 days by default.
+* The password is hidden while typing, in the setup and in the settings.
+
 ## 0.9.0
 
 Own code from top to bottom, and new documentation. Names and ids of all entities, settings, stored adjustments, refills and statistics stay as they are.

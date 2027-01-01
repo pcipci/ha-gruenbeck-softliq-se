@@ -3,37 +3,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.diagnostics import REDACTED, async_redact_data
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .const import CONF_DEVICE_ID, DOMAIN
+from .const import CONF_DEVICE_ID, DOMAIN, PERSONAL_KEYS
 from .coordinator import GruenbeckDataUpdateCoordinator
 
-TO_REDACT = {
-    CONF_USERNAME,
-    CONF_PASSWORD,
-    CONF_DEVICE_ID,
-    "id",
-    "serialNumber",
-    "sncu",
-    "name",
-    "pname",
-    "ptelnr",
-    "pmailadress",
-}
-
-
-def _setting_changes(changes: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Return the changed settings without personal values (phone, e-mail)."""
-    return [
-        {**change, "old": REDACTED, "new": REDACTED}
-        if change.get("key") in TO_REDACT
-        else change
-        for change in changes
-    ]
+TO_REDACT = {CONF_USERNAME, CONF_PASSWORD, CONF_DEVICE_ID} | PERSONAL_KEYS
 
 
 def _entities(hass: HomeAssistant, entry: ConfigEntry) -> list[dict[str, Any]]:
@@ -63,6 +42,6 @@ async def async_get_config_entry_diagnostics(
     return {
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
         "data": async_redact_data(coordinator.data or {}, TO_REDACT),
-        "setting_changes": _setting_changes(coordinator.setting_changes),
+        "setting_changes": coordinator.setting_changes,
         "entities": _entities(hass, entry),
     }

@@ -19,6 +19,10 @@ To see the flow in real time all day, use a flow sensor of your own. The card [c
 * **Was it polled too fast?** Then wait a few hours. Another integration or script with the same account counts too.
 * *Data last changed* says since when the values are the same, and *No data change* turns on when that takes unusually long.
 
+## Home Assistant asks for a new password
+
+The cloud no longer accepts the stored one, usually because it was changed in the Grünbeck app. The integration stops signing in, so that the account is not locked. Click the message under **Settings → Devices & services** and enter the new password. Everything goes on with the same entities and statistics.
+
 ## Which models work?
 
 | Model | |
@@ -43,7 +47,7 @@ The cloud does not tell when the softener regenerated. The integration records i
 
 ## Which cloud value belongs to an option in the app?
 
-Change the option in the app, wait a minute and press *Fetch settings now*. *Changed settings* then lists the value that changed, before and after.
+Change the option in the app, wait a minute and press *Fetch settings now*. *Changed settings* then lists the value that changed, before and after. For name, phone number and e-mail it only says that they changed.
 
 ## Does Grünbeck support this?
 

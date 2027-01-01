@@ -55,3 +55,9 @@ LED_RING_LEVELS = {
     "led_ring_message": 4,
     "led_ring_flow": 8,
 }
+
+# Keys of the cloud with personal data: who owns which softener, and how to
+# reach them. Their values appear neither in entities nor in the diagnostics.
+PERSONAL_KEYS = frozenset(
+    {"id", "serialNumber", "sncu", "name", "pname", "ptelnr", "pmailadress"}
+)

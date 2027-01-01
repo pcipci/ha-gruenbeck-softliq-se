@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any, NamedTuple
 
 from pygruenbeck_cloud import PyGruenbeckCloud
+from pygruenbeck_cloud.exceptions import PyGruenbeckCloudResponseStatusError
 
 from .const import API_BASE_URL, API_VERSION, LOGGER
 
@@ -21,6 +22,10 @@ REALTIME_STEPS = (
     ("POST", "/realtime/leave"),
     ("POST", "/realtime/off"),
 )
+
+
+class LoginRejected(Exception):
+    """The cloud does not accept the e-mail or the password."""
 
 
 class Answer(NamedTuple):
@@ -43,14 +48,24 @@ class GruenbeckCloud:
         self._api = api
         self._url = f"{API_BASE_URL}/{device_id}"
 
+    async def async_login(self) -> None:
+        """Log in with e-mail and password."""
+        if not await self._api.login():
+            raise LoginRejected("The cloud rejected e-mail or password")
+
     async def async_token(self) -> str:
         """Return a valid access token, with an open session."""
-        # Renews the login by itself when it has expired
-        token = await self._api._get_web_access_token()
-        if self._api.session is None or self._api.session.closed:
-            await self._api.login()
+        try:
+            # Renews the login by itself when it has expired
             token = await self._api._get_web_access_token()
-        return token
+        except PyGruenbeckCloudResponseStatusError as err:
+            # Not renewed, e.g. because the password was changed
+            LOGGER.debug("Login not renewed, logging in again: %s", err)
+        else:
+            if self._api.session is not None and not self._api.session.closed:
+                return token
+        await self.async_login()
+        return await self._api._get_web_access_token()
 
     async def async_close(self) -> None:
         """Close the session."""

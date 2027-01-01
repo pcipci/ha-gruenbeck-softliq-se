@@ -22,6 +22,13 @@
         "data": {
           "take_over": "Take over the old long-term statistics"
         }
+      },
+      "reauth_confirm": {
+        "title": "New password needed",
+        "description": "The Grünbeck cloud no longer accepts the password of {username}. Enter the one you now use in the Grünbeck app.",
+        "data": {
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -30,7 +37,8 @@
       "no_devices": "No softener belongs to this account. Connect it in the Grünbeck app first."
     },
     "abort": {
-      "already_configured": "This softener is set up already."
+      "already_configured": "This softener is set up already.",
+      "reauth_successful": "The new password is saved."
     }
   },
   "options": {

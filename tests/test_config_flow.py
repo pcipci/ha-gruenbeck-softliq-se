@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from homeassistant.config_entries import ConfigEntryState
 import pytest
 
 from .conftest import DEVICE_ID, DOMAIN, FIXTURE, FakeCloud
@@ -120,3 +121,72 @@ async def test_settings(hass, account, setup_integration):
     account.made.assert_called_with("user", "new")
     assert entry.data == {"username": "user", "password": "new", "device_id": DEVICE_ID}
     assert entry.options == {"scan_interval": 30}
+
+
+async def test_password_fields_are_hidden(hass, account, setup_integration):
+    entry = await setup_integration()
+    forms = [
+        await start(hass),
+        await hass.config_entries.options.async_init(entry.entry_id),
+        await entry.start_reauth_flow(hass),
+    ]
+    for form in forms:
+        assert form["data_schema"].schema["password"].config["type"] == "password"
+
+
+@pytest.mark.parametrize("running", [True, False])
+@pytest.mark.parametrize("way", ["reauth", "settings"])
+async def test_new_password(hass, account, setup_integration, running, way):
+    """Asked for or entered under Configure, the integration starts again."""
+    entry = await setup_integration()
+    flow = hass.config_entries.flow
+    if running:
+        await entry.start_reauth_flow(hass)
+    else:
+        account.login.return_value = False
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        assert entry.state is ConfigEntryState.SETUP_ERROR
+    (question,) = flow.async_progress()
+    assert question["step_id"] == "reauth_confirm"
+
+    account.login = AsyncMock(return_value=False)
+    result = await flow.async_configure(question["flow_id"], {"password": "bad"})
+    assert result["errors"] == {"base": "invalid_auth"}
+    assert result["description_placeholders"]["username"] == "user"
+    assert entry.data["password"] == "pass"
+
+    account.login = AsyncMock(return_value=True)
+    with patch.object(
+        hass.config_entries, "async_reload", wraps=hass.config_entries.async_reload
+    ) as reload:
+        if way == "reauth":
+            result = await flow.async_configure(question["flow_id"], {"password": "new"})
+            assert (result["type"], result["reason"]) == ("abort", "reauth_successful")
+        else:
+            result = await hass.config_entries.options.async_init(entry.entry_id)
+            result = await hass.config_entries.options.async_configure(
+                result["flow_id"], {"password": "new", "scan_interval": 25}
+            )
+            assert result["type"] == "create_entry"
+        await hass.async_block_till_done()
+    reload.assert_called_once()
+    assert not flow.async_progress()
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.data == {"username": "user", "password": "new", "device_id": DEVICE_ID}
+    if way == "settings":
+        coordinator = hass.data[DOMAIN][entry.entry_id]
+        assert coordinator.update_interval.total_seconds() == 25 * 60
+
+
+async def test_the_same_password_again(hass, account, setup_integration):
+    """Rejected by mistake: the old password works and polling goes on."""
+    entry = await setup_integration()
+    question = await entry.start_reauth_flow(hass)
+    before = hass.data[DOMAIN][entry.entry_id]
+    result = await hass.config_entries.flow.async_configure(
+        question["flow_id"], {"password": "pass"}
+    )
+    await hass.async_block_till_done()
+    assert result["reason"] == "reauth_successful"
+    assert hass.data[DOMAIN][entry.entry_id] is not before

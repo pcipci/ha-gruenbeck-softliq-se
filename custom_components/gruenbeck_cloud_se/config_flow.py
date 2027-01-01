@@ -6,13 +6,19 @@ from collections.abc import Mapping
 from typing import Any
 
 from homeassistant.config_entries import (
+    SOURCE_REAUTH,
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
 )
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 from pygruenbeck_cloud import PyGruenbeckCloud
 import voluptuous as vol
 
@@ -34,9 +40,15 @@ from .old_statistics import (
 
 CONF_TAKE_OVER = "take_over"
 
-LOGIN_SCHEMA = vol.Schema(
-    {vol.Required(CONF_USERNAME): str, vol.Required(CONF_PASSWORD): str}
+PASSWORD = TextSelector(
+    TextSelectorConfig(
+        type=TextSelectorType.PASSWORD, autocomplete="current-password"
+    )
 )
+LOGIN_SCHEMA = vol.Schema(
+    {vol.Required(CONF_USERNAME): str, vol.Required(CONF_PASSWORD): PASSWORD}
+)
+REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD})
 
 
 async def _async_try_login(
@@ -57,6 +69,16 @@ async def _async_try_login(
     finally:
         if api.session:
             await api.close()
+
+
+@callback
+def _async_save(hass: HomeAssistant, entry: ConfigEntry, **changes: Any) -> None:
+    """Save a password that works and start the integration again with it."""
+    listening = bool(entry.update_listeners)
+    changed = hass.config_entries.async_update_entry(entry, **changes)
+    # A running integration restarts by itself when something has changed
+    if not (changed and listening):
+        hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 class GruenbeckFlowHandler(ConfigFlow, domain=DOMAIN):
@@ -89,6 +111,32 @@ class GruenbeckFlowHandler(ConfigFlow, domain=DOMAIN):
             errors["base"] = error
         return self.async_show_form(
             step_id="user", data_schema=LOGIN_SCHEMA, errors=errors
+        )
+
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any]
+    ) -> ConfigFlowResult:
+        """The cloud no longer accepts the stored password."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the new password and try it."""
+        entry = self._get_reauth_entry()
+        errors = {}
+        if user_input is not None:
+            data = {**entry.data, CONF_PASSWORD: user_input[CONF_PASSWORD]}
+            error, _ = await _async_try_login(data)
+            if error is None:
+                _async_save(self.hass, entry, data=data)
+                return self.async_abort(reason="reauth_successful")
+            errors["base"] = error
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=REAUTH_SCHEMA,
+            description_placeholders={"username": entry.data[CONF_USERNAME]},
+            errors=errors,
         )
 
     async def async_step_device(
@@ -197,18 +245,22 @@ class GruenbeckOptionsFlowHandler(OptionsFlow):
         """Ask for interval and password; the stored password is not shown."""
         errors = {}
         if user_input is not None:
+            options = {CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL]}
             password = user_input.get(CONF_PASSWORD)
             if password and password != self._entry.data[CONF_PASSWORD]:
                 data = {**self._entry.data, CONF_PASSWORD: password}
                 error, _ = await _async_try_login(data)
                 if error is None:
-                    self.hass.config_entries.async_update_entry(self._entry, data=data)
+                    _async_save(self.hass, self._entry, data=data, options=options)
+                    # Home Assistant need not ask for it any more
+                    for flow in self._entry.async_get_active_flows(
+                        self.hass, {SOURCE_REAUTH}
+                    ):
+                        self.hass.config_entries.flow.async_abort(flow["flow_id"])
                 else:
                     errors["base"] = error
             if not errors:
-                return self.async_create_entry(
-                    data={CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL]}
-                )
+                return self.async_create_entry(data=options)
 
         low, high = SCAN_INTERVAL_RANGE
         minutes = self._entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
@@ -216,7 +268,7 @@ class GruenbeckOptionsFlowHandler(OptionsFlow):
             step_id="settings",
             data_schema=vol.Schema(
                 {
-                    vol.Optional(CONF_PASSWORD): str,
+                    vol.Optional(CONF_PASSWORD): PASSWORD,
                     vol.Required(CONF_SCAN_INTERVAL, default=minutes): vol.All(
                         vol.Coerce(int), vol.Range(min=low, max=high)
                     ),

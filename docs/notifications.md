@@ -4,7 +4,7 @@ Ready-made notifications for the Grünbeck Cloud SE integration. English interfa
 
 ## Install
 
-1. The integration installs `gruenbeck_softener_notifications.yaml` into `/config/blueprints/automation/gruenbeck_cloud_se/` at startup (restart Home Assistant). The file belongs to the integration and is replaced by newer versions; make your own changes in a copy with another file name.
+1. The integration installs `gruenbeck_softener_notifications.yaml` into `/config/blueprints/automation/gruenbeck_cloud_se/` at startup (restart Home Assistant). Newer versions update it as long as you have not edited it. An edited file is never touched; to get the shipped one back, delete it and restart Home Assistant.
 2. Settings → Automations & scenes → Blueprints → ⋮ → *Reload blueprints*.
 3. Open *Grünbeck softener notifications* → *Create automation*.
 
